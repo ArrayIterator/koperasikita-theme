@@ -24,7 +24,10 @@ interface CustomizeValue {
 }
 
 declare const wp: {
-	customize: (setting: string, callback: (value: CustomizeValue) => void) => void;
+	customize: {
+		(setting: string, callback: (value: CustomizeValue) => void): void;
+		(setting: string): CustomizeValue;
+	};
 };
 
 /**
@@ -360,10 +363,100 @@ function applyFooterAlignment(next: SettingValue): void {
 	bottom.classList.add(`kk-footer-bottom--${align}`);
 }
 
-function initCustomizerPreview(): void {
-	PALETTE_SETTINGS.forEach(({ setting, variable }) => {
-		bindSetting(setting, (next) => setRootVar(variable, String(next)));
+/* Palette defaults, mirroring Customizer::PALETTE_DEFAULTS exactly.
+ * Only values that differ from these are printed, like PHP does. */
+const PALETTE_DEFAULTS: Record<string, string> = {
+	kk_palette_primary: '#0B6B3A',
+	kk_palette_primary_dark: '#07522C',
+	kk_palette_primary_light: '#2FA36B',
+	kk_palette_gold: '#C9962E',
+	kk_palette_gold_light: '#F6D365',
+	kk_palette_ink: '#1B1B1B',
+	kk_palette_muted: '#5B6470',
+	kk_palette_paper: '#FFFFFF',
+	kk_palette_surface: '#F7F7F5',
+	kk_palette_border: '#E6E3DE',
+};
+
+let paletteStyle: HTMLStyleElement | null = null;
+
+function previewSettingValue(id: string): string {
+	if (typeof wp === 'undefined' || !wp.customize) {
+		return '';
+	}
+	try {
+		return String(wp.customize(id).get());
+	} catch {
+		return '';
+	}
+}
+
+/*
+ * The PHP palette overrides (Customizer::outputPaletteOverrides) repeat
+ * the three light tokens under the dark selectors: in dark mode the
+ * greens converge on Primary Light, the golds on Gold Light, and the
+ * solid hover green is Primary Dark. A single inline variable on
+ * <html> cannot express "only in dark mode", so the old
+ * one-variable-per-setting binding left the dark-mode greens untouched
+ * in the preview even though the saved site shows them. This style
+ * element mirrors the PHP output from the preview's current values, so
+ * the preview and the saved site agree; it is regenerated on every
+ * palette change and sits last in <head> so it wins over the
+ * stylesheets, like the PHP inline style does.
+ */
+function updatePaletteStyle(): void {
+	const changed: Record<string, string> = {};
+	PALETTE_SETTINGS.forEach(({ setting }) => {
+		const value = previewSettingValue(setting);
+		const fallback = PALETTE_DEFAULTS[setting] ?? '';
+		if (value !== '' && value.toLowerCase() !== fallback.toLowerCase()) {
+			changed[setting] = value;
+		}
 	});
+	let css = '';
+	const root: string[] = [];
+	PALETTE_SETTINGS.forEach(({ setting, variable }) => {
+		if (changed[setting] !== undefined) {
+			root.push(`${variable}:${changed[setting]};`);
+		}
+	});
+	if (root.length > 0) {
+		css += `:root{${root.join('')}}`;
+	}
+	let dark = '';
+	if (changed.kk_palette_primary_light !== undefined) {
+		const value = changed.kk_palette_primary_light;
+		dark += `--kk-green:${value};--kk-green-dark:${value};--kk-green-light:${value};`;
+	}
+	if (changed.kk_palette_gold_light !== undefined) {
+		const value = changed.kk_palette_gold_light;
+		dark += `--kk-gold:${value};--kk-gold-light:${value};--kk-gold-dark:${value};`;
+	}
+	if (changed.kk_palette_primary_dark !== undefined) {
+		dark += `--kk-green-solid-dark:${changed.kk_palette_primary_dark};`;
+	}
+	if (dark !== '') {
+		css += `html[data-color-scheme="dark"]{${dark}}`;
+		css += `@media (prefers-color-scheme: dark){html[data-color-scheme="system"]{${dark}}}`;
+	}
+	if (css === '') {
+		paletteStyle?.remove();
+		paletteStyle = null;
+		return;
+	}
+	if (paletteStyle === null) {
+		paletteStyle = document.createElement('style');
+		paletteStyle.id = 'kk-palette-preview';
+		document.head.appendChild(paletteStyle);
+	}
+	paletteStyle.textContent = css;
+}
+
+function initCustomizerPreview(): void {
+	PALETTE_SETTINGS.forEach(({ setting }) => {
+		bindSetting(setting, () => updatePaletteStyle());
+	});
+	updatePaletteStyle();
 
 	FONT_ROLES.forEach(bindFontRole);
 

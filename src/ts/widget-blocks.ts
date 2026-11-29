@@ -2321,7 +2321,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 				title: { type: 'string', default: '' },
 				headerStyle: { type: 'string', default: 'no-border' },
 				style: { type: 'string', default: 'auto' },
-				defaultCity: { type: 'string', default: 'Padang' },
+				defaultCity: { type: 'string', default: '' },
 				showDetails: { type: 'boolean', default: false },
 				showIcon: { type: 'boolean', default: true },
 				tempAlign: { type: 'string', default: 'left' },

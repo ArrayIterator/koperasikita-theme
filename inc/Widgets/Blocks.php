@@ -461,7 +461,13 @@ final class Blocks
                     'title' => ['type' => 'string', 'default' => ''],
                     'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'style' => ['type' => 'string', 'default' => 'auto'],
-                    'defaultCity' => ['type' => 'string', 'default' => 'Padang'],
+                    // No default city here: a location-less block falls
+                    // through to the site default location
+                    // (Weather::defaultLocation), so changing that
+                    // setting applies to every such block. A hardcoded
+                    // 'Padang' would pin the block to Padang and never
+                    // consult the site default at all.
+                    'defaultCity' => ['type' => 'string', 'default' => ''],
                     'showDetails' => ['type' => 'boolean', 'default' => false],
                     'showIcon' => ['type' => 'boolean', 'default' => true],
                     'tempAlign' => ['type' => 'string', 'default' => 'left'],

@@ -176,9 +176,24 @@ function initColorScheme(): void {
 	});
 	$all<HTMLButtonElement>('[data-kk-scheme-toggle]').forEach((toggle) => {
 		toggle.addEventListener('click', () => {
-			const current = getStoredScheme();
+			// Read the applied scheme, not the stored one: in the
+			// Customizer preview getStoredScheme() always returns the
+			// Customizer default (the stored choice is ignored there
+			// by design), so reading it made every click after the
+			// first compute the same next scheme and the toggle could
+			// never leave dark. data-kk-scheme is what applyScheme()
+			// last applied, so it is the current scheme everywhere.
+			const applied = document.documentElement.getAttribute('data-kk-scheme');
+			const current: ColorScheme = applied === 'light' || applied === 'dark' || applied === 'system' ? applied : getStoredScheme();
 			const next: ColorScheme = current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system';
-			window.localStorage.setItem(SCHEME_KEY, next);
+			// The preview never writes the visitor's stored
+			// preference: the preview ignores it by design, and
+			// writing it from the preview iframe flips every open
+			// live tab through the storage event. The toggle stays
+			// in-session there.
+			if (!isCustomizePreview()) {
+				window.localStorage.setItem(SCHEME_KEY, next);
+			}
 			applyScheme(next);
 		});
 	});

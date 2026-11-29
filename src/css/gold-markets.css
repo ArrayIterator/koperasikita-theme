@@ -1216,8 +1216,13 @@ html[data-color-scheme="dark"] .kk-gold-data-desk--auto .kk-data-desk-table--car
 	--dd-bg: #0B3D24;
 	--dd-ink: #fff;
 	--dd-muted: rgb(255 255 255 / 0.72);
-	--dd-kicker: #f0c75e;
-	--dd-line: #f0c75e;
+	/* The kicker and the chart line are the Gold Light token, like
+	 * the dark palette below: the pale gold reads on a dark panel,
+	 * so the palette picker recolours the chart instead of a
+	 * hardcoded hex. The fallback keeps the shipped #f0c75e, so the
+	 * default look does not change. */
+	--dd-kicker: var(--kk-gold-light, #f0c75e);
+	--dd-line: var(--kk-gold-light, #f0c75e);
 	--dd-axis: rgb(255 255 255 / 0.35);
 	--dd-divider: rgb(255 255 255 / 0.16);
 	--dd-border: transparent;
@@ -1239,8 +1244,8 @@ html[data-color-scheme="dark"] .kk-gold-data-desk--auto .kk-data-desk-table--car
 	--dd-bg: #0B3D24;
 	--dd-ink: #fff;
 	--dd-muted: rgb(255 255 255 / 0.72);
-	--dd-kicker: #f0c75e;
-	--dd-line: #f0c75e;
+	--dd-kicker: var(--kk-gold-light, #f0c75e);
+	--dd-line: var(--kk-gold-light, #f0c75e);
 	--dd-axis: rgb(255 255 255 / 0.35);
 	--dd-divider: rgb(255 255 255 / 0.16);
 	--dd-border: transparent;
