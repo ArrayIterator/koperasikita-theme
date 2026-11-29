@@ -2300,14 +2300,17 @@ final class Customizer
         ]);
 
         // Custom JS: admin-entered JavaScript printed in the footer on
-        // every page, below the core Additional CSS box. It lives in
-        // the core 'custom_css' section (registered by WordPress core
-        // on the same hook, before this runs) with priority 20, so it
-        // sorts under the CSS control (default priority 10). The
-        // setting keeps the code verbatim - it is admin-entered code
-        // by design - and only edit_theme_options users can save it
-        // (the default setting capability). Output lives in
-        // printCustomJs(), hooked from Theme::boot() on wp_footer.
+        // every page. It has its own section, right after the core
+        // Additional CSS section (priority 200), so the JS editor is
+        // never mixed in with the CSS box. The setting keeps the code
+        // verbatim - it is admin-entered code by design - and only
+        // edit_theme_options users can save it (the default setting
+        // capability). Output lives in printCustomJs(), hooked from
+        // Theme::boot() on wp_footer.
+        $wpCustomize->add_section('kk_custom_js', [
+            'title' => esc_html__('Additional JS', 'koperasikita'),
+            'priority' => 201,
+        ]);
         self::addSetting(
             $wpCustomize,
             'kk_custom_js',
@@ -2319,9 +2322,8 @@ final class Customizer
             new WP_Customize_Code_Editor_Control($wpCustomize, 'kk_custom_js', [
                 'label' => esc_html__('Custom JS', 'koperasikita'),
                 'description' => esc_html__('JavaScript added to every page, after the theme scripts. Only administrators can edit this.', 'koperasikita'),
-                'section' => 'custom_css',
+                'section' => 'kk_custom_js',
                 'code_type' => 'text/javascript',
-                'priority' => 20,
             ])
         );
 
@@ -2460,8 +2462,8 @@ final class Customizer
     }
 
     /**
-     * Custom JS (Customizer -> Additional CSS -> Custom JS): the
-     * admin-entered script, printed in the footer on every page.
+     * Custom JS (Customizer -> Additional JS): the admin-entered
+     * script, printed in the footer on every page.
      * Nothing is printed when the setting trims to empty - no empty
      * script block. The code is wrapped in an IIFE so it cannot leak
      * top-level vars into the global scope, and it lives in its own

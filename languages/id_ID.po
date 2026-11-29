@@ -546,6 +546,11 @@ msgstr "Gunakan judul artikel sebagai teks ALT gambar utama ketika gambar tidak 
 
 #: inc/Customizer/Customizer.php
 
+msgid "Additional JS"
+msgstr "JS Tambahan"
+
+#: inc/Customizer/Customizer.php
+
 msgid "Custom JS"
 msgstr "JS Kustom"
 
