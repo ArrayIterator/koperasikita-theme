@@ -46,10 +46,13 @@
 		<?php
 		// Mobile sticky-bar logo (mobile only, CSS-gated): the
 		// uploaded logo, else Mobile / Square, else the built-in
-		// K mark — it always renders something. After the
-		// hamburger, detik.com order: hamburger first, logo second.
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaping in Logo::mobileStickyLogo.
-		echo \KoperasiKita\Features\Logo::mobileStickyLogo();
+		// K mark. Hidden while the "Show Sticky Bar Logo" toggle
+		// is off. After the hamburger, detik.com order: hamburger
+		// first, logo second.
+		if ((bool) get_theme_mod('kk_mobile_sticky_logo_show', true)) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaping in Logo::mobileStickyLogo.
+			echo \KoperasiKita\Features\Logo::mobileStickyLogo();
+		}
 		?>
 
 		<!-- Desktop bar: the Primary menu. Hidden below 900px. -->

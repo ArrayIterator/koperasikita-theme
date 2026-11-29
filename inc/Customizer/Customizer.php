@@ -1511,6 +1511,7 @@ final class Customizer
             'kk_clock_24h' => ['koperasikita_header', 'Use the 24-Hour Clock', true, 13, [self::class, 'isClockEnabled']],
             'kk_clock_show_date' => ['koperasikita_header', 'Show Date on the Clock', true, 14, [self::class, 'isClockEnabled']],
             'kk_clock_show_mobile' => ['koperasikita_header', 'Show Clock on Mobile', true, 15, [self::class, 'isClockEnabled']],
+            'kk_mobile_sticky_logo_show' => ['koperasikita_mobile_menu', 'Show Sticky Bar Logo', true, 10],
             'kk_sticky_header' => ['koperasikita_header', 'Sticky Header Navigation', true, 23],
             'kk_list_show_time' => ['koperasikita_accessibility', 'Show Time on Article List & Archive', false, 10],
             'kk_single_show_time' => ['koperasikita_accessibility', 'Show Time on Single Post & Page', false, 10],
@@ -1540,9 +1541,9 @@ final class Customizer
         $wpCustomize->add_control(new WP_Customize_Media_Control($wpCustomize, 'kk_mobile_sticky_logo', [
             'label' => esc_html__('Mobile Sticky Bar Logo', 'koperasikita'),
             'description' => esc_html__('Logo shown in the sticky bar on mobile. Falls back to the Mobile Logo, then the Square Logo, then the theme\'s built-in logo.', 'koperasikita'),
-            'section' => 'koperasikita_header',
+            'section' => 'koperasikita_mobile_menu',
             'mime_type' => 'image',
-            'priority' => 16,
+            'active_callback' => [self::class, 'isMobileStickyLogoShown'],
         ]));
 
         /* Article List Thumbnail Size: the thumbnail column width
@@ -2735,6 +2736,11 @@ final class Customizer
     public static function isTopBarEnabled(): bool
     {
         return (bool) get_theme_mod('kk_topbar_enabled', true);
+    }
+
+    public static function isMobileStickyLogoShown(): bool
+    {
+        return (bool) get_theme_mod('kk_mobile_sticky_logo_show', true);
     }
 
     /* The live clock lives in the top bar, so its toggle and every

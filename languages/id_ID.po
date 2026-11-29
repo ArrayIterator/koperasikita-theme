@@ -2532,6 +2532,11 @@ msgstr "Tampilkan jam di mobile"
 
 #: inc/Customizer/Customizer.php
 
+msgid "Show Sticky Bar Logo"
+msgstr "Tampilkan Logo Bar Sticky"
+
+#: inc/Customizer/Customizer.php
+
 msgid "Sticky Header Navigation"
 msgstr "Navigasi Header Menempel"
 
