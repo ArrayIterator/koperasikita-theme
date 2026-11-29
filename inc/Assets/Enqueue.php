@@ -387,9 +387,13 @@ final class Enqueue
 
     /**
      * The concatenated combined CSS for this page (same cascade
-     * order and file markers as the cached combined file). Empty
-     * when a source file is missing - the caller falls back to
-     * split mode.
+     * order and file markers as the cached combined file). It
+     * starts with @charset so the browser reads the file as
+     * UTF-8: the minifier leaves literal non-ASCII characters in
+     * the built files (the curly quote in the quote widget), and
+     * without a charset the browser falls back to Windows-1252.
+     * Empty when a source file is missing - the caller falls back
+     * to split mode.
      */
     private static function combinedCssContent(): string
     {
@@ -399,7 +403,7 @@ final class Enqueue
             return '';
         }
 
-        $combined = '';
+        $combined = "@charset \"UTF-8\";\n";
 
         foreach ($paths as $path) {
             $combined .= '/* ' . basename($path) . " */\n" . (string) file_get_contents($path) . "\n";
