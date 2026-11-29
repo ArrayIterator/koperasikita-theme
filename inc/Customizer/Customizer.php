@@ -2551,7 +2551,9 @@ final class Customizer
 
     /**
      * Advanced logo & sidebar brand controls (section
-     * koperasikita_advanced_logo): a square logo/icon (SVG upload is
+     * koperasikita_advanced_logo): light and dark logo choices
+     * (shared with the Logo section - the same settings, so a pick
+     * here shows up there), a square logo/icon (SVG upload is
      * allowed - see Logo::register, which only accepts sanitised
      * SVGs), an override that ignores the default logo, the text
      * brand (title + slogan), mobile centring / text hiding, and
@@ -2577,6 +2579,49 @@ final class Customizer
             'mime_type' => 'image',
             'priority' => 20,
         ]));
+
+        /* Light and dark logo choices, bound to the same settings as
+         * the Logo section pickers, so a pick here shows up there and
+         * vice versa. A second control needs its own ID, so each one
+         * binds to its setting through 'settings' instead of its ID;
+         * no new settings are created and nothing is stored twice. */
+        $logoVariants = [
+            'kk_logo_light_advanced' => [
+                'label' => esc_html__('Light Logo', 'koperasikita'),
+                'description' => esc_html__('The logo shown in light mode. Shared with the Logo picker in the Logo section.', 'koperasikita'),
+                'settings' => 'custom_logo',
+                'priority' => 25,
+            ],
+            'kk_logo_dark_advanced' => [
+                'label' => esc_html__('Dark Logo', 'koperasikita'),
+                'description' => esc_html__('The logo shown in dark mode. Shared with the Dark Logo picker in the Logo section.', 'koperasikita'),
+                'settings' => 'kk_logo_dark',
+                'priority' => 26,
+            ],
+            'kk_logo_mobile_light_advanced' => [
+                'label' => esc_html__('Mobile Logo', 'koperasikita'),
+                'description' => esc_html__('The logo shown on mobile in light mode. Shared with the Mobile Logo picker in the Logo section.', 'koperasikita'),
+                'settings' => 'kk_logo_mobile',
+                'priority' => 27,
+            ],
+            'kk_logo_mobile_dark_advanced' => [
+                'label' => esc_html__('Mobile Logo Dark', 'koperasikita'),
+                'description' => esc_html__('The logo shown on mobile in dark mode. Shared with the Mobile Logo Dark picker in the Logo section.', 'koperasikita'),
+                'settings' => 'kk_logo_mobile_dark',
+                'priority' => 28,
+            ],
+        ];
+
+        foreach ($logoVariants as $id => $args) {
+            $wpCustomize->add_control(new WP_Customize_Media_Control($wpCustomize, $id, [
+                'label' => $args['label'],
+                'description' => $args['description'],
+                'section' => 'koperasikita_advanced_logo',
+                'mime_type' => 'image',
+                'priority' => $args['priority'],
+                'settings' => $args['settings'],
+            ]));
+        }
 
         self::addSetting($wpCustomize, 'kk_logo_show_title', false, [self::class, 'sanitizeBool'], 'refresh');
         $wpCustomize->add_control('kk_logo_show_title', [

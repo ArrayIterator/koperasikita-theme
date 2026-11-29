@@ -192,6 +192,26 @@ msgid "Invert Logo in Dark Mode"
 msgstr ""
 
 #: inc/Customizer/Customizer.php
+msgid "Light Logo"
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "The logo shown in light mode. Shared with the Logo picker in the Logo section."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "The logo shown in dark mode. Shared with the Dark Logo picker in the Logo section."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "The logo shown on mobile in light mode. Shared with the Mobile Logo picker in the Logo section."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "The logo shown on mobile in dark mode. Shared with the Mobile Logo Dark picker in the Logo section."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
 msgid "Excerpt Length (words)"
 msgstr ""
 
