@@ -15,7 +15,14 @@
    The semantic tokens get dark values too: the light error #B3261E is
    only 2.87:1 on dark paper, so dark mode uses #EF5350 (5.37:1);
    success stays the brand green (the dark-mode green); surface-muted
-   is the next neutral step up from surface in the dark scale. */
+   is the next neutral step up from surface in the dark scale.
+   The lightened green is for green TEXT on dark paper only. Solid
+   green surfaces (buttons, back-to-top, pagination current, the green
+   ticker ribbon) keep the brand green #0B6B3A with white text in dark
+   mode too (6.61:1), via --kk-green-solid - dark mode follows the
+   palette like light mode does, instead of turning every solid button
+   light green with near-black text. Hover uses the dark brand green
+   #07522C (white on it is 9.32:1), via --kk-green-solid-dark. */
 
 html[data-color-scheme="dark"] {
 	--kk-ink: #f2f2f0;
@@ -26,6 +33,11 @@ html[data-color-scheme="dark"] {
 	--kk-green: #2fa36b;
 	--kk-green-dark: #2fa36b;
 	--kk-green-light: #2fa36b;
+	/* Solid green surfaces keep the brand green in dark mode (white
+	 * on #0B6B3A is 6.61:1); the lightened green above is for green
+	 * text on dark paper only. Hover takes the dark brand green. */
+	--kk-green-solid: #0b6b3a;
+	--kk-green-solid-dark: #07522c;
 	--kk-gold: #f6d365;
 	/* Dark mode: the background is dark, so gold-on-background
 	 * uses the light gold (bright gold passes on dark at 7:1+). */
@@ -36,25 +48,46 @@ html[data-color-scheme="dark"] {
 	--kk-surface-muted: #232322;
 }
 
-/* The solid green button gets near-black text in dark mode - it sits
-   on the light green the button turns into. The ghost button is
-   excluded: its background is transparent, so #121212 text on the
-   dark paper would be invisible. */
-/* Dark mode: green/gold surfaces get near-black text for contrast.
- * The saved bookmark is deliberately NOT in this group: its icon is
- * solid white on green in both modes (see cards.css), so it keeps
- * color #fff instead of #121212 here. */
-html[data-color-scheme="dark"] .kk-brand-mark,
+/* Solid green surfaces keep the brand green in dark mode, with white
+ * text - the same look as light mode, so dark mode follows the
+ * palette. The lightened green is for green text on dark paper only;
+ * as a button background it would turn every solid button light green
+ * with near-black text. The logo mark variant is excluded: it is
+ * transparent by design (it carries the logo image + title). The ghost
+ * button is excluded too: its background is transparent, so white text
+ * on the dark paper would be invisible. The saved bookmark stays out
+ * of this group: its icon is solid white on green in both modes (see
+ * cards.css), and its background is out of this fix's scope. */
+html[data-color-scheme="dark"] .kk-brand-mark:not(.kk-brand-mark--logo),
 html[data-color-scheme="dark"] .kk-button:not(.kk-button-ghost),
 html[data-color-scheme="dark"] .kk-pagination .page-numbers.current,
 html[data-color-scheme="dark"] .kk-layout-button.is-active,
 html[data-color-scheme="dark"] .kk-back-to-top,
 html[data-color-scheme="dark"] .search-submit {
-	color: #121212;
+	background: var(--kk-green-solid);
+	border-color: var(--kk-green-solid);
+	color: #fff;
+}
+
+/* Solid hover: the dark brand green, white text - the lightened green
+ * would leave white text at 3.2:1 on hover. */
+html[data-color-scheme="dark"] .kk-button:hover,
+html[data-color-scheme="dark"] .kk-back-to-top:hover,
+html[data-color-scheme="dark"] .search-submit:hover {
+	background: var(--kk-green-solid-dark);
+	border-color: var(--kk-green-solid-dark);
+	color: #fff;
 }
 
 html[data-color-scheme="dark"] .kk-ticker-label {
 	color: #121212;
+}
+
+/* The green ribbon follows the solid-green fix; the gold default
+ * above keeps near-black text (12.87:1 on the light gold). */
+html[data-color-scheme="dark"] .kk-ticker-label--green {
+	background: var(--kk-green-solid);
+	color: #fff;
 }
 
 /* Elevated homepage cards need a hairline in dark mode: the soft
@@ -107,6 +140,8 @@ html[data-color-scheme="dark"] .kk-logo--dark {
 		--kk-green: #2fa36b;
 		--kk-green-dark: #2fa36b;
 		--kk-green-light: #2fa36b;
+		--kk-green-solid: #0b6b3a;
+		--kk-green-solid-dark: #07522c;
 		--kk-gold: #f6d365;
 		--kk-gold-light: #f6d365;
 		--kk-error: #ef5350;
@@ -114,17 +149,32 @@ html[data-color-scheme="dark"] .kk-logo--dark {
 		--kk-surface-muted: #232322;
 	}
 
-	html[data-color-scheme="system"] .kk-brand-mark,
+	html[data-color-scheme="system"] .kk-brand-mark:not(.kk-brand-mark--logo),
 	html[data-color-scheme="system"] .kk-button:not(.kk-button-ghost),
 	html[data-color-scheme="system"] .kk-pagination .page-numbers.current,
 	html[data-color-scheme="system"] .kk-layout-button.is-active,
 	html[data-color-scheme="system"] .kk-back-to-top,
 	html[data-color-scheme="system"] .search-submit {
-		color: #121212;
+		background: var(--kk-green-solid);
+		border-color: var(--kk-green-solid);
+		color: #fff;
+	}
+
+	html[data-color-scheme="system"] .kk-button:hover,
+	html[data-color-scheme="system"] .kk-back-to-top:hover,
+	html[data-color-scheme="system"] .search-submit:hover {
+		background: var(--kk-green-solid-dark);
+		border-color: var(--kk-green-solid-dark);
+		color: #fff;
 	}
 
 	html[data-color-scheme="system"] .kk-ticker-label {
 		color: #121212;
+	}
+
+	html[data-color-scheme="system"] .kk-ticker-label--green {
+		background: var(--kk-green-solid);
+		color: #fff;
 	}
 
 	html[data-color-scheme="system"] .kk-home .kk-card {
