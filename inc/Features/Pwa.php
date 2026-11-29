@@ -211,8 +211,8 @@ final class Pwa
      *
      * Also the favicon, but only while no site icon is set: WordPress
      * core prints the site icon's own links, and a second icon link
-     * would compete with it, so the shipped favicon.ico (the v2 K
-     * mark, 16/32/48) is the fallback for sites without one.
+     * would compete with it, so the shipped favicon.ico (the v1.0.0
+     * green-gold K mark, 16/32/48) is the fallback for sites without one.
      */
     public static function printManifestLink(): void
     {
