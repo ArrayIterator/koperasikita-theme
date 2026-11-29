@@ -67,7 +67,10 @@ const EXCLUDED_FILES = new Set([
   'package-lock.json',
   'phpcs.xml',
   'phpcs.xml.dist',
+  'README.md',
   'release-theme.js',
+  'tsconfig.json',
+  'vite.config.js',
 ]);
 
 const RELEASES_DIR = resolve(THEME_DIR, 'releases');
