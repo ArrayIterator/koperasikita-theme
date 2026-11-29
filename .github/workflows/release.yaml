@@ -6,59 +6,34 @@ on:
       - 'v*'
   workflow_dispatch:
 
-# Same deploy serialization as deploy.yml: a tag release and a
-# main-push deploy share one server checkout, so they must never
-# run at the same time. cancel-in-progress is false on purpose —
-# never cancel a deploy mid-flight, or the server could be left
-# half-deployed; queued runs wait and then run one after another.
-concurrency:
-  group: deploy-live
-  cancel-in-progress: false
+# A release builds the theme zip and uploads it to a GitHub Release,
+# like TrayDigita Stack: tag -> build release -> upload to git release.
+# It never touches the live server — the server is deploy.yml's job
+# alone (push to main), so a release and a deploy are separate matters
+# and can never race each other in the server checkout.
 
 jobs:
-  deploy:
+  build-and-release:
     runs-on: ubuntu-latest
-    environment: ACTIONS
+
+    permissions:
+      contents: write
+
     steps:
-      - name: Deploy release over SSH
-        uses: appleboy/ssh-action@v1
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SERVER_PORT }}
-          script: |
-            set -e
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-            cd "${{ secrets.OPS_DIR || vars.OPS_DIR }}"
-            # A release deploys the tagged code, not main: check out
-            # the pushed tag (detached HEAD at the tag is fine — the
-            # server only ever serves whatever is checked out).
-            git fetch --tags
-            git checkout "${{ github.ref_name }}"
-            # dist/ is gitignored, so rebuild the assets on the server.
-            if command -v bun >/dev/null 2>&1; then
-              bun install
-              bun run build
-            else
-              npm install
-              npm run build
-            fi
-            # Verify the build produced the Vite manifest.
-            test -f dist/.vite/manifest.json
-            # Post-deploy health check: the site must still serve.
-            # Retry ~30s; fail the deploy if the homepage never returns 200.
-            for i in $(seq 1 15); do
-              code=$(curl -s -o /dev/null -w "%{http_code}" https://koperasikita.pentagonal.org/ 2>/dev/null || true)
-              if [ "$code" = "200" ]; then
-                echo "Health check OK: homepage=$code"
-                break
-              fi
-              echo "Waiting for site... attempt $i/15 (homepage=$code)"
-              sleep 2
-            done
-            if [ "$code" != "200" ]; then
-              echo "Health check FAILED after ~30s (homepage=$code)"
-              exit 1
-            fi
+          node-version: '22'
+
+      - name: Build Release
+        run: node release-theme.js
+
+      - name: Upload Zip to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: releases/*.zip
+          generate_release_notes: true
+          token: ${{ secrets.GITHUB_TOKEN }}
