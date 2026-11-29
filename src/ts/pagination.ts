@@ -10,9 +10,14 @@
  * reader can retry.
  *
  * The link always loads by AJAX while there is a next page: it
- * never navigates away while visible. Once the last page is
- * loaded the button hides instead of navigating to a page that
- * does not exist, and a request that answers 404 hides it too.
+ * never navigates away while visible. The cap counts Load More
+ * requests, not pages: each click loads one more page, from
+ * wherever the reader is, so the cap is reached after that many
+ * loads even when the reader started on a later page. Once the cap
+ * is reached the button hides instead of navigating away. Once
+ * the last page is loaded the button hides instead of navigating
+ * to a page that does not exist, and a request that answers 404
+ * hides it too.
  */
 
 export {};
@@ -37,9 +42,11 @@ function initPagination(): void {
 	}
 
 	let maxPages = Math.max(1, Number(loader.getAttribute('data-max-pages') ?? '1') || 1);
+	const loadMoreMaxRequests = Math.max(0, Number(loader.getAttribute('data-load-more-max') ?? '0') || 0);
 	const loadingStyle = loader.getAttribute('data-loading-style') ?? 'icon-text';
 	const loadingLabel = loader.getAttribute('data-loading-label') ?? 'Loading...';
 	let page = Math.max(1, Number(loader.getAttribute('data-page') ?? '1') || 1);
+	let requests = 0;
 	let loading = false;
 
 	const status = loader.querySelector<HTMLElement>('[data-kk-pagination-status]');
@@ -137,6 +144,13 @@ function initPagination(): void {
 		if (loading || page >= maxPages) {
 			return;
 		}
+		/* The cap counts Load More requests, not pages: each click
+		 * loads one more page, from wherever the reader is, so the
+		 * cap is reached after that many loads even when the reader
+		 * started on a later page. */
+		if (loadMoreMaxRequests > 0 && requests >= loadMoreMaxRequests) {
+			return;
+		}
 		if (!button) {
 			return;
 		}
@@ -170,6 +184,7 @@ function initPagination(): void {
 			for (const card of Array.from(cards)) {
 				grid.appendChild(card);
 			}
+			requests += 1;
 			/* The fetched page says which page it is and how many
 			 * there are: trust it over the values page one
 			 * rendered. */
@@ -180,11 +195,11 @@ function initPagination(): void {
 				maxPages = Math.max(1, parsedMax);
 			}
 			/* Keep the link pointing at the page after the one just
-			 * loaded, so a later click (past the cap, or with
-			 * JavaScript off) lands on the right page. The fetched
-			 * page's own link is the source of truth; the
+			 * loaded, so a later click lands on the right page. The
+			 * fetched page's own link is the source of truth; the
 			 * nextPageUrl fallback covers a page that rendered
-			 * without a loader. */
+			 * without a loader. With JavaScript off the link itself
+			 * is the fallback to the next page. */
 			const parsedButton = parsedLoader?.querySelector<HTMLAnchorElement>('[data-kk-load-more]');
 			if (parsedButton && parsedButton.href !== '') {
 				button.href = parsedButton.href;
@@ -192,7 +207,10 @@ function initPagination(): void {
 				button.href = nextPageUrl(button.href, page + 1);
 			}
 			setStatus('');
-			if (!parsedButton || page >= maxPages) {
+			/* No next page, no parsed button, or the cap just ran
+			 * out: hide the button instead of leaving a click that
+			 * loads nothing. */
+			if (!parsedButton || page >= maxPages || (loadMoreMaxRequests > 0 && requests >= loadMoreMaxRequests)) {
 				finish();
 			}
 		} catch {
@@ -208,6 +226,14 @@ function initPagination(): void {
 			/* No more pages: hide the button instead of navigating
 			 * to a page that does not exist. */
 			if (page >= maxPages) {
+				event.preventDefault();
+				finish();
+				return;
+			}
+			/* Cap reached: hide the button instead of navigating
+			 * away. The click is always intercepted while the
+			 * button is visible. */
+			if (loadMoreMaxRequests > 0 && requests >= loadMoreMaxRequests) {
 				event.preventDefault();
 				finish();
 				return;
