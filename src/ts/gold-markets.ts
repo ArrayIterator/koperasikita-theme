@@ -70,6 +70,14 @@ function initGoldSlider(slider: HTMLElement): void {
 		return;
 	}
 
+	// A slider is initialised once: the observer in initGoldMarkets
+	// re-runs for sliders added after load, but a node that is only
+	// moved (or seen twice) must not clone its slides again.
+	if (slider.dataset.kkGoldInit === '1') {
+		return;
+	}
+	slider.dataset.kkGoldInit = '1';
+
 	const total = slides.length;
 	const dots = $all<HTMLButtonElement>('[data-kk-gold-dot]', slider);
 	const prevButton = slider.querySelector<HTMLButtonElement>('[data-kk-gold-prev]');
@@ -302,6 +310,20 @@ function initGoldSlider(slider: HTMLElement): void {
 	if (!reducedMotion) {
 		start();
 	}
+
+	/* Stop the autoplay timer when the slider leaves the page: the
+	 * editor and the Customizer swap a widget's markup in place, so
+	 * without this every re-render would leave a timer ticking on a
+	 * detached track. Same shape as the sliders in main.ts. */
+	if (typeof MutationObserver !== 'undefined' && document.body) {
+		const disconnectObserver = new MutationObserver(() => {
+			if (!slider.isConnected) {
+				stop();
+				disconnectObserver.disconnect();
+			}
+		});
+		disconnectObserver.observe(document.body, { childList: true, subtree: true });
+	}
 }
 
 /**
@@ -474,6 +496,31 @@ function initGoldMarkets(): void {
 	$all<HTMLElement>('[data-kk-markets-slider]').forEach((slider) => initMarketsSlider(slider));
 	initLivePrices();
 	initMarketHeaderMarquee();
+
+	/* Sliders swapped in after load: the block editor's
+	 * ServerSideRender preview and the Customizer's selective
+	 * refresh both replace a widget's markup in place, so a slider
+	 * added later would never be measured or started - its viewport
+	 * falls back to the CSS two-slide cap and the setting change
+	 * looks ignored. Watch for new sliders and initialise them;
+	 * initGoldSlider marks each slider it owns, so a node that is
+	 * only moved is never initialised twice. */
+	if (typeof MutationObserver !== 'undefined' && document.body) {
+		const observer = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				for (const node of Array.from(mutation.addedNodes)) {
+					if (!(node instanceof HTMLElement)) {
+						continue;
+					}
+					if (node.matches('[data-kk-gold-slider]')) {
+						initGoldSlider(node);
+					}
+					node.querySelectorAll<HTMLElement>('[data-kk-gold-slider]').forEach((slider) => initGoldSlider(slider));
+				}
+			}
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+	}
 }
 
 // Live prices (client-side refresh).
