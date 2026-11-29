@@ -475,6 +475,7 @@ function initAdmin(): void {
 		initDataDeskWidgetPreview,
 		initDataDeskPopupPreview,
 		initSidebarSettingsPopup,
+		initSetupFileUpload,
 	];
 
 	for (const init of inits) {
@@ -2399,6 +2400,27 @@ function initDataDeskPopupPreview(): void {
 		if (event.key === 'Escape' && !popup.hidden) {
 			close();
 		}
+	});
+}
+
+/* The release-zip picker hides the native file input behind its
+ * label, so the picked filename has to be mirrored into the span
+ * beside it - otherwise choosing a file gives no feedback at all.
+ * The label still opens the picker with no JS; only the filename
+ * display needs this. */
+function initSetupFileUpload(): void {
+	const input = document.getElementById('kk-stack-zip');
+	const name = document.getElementById('kk-stack-zip-name');
+
+	if (!(input instanceof HTMLInputElement) || !name) {
+		return;
+	}
+
+	const emptyText = name.textContent ?? '';
+
+	input.addEventListener('change', () => {
+		const file = input.files?.[0];
+		name.textContent = file ? file.name : emptyText;
 	});
 }
 

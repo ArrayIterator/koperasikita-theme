@@ -217,67 +217,49 @@
 	color: #1a1a1a;
 }
 
-.kk-setup-file {
-	display: block;
-	width: 100%;
+.kk-setup-file-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	margin-bottom: 16px;
-	padding: 10px 12px;
-	font-size: 14px;
-	color: #1a1a1a;
+	padding: 8px 10px;
 	background: #fff;
 	border: 1px solid #e5e5e5;
 	border-radius: 8px;
 }
 
-.kk-setup-button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	min-height: 44px;
-	padding: 0 20px;
-	font-size: 15px;
-	font-weight: 600;
-	line-height: 1.2;
-	color: #0b6b3a;
-	background: #fff;
-	border: 1px solid #0b6b3a;
-	border-radius: 8px;
-	text-decoration: none;
-	cursor: pointer;
+.kk-setup-file {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+	opacity: 0;
 }
 
-.kk-setup-button:hover {
-	background: #eaf4ee;
+.kk-setup-file-trigger {
+	flex-shrink: 0;
 }
 
-.kk-setup-button:focus-visible {
-	outline: 2px solid #c9962e;
+.kk-setup-file:focus-visible + .kk-setup-file-trigger {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
 	outline-offset: 2px;
 }
 
-.kk-setup-button--primary {
-	color: #fff;
-	background: #0b6b3a;
-}
-
-.kk-setup-button--primary:hover {
-	background: #07522c;
-	border-color: #07522c;
-}
-
-.kk-setup-button:disabled,
-.kk-setup-button--primary:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
-
-.kk-setup-button:disabled:hover {
-	background: #fff;
-}
-
-.kk-setup-button--primary:disabled:hover {
-	background: #0b6b3a;
+.kk-setup-file-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 14px;
+	color: #666;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 /* Link cards. */
@@ -461,7 +443,7 @@
 		order: 3;
 	}
 
-	.kk-setup-button {
+	.kk-setup-card--stack .kk-setup-form .button {
 		width: 100%;
 	}
 }

@@ -2112,6 +2112,16 @@ msgstr "Dapat ditulisi"
 msgid "Or upload a release zip (max 20 MB):"
 msgstr "Atau unggah zip rilis (maks 20 MB):"
 
+#: inc/Setup/Setup.php
+
+msgid "Choose file"
+msgstr "Pilih file"
+
+#: inc/Setup/Setup.php
+
+msgid "No file chosen"
+msgstr "Tidak ada file yang dipilih"
+
 #: inc/Features/Fonts.php:424
 
 msgid "Google Fonts"

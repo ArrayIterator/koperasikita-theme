@@ -160,7 +160,7 @@ final class Setup
             echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
             echo '<input type="hidden" name="action" value="kk_setup_activate">';
             wp_nonce_field('kk_setup_activate');
-            echo '<button class="kk-setup-button kk-setup-button--primary" type="submit">'
+            echo '<button class="button button-primary" type="submit">'
                 . esc_html__('Activate TrayDigita Stack', 'koperasikita')
                 . '</button></form>';
         } else {
@@ -171,7 +171,7 @@ final class Setup
             echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
             echo '<input type="hidden" name="action" value="kk_setup_install">';
             wp_nonce_field('kk_setup_install');
-            echo '<button class="kk-setup-button kk-setup-button--primary" type="submit">'
+            echo '<button class="button button-primary" type="submit">'
                 . esc_html__('Install latest release from GitHub', 'koperasikita')
                 . '</button></form>';
             echo '<form class="kk-setup-form kk-setup-form--upload" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" enctype="multipart/form-data">';
@@ -181,8 +181,12 @@ final class Setup
                 'Or upload a release zip (max 20 MB):',
                 'koperasikita'
             ) . '</label>';
+            echo '<div class="kk-setup-file-wrap">';
             echo '<input class="kk-setup-file" id="kk-stack-zip" type="file" name="kk_stack_zip" accept=".zip" required>';
-            echo '<button class="kk-setup-button" type="submit">'
+            echo '<label class="button kk-setup-file-trigger" for="kk-stack-zip">' . esc_html__('Choose file', 'koperasikita') . '</label>';
+            echo '<span class="kk-setup-file-name" id="kk-stack-zip-name">' . esc_html__('No file chosen', 'koperasikita') . '</span>';
+            echo '</div>';
+            echo '<button class="button" type="submit">'
                 . esc_html__('Upload & install', 'koperasikita')
                 . '</button></form>';
         }
