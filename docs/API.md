@@ -44,7 +44,7 @@ text. The `error.message` is human-readable and safe to display.
 
 ## AJAX endpoints
 
-All endpoints live on `admin-ajax.php` (`action=kk_*`) and share one
+All endpoints live on the theme's own rewrite endpoint `/kk-ajax/` (`action=kk_*`) and share one
 contract, enforced by `KoperasiKita\Api\Ajax::add($action, $handler, $nopriv, $capability)`:
 
 - The nonce is verified by the dispatcher (`koperasikita_nonce`, sent as
@@ -185,7 +185,7 @@ Localized data, all declared in `src/ts/main.ts` as `KkData`:
 
 ```ts
 interface KkData {
-  ajaxUrl?: string;            // admin-ajax.php
+  ajaxUrl?: string;            // /kk-ajax/ endpoint
   nonce?: string;              // koperasikita_nonce
   themeUrl?: string;           // theme directory URL
   isBookmarksEnabled?: boolean;

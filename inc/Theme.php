@@ -9,6 +9,7 @@ use KoperasiKita\Admin\GoldPricesPage;
 use KoperasiKita\Admin\RecommendedPlugins;
 use KoperasiKita\Admin\SidebarSettings;
 use KoperasiKita\Admin\SubscribersPage;
+use KoperasiKita\Api\Ajax;
 use KoperasiKita\Api\Api;
 use KoperasiKita\Assets\Enqueue;
 use KoperasiKita\Breadcrumb\Breadcrumb;
@@ -82,6 +83,7 @@ final class Theme
         add_action('init', [StyleVariant::class, 'register']);
         add_action('init', [SidebarSettings::class, 'register']);
         add_action('init', [Pwa::class, 'register']);
+        add_action('init', [Ajax::class, 'register']);
         add_action('init', [MarketHeaderIndex::class, 'register']);
         add_action('init', [Seo::class, 'register']);
         add_action('init', [Breadcrumb::class, 'register']);

@@ -573,7 +573,7 @@ final class Blocks
                 // The locations field searches places straight from
                 // the browser now; ajaxUrl/nonce stay for the
                 // agenda link search.
-                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'ajaxUrl' => Ajax::endpointUrl(),
                 'nonce' => Ajax::nonce(),
             ]);
             // The block script translates through wp.i18n: without

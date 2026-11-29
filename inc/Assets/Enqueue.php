@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KoperasiKita\Assets;
 
 use KoperasiKita\Admin\AdminMenu;
+use KoperasiKita\Api\Ajax;
 use KoperasiKita\Features\Features;
 use KoperasiKita\Features\Fonts;
 use KoperasiKita\Features\Pwa;
@@ -81,7 +82,7 @@ final class Enqueue
         }
 
         wp_localize_script('kk-main', 'kkData', [
-            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'ajaxUrl' => Ajax::endpointUrl(),
             'nonce' => wp_create_nonce('koperasikita_nonce'),
             'isBookmarksEnabled' => Features::isEnabled('bookmarks'),
             'isMarketsEnabled' => Features::isEnabled('markets'),
@@ -757,7 +758,7 @@ final class Enqueue
                 wp_enqueue_script('kk-admin', $adminJs, [], KK_VERSION, true);
 
                 wp_localize_script('kk-admin', 'kkAdminData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'ajaxUrl' => Ajax::endpointUrl(),
                     'nonce' => wp_create_nonce('koperasikita_nonce'),
                     'strings' => [
                         'saving' => __('Saving…', 'koperasikita'),
@@ -801,7 +802,7 @@ final class Enqueue
                 wp_enqueue_script('kk-admin', $adminJs, [], KK_VERSION, true);
 
                 wp_localize_script('kk-admin', 'kkAdminData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'ajaxUrl' => Ajax::endpointUrl(),
                     'nonce' => wp_create_nonce('koperasikita_nonce'),
                     'strings' => [
                         'installing' => __('Installing…', 'koperasikita'),
@@ -829,7 +830,7 @@ final class Enqueue
                 wp_enqueue_script('kk-admin', $js, [], KK_VERSION, true);
 
                 wp_localize_script('kk-admin', 'kkAdminData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'ajaxUrl' => Ajax::endpointUrl(),
                     'nonce' => wp_create_nonce('koperasikita_nonce'),
                     'menuIcons' => [
                         'builtIn' => \KoperasiKita\Icons\Icon::builtInSvgs(20),
@@ -874,7 +875,7 @@ final class Enqueue
                 // initGoldSync) and the shared admin strings, so the
                 // progress lines are translated in the admin language.
                 wp_localize_script('kk-admin', 'kkAdminData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'ajaxUrl' => Ajax::endpointUrl(),
                     'nonce' => wp_create_nonce('koperasikita_nonce'),
                     'strings' => [
                         'ready' => __('Ready', 'koperasikita'),
@@ -962,9 +963,9 @@ final class Enqueue
                     // The inline location search (Event Details box,
                     // Locations form) posts to kk_agenda_place_search
                     // through the shared AJAX envelope, which needs the
-                    // shared nonce and the admin-ajax URL.
+                    // shared nonce and the AJAX endpoint URL.
                     wp_localize_script('kk-agenda', 'kkAgendaData', [
-                        'ajaxUrl' => admin_url('admin-ajax.php'),
+                        'ajaxUrl' => Ajax::endpointUrl(),
                         'nonce' => \KoperasiKita\Api\Ajax::nonce(),
                     ]);
                 }
@@ -1018,7 +1019,7 @@ final class Enqueue
                 }
 
                 wp_localize_script('kk-admin', 'kkAdminData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'ajaxUrl' => Ajax::endpointUrl(),
                     'nonce' => wp_create_nonce('koperasikita_nonce'),
                     'strings' => $strings,
                 ]);
@@ -1050,7 +1051,7 @@ final class Enqueue
             wp_enqueue_script('kk-admin', $js, [], KK_VERSION, true);
 
             wp_localize_script('kk-admin', 'kkAdminData', [
-                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'ajaxUrl' => Ajax::endpointUrl(),
                 'nonce' => wp_create_nonce('koperasikita_nonce'),
                 // The menu icon picker data: the Agenda widget's header
                 // icon reuses the same popup, so widgets.php and the
@@ -1088,7 +1089,7 @@ final class Enqueue
             wp_enqueue_script('kk-customizer-preview', $js, ['customize-preview'], KK_VERSION, true);
 
             wp_localize_script('kk-customizer-preview', 'kkFontsPreview', [
-                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'ajaxUrl' => Ajax::endpointUrl(),
                 'nonce' => wp_create_nonce('koperasikita_nonce'),
                 'fonts' => Fonts::previewFonts(),
             ]);

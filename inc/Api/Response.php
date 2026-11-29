@@ -68,7 +68,7 @@ final class Response
     }
 
     /**
-     * Send a success envelope over admin-ajax and stop.
+     * Send a success envelope over the AJAX endpoint and stop.
      *
      * @param array<string, mixed> $data
      */
@@ -78,7 +78,7 @@ final class Response
     }
 
     /**
-     * Send an error envelope over admin-ajax and stop.
+     * Send an error envelope over the AJAX endpoint and stop.
      */
     public static function sendError(string $code, string $message, int $status = 400): void
     {

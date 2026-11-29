@@ -4,7 +4,7 @@
  * Powers the Select2-style term pickers in AJAX mode (no jQuery):
  * TermSelectControl (single) and TermMultiSelectControl (multi).
  * Neither control renders its option list into the page; both ask
- * `TermSearch` (admin-ajax, `kk_search_terms`) for the matches as
+ * `TermSearch` (the `kk-ajax` endpoint, `kk_search_terms`) for the matches as
  * the editor types (debounced, capped at 20 rows), so a site with
  * hundreds of categories or tags stays light on both the server and
  * the client. The pick syncs into the hidden, setting-linked input

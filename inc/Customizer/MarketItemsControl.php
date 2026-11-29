@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KoperasiKita\Customizer;
 
+use KoperasiKita\Api\Ajax;
 use KoperasiKita\Assets\ViteLoader;
 use KoperasiKita\Features\MarketHeaderIndex;
 use KoperasiKita\Icons\Icon;
@@ -31,8 +32,8 @@ final class MarketItemsControl extends WP_Customize_Control
         if ($js !== '') {
             wp_enqueue_script('kk-customizer-controls', $js, ['customize-controls'], KK_VERSION, true);
             wp_localize_script('kk-customizer-controls', 'kkCustomizerControls', [
-                'ajaxUrl' => admin_url('admin-ajax.php'),
-                'nonce' => \KoperasiKita\Api\Ajax::nonce(),
+                'ajaxUrl' => Ajax::endpointUrl(),
+                'nonce' => Ajax::nonce(),
             ]);
         }
 

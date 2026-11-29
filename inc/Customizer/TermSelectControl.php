@@ -50,7 +50,7 @@ final class TermSelectControl extends WP_Customize_Control
         if ($js !== '') {
             wp_enqueue_script('kk-customizer-controls', $js, ['customize-controls'], KK_VERSION, true);
             wp_localize_script('kk-customizer-controls', 'kkCustomizerControls', [
-                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'ajaxUrl' => Ajax::endpointUrl(),
                 'nonce' => Ajax::nonce(),
             ]);
         }

@@ -759,6 +759,9 @@ function isStaticAsset(request, url) {
 	if (url.pathname.indexOf('admin-ajax.php') !== -1) {
 		return false;
 	}
+	if (url.pathname.indexOf('/kk-ajax/') === 0) {
+		return false;
+	}
 	return STATIC_DESTINATIONS.has(request.destination);
 }
 
