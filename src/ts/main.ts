@@ -61,6 +61,8 @@ const DB_VERSION = 1;
 const STORE_NAME = 'kk-bookmarks';
 const BOOKMARKS_PAGE_SIZE = 10;
 const INSTALL_SEEN_KEY = 'kk-install-prompt-seen';
+const PWA_DISMISSED_KEY = 'koperasikita_pwa_button_dismissed';
+const PWA_DISMISSED_WINDOW_SECONDS = 3600;
 
 interface BookmarkEntry {
 	postId: number;
@@ -1449,6 +1451,29 @@ function initPwa(): void {
 		document.cookie = `${INSTALL_SEEN_KEY}=1; Path=/; SameSite=Lax${secure}`;
 	}
 
+	/* The banner/float was dismissed (X) within the last hour: keep
+	 * it hidden until the hour passes. The server enforces the same
+	 * window (Pwa::isButtonDismissed), but a cached page serves the
+	 * banner markup anyway, so the browser must check the cookie too
+	 * before showing it again. Mirrors the server check exactly:
+	 * non-numeric values count as dismissed, millisecond timestamps
+	 * are read as seconds, and a future timestamp is dismissed. */
+	function isButtonDismissed(): boolean {
+		const raw = document.cookie
+			.split('; ')
+			.find((part) => part.split('=')[0] === PWA_DISMISSED_KEY)
+			?.split('=')[1] ?? '';
+		if (raw === '') {
+			return false;
+		}
+		const parsed = Number(raw);
+		if (Number.isNaN(parsed)) {
+			return true;
+		}
+		const ts = parsed > 10000000000 ? Math.floor(parsed / 1000) : parsed;
+		return ts > 0 && (Math.floor(Date.now() / 1000) - ts) < PWA_DISMISSED_WINDOW_SECONDS;
+	}
+
 	/* The install banner only appears once the reader has interacted
 	 * with the page (scroll, hover, click, tap, key) - never on load.
 	 * beforeinstallprompt may fire before or after that first
@@ -1458,21 +1483,28 @@ function initPwa(): void {
 			return;
 		}
 		installShown = true;
-		if (installButton) {
-			installButton.hidden = false;
-		}
-		if (installWrap) {
-			if (installWrap.classList.contains('kk-pwa-banner')) {
-				/* Banner above the header: start collapsed (0fr) and
-				 * expand a reflow later, so the grid-rows transition
-				 * runs and the header slides down with the banner
-				 * instead of jumping down instantly. */
-				installWrap.classList.add('is-collapsed');
-				installWrap.hidden = false;
-				void installWrap.offsetHeight;
-				installWrap.classList.remove('is-collapsed');
-			} else {
-				installWrap.hidden = false;
+		/* A dismissed banner stays hidden for the hour even when the
+		 * page HTML is cached: the server check never runs on a
+		 * cached response, so the cookie is checked here before the
+		 * button is unhidden. The install prompt modal keeps its
+		 * own seen-flag and is unaffected. */
+		if (!isButtonDismissed()) {
+			if (installButton) {
+				installButton.hidden = false;
+			}
+			if (installWrap) {
+				if (installWrap.classList.contains('kk-pwa-banner')) {
+					/* Banner above the header: start collapsed (0fr) and
+					 * expand a reflow later, so the grid-rows transition
+					 * runs and the header slides down with the banner
+					 * instead of jumping down instantly. */
+					installWrap.classList.add('is-collapsed');
+					installWrap.hidden = false;
+					void installWrap.offsetHeight;
+					installWrap.classList.remove('is-collapsed');
+				} else {
+					installWrap.hidden = false;
+				}
 			}
 		}
 		if (promptModal && !isInstallSeen()) {
@@ -1537,7 +1569,7 @@ function initPwa(): void {
 				}
 			}
 			const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-			document.cookie = `koperasikita_pwa_button_dismissed=${Math.floor(Date.now() / 1000)}; Path=/; Max-Age=3600; SameSite=Lax${secure}`;
+			document.cookie = `${PWA_DISMISSED_KEY}=${Math.floor(Date.now() / 1000)}; Path=/; Max-Age=${PWA_DISMISSED_WINDOW_SECONDS}; SameSite=Lax${secure}`;
 		});
 	});
 
