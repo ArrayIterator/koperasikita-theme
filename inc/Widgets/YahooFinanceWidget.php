@@ -63,7 +63,7 @@ final class YahooFinanceWidget extends WP_Widget
             ],
         ];
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance)), WidgetSpacing::margins($instance));
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance), $title), WidgetSpacing::margins($instance));
 
         WidgetHeader::render($args, $title, WidgetHeader::style($instance));
 
@@ -175,7 +175,7 @@ final class YahooFinanceWidget extends WP_Widget
 
         // An unchecked checkbox is not submitted at all, so "absent" means off.
         $instance['show_change'] = isset($new['show_change']) && (bool) $new['show_change'];
-        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance['layout'] = MarketsWidget::sanitizeLayout($new['layout'] ?? MarketsWidget::LAYOUT_LIST);
         $instance['visible'] = MarketsWidget::sanitizeVisible($new['visible'] ?? 1);
         $instance = array_merge($instance, WidgetSpacing::sanitizeInstance($new, $old));

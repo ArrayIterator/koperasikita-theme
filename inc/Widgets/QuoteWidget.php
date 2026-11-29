@@ -146,7 +146,7 @@ final class QuoteWidget extends WP_Widget
 
         $styleAttr = $vars !== [] ? ' style="' . esc_attr(implode('; ', $vars) . ';') . '"' : '';
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance)), WidgetSpacing::margins($instance)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance), $title), WidgetSpacing::margins($instance)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         WidgetHeader::render($args, $title, WidgetHeader::style($instance));
         ?>
@@ -341,7 +341,7 @@ final class QuoteWidget extends WP_Widget
         $instance['text_color'] = self::sanitizeColor(isset($new['text_color']) ? sanitize_text_field((string) $new['text_color']) : '');
         $instance['role_color'] = self::sanitizeColor(isset($new['role_color']) ? sanitize_text_field((string) $new['role_color']) : '');
         $instance['link_color'] = self::sanitizeColor(isset($new['link_color']) ? sanitize_text_field((string) $new['link_color']) : '');
-        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance = array_merge($instance, WidgetSpacing::sanitizeInstance($new, $old));
 
         return $instance;

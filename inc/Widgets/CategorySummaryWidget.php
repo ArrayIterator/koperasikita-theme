@@ -79,7 +79,7 @@ final class CategorySummaryWidget extends WP_Widget
                 return;
             }
 
-            echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER), $settings['margins']);
+            echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER, $settings['title']), $settings['margins']);
             ?>
             <p class="kk-widget-empty"><?php esc_html_e('No posts to show yet.', 'koperasikita'); ?></p>
             <?php
@@ -90,7 +90,7 @@ final class CategorySummaryWidget extends WP_Widget
 
         // The section header carries its own top rule, and the widget
         // has no title style - so the container carries no top border.
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER), $settings['margins']);
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER, $settings['title']), $settings['margins']);
 
         get_template_part('template-parts/content/category-summary', null, [
             'title' => $settings['title'],

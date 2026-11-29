@@ -14,13 +14,13 @@ use WP_Widget;
  * InspectorControls). "Classic" is the title with a rule extending
  * to the right (the "editor's picks" header); the variants only
  * differ in where the thick 2px border sits:
- * - classic-top (default): border on top only - the widget
+ * - classic-top: border on top only - the widget
  *   container carries the thick 2px top rule.
  * - classic-top-bottom: border on top AND bottom - the container
  *   carries the top rule, the title carries a 2px bottom border.
  * - classic-bottom: border on bottom only - the container's top
  *   rule is removed, the title carries a 2px bottom border.
- * - no-border ("Borderless"): the same title, without any border
+ * - no-border ("Borderless", default): the same title, without any border
  *   at all - no container rule, no title rule.
  * - hide: no header at all.
  *
@@ -53,7 +53,7 @@ final class WidgetHeader
     {
         return in_array($value, [self::CLASSIC_TOP, self::CLASSIC_TOP_BOTTOM, self::CLASSIC_BOTTOM, self::NO_BORDER, self::HIDE], true)
             ? (string) $value
-            : self::CLASSIC_TOP;
+            : self::NO_BORDER;
     }
 
     /**
@@ -61,7 +61,7 @@ final class WidgetHeader
      */
     public static function style(array $instance): string
     {
-        return self::sanitize($instance['header_style'] ?? self::CLASSIC_TOP);
+        return self::sanitize($instance['header_style'] ?? self::NO_BORDER);
     }
 
     /**
@@ -74,13 +74,20 @@ final class WidgetHeader
      * no-border and gets none, and neither do classic bottom, hide
      * or borderless.
      *
+     * No title, no header style: a widget whose title is empty never
+     * gets the top border, whatever the style says - there is no
+     * header for the border to belong to. Pass the title exactly as
+     * render() will receive it (a resolved title, not the raw
+     * setting, when the two differ).
+     *
      * @param array<string, mixed> $args Display arguments.
+     * @param string $title The title as it will render; '' means no header.
      */
-    public static function beforeWidget(array $args, string $style): string
+    public static function beforeWidget(array $args, string $style, string $title = ''): string
     {
         $before = (string) ($args['before_widget'] ?? '');
 
-        if (in_array($style, [self::CLASSIC_TOP, self::CLASSIC_TOP_BOTTOM], true) && $before !== '') {
+        if ($title !== '' && in_array($style, [self::CLASSIC_TOP, self::CLASSIC_TOP_BOTTOM], true) && $before !== '') {
             $before = preg_replace('/class="([^"]*)"/', 'class="$1 kk-widget--top-border"', $before, 1) ?? $before;
         }
 

@@ -1735,7 +1735,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 	const __ = (text: string): string => api.i18n.__(text, 'koperasikita');
 	const storyAttributes: Record<string, Record<string, unknown>> = {
 		title: { type: 'string', default: '' },
-		headerStyle: { type: 'string', default: 'classic-top' },
+		headerStyle: { type: 'string', default: 'no-border' },
 		count: { type: 'number', default: 5 },
 		layout: { type: 'string', default: 'list' },
 		showThumbnail: { type: 'boolean', default: true },
@@ -1878,7 +1878,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'page',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				count: { type: 'number', default: 5 },
 				sortOrder: { type: 'string', default: 'menu_order' },
 			},
@@ -1907,7 +1907,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'mail',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				text: { type: 'string', default: __('News, announcements and market updates from the cooperative, delivered to your inbox.') },
 			},
 			fields: [
@@ -1925,7 +1925,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'message-square',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				quote: { type: 'string', default: '' },
 				author: { type: 'string', default: '' },
 				role: { type: 'string', default: '' },
@@ -1966,7 +1966,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'category',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				termId: { type: 'string', default: '' },
 				layout: { type: 'string', default: 'featured' },
 				linkTo: { type: 'boolean', default: true },
@@ -2009,7 +2009,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'tag',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				termId: { type: 'string', default: '' },
 				layout: { type: 'string', default: 'featured' },
 				linkTo: { type: 'boolean', default: true },
@@ -2085,7 +2085,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'star-filled',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				brands: { type: 'array', default: [], items: { type: 'string' } },
 				style: { type: 'string', default: 'vertical-carousel' },
 				colorStyle: { type: 'string', default: 'auto' },
@@ -2149,7 +2149,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'chart-bar',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				template: { type: 'string', default: '' },
 				symbolOverride: { type: 'string', default: '' },
 				daysOverride: { type: 'number', default: 0 },
@@ -2181,7 +2181,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'chart-line',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				markets: { type: 'array', default: [], items: { type: 'string' } },
 				items: { type: 'array', default: [], items: { type: 'string' } },
 				showChange: { type: 'boolean', default: true },
@@ -2249,7 +2249,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'chart-line',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				showChange: { type: 'boolean', default: true },
 				layout: { type: 'string', default: 'list' },
 				visible: { type: 'number', default: 1 },
@@ -2290,7 +2290,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			icon: 'cloud',
 			attributes: {
 				title: { type: 'string', default: '' },
-				headerStyle: { type: 'string', default: 'classic-top' },
+				headerStyle: { type: 'string', default: 'no-border' },
 				style: { type: 'string', default: 'auto' },
 				defaultCity: { type: 'string', default: 'Padang' },
 				showDetails: { type: 'boolean', default: false },

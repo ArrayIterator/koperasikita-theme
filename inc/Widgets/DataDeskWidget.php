@@ -73,7 +73,9 @@ final class DataDeskWidget extends WP_Widget
         $panelTitle = trim($title) !== '' ? $title : (string) ($template['title'] ?? '');
         $data = DataDesk::panelData($parsed['market'], $parsed['symbol'], (int) $template['days']);
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance)), WidgetSpacing::margins($instance));
+        // The title lives inside the panel, so the widget has no
+        // title style - the container carries no top border.
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER, $panelTitle), WidgetSpacing::margins($instance));
 
         get_template_part('template-parts/data-desk/panel', null, [
             'data' => $data,
@@ -281,7 +283,7 @@ final class DataDeskWidget extends WP_Widget
             }
         }
 
-        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance = array_merge($instance, WidgetSpacing::sanitizeInstance($new, $old));
 
         return $instance;

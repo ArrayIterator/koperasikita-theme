@@ -100,7 +100,7 @@ abstract class AbstractStoryWidget extends WP_Widget
                 return;
             }
 
-            echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, $settings['header_style']), $settings['margins']);
+            echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, $settings['header_style'], $settings['title']), $settings['margins']);
 
             WidgetHeader::render($args, $settings['title'], $settings['header_style']);
 
@@ -113,7 +113,7 @@ abstract class AbstractStoryWidget extends WP_Widget
             return;
         }
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, $settings['header_style']), $settings['margins']);
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, $settings['header_style'], $settings['title']), $settings['margins']);
 
         WidgetHeader::render($args, $settings['title'], $settings['header_style']);
 
@@ -299,7 +299,7 @@ abstract class AbstractStoryWidget extends WP_Widget
         $instance['show_date'] = !empty($new['show_date']) ? 1 : 0;
         $instance['show_clock'] = !empty($new['show_clock']) ? 1 : 0;
         $instance['show_category'] = !empty($new['show_category']) ? 1 : 0;
-        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance = array_merge($instance, WidgetSpacing::sanitizeInstance($new, $old, WidgetSpacing::DEFAULT_BOTTOM_ARTICLE));
 
         return $this->sanitizeExtra($new, $instance);

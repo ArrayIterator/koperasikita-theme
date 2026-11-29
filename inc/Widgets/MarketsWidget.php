@@ -235,7 +235,8 @@ final class MarketsWidget extends WP_Widget
         echo WidgetSpacing::apply(
             WidgetHeader::beforeWidget(
                 ['before_widget' => $beforeWidget],
-                $style === self::STYLE_NO_MARGIN ? WidgetHeader::NO_BORDER : WidgetHeader::style($instance)
+                $style === self::STYLE_NO_MARGIN ? WidgetHeader::NO_BORDER : WidgetHeader::style($instance),
+                $title
             ),
             WidgetSpacing::margins($instance)
         );
@@ -428,7 +429,7 @@ final class MarketsWidget extends WP_Widget
 
         // An unchecked checkbox is not submitted at all, so "absent" means off.
         $instance['show_change'] = isset($new['show_change']) && (bool) $new['show_change'];
-        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance['style'] = self::sanitizeStyle($new['style'] ?? self::STYLE_DEFAULT);
         $instance['layout'] = self::sanitizeLayout($new['layout'] ?? self::LAYOUT_LIST);
         $instance['visible'] = self::sanitizeVisible($new['visible'] ?? 1);

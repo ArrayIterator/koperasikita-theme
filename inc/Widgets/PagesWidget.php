@@ -65,7 +65,7 @@ final class PagesWidget extends WP_Widget
                 return;
             }
 
-            echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance)), WidgetSpacing::margins($instance));
+            echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance), $title), WidgetSpacing::margins($instance));
 
             WidgetHeader::render($args, $title, WidgetHeader::style($instance));
 
@@ -78,7 +78,7 @@ final class PagesWidget extends WP_Widget
             return;
         }
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance)), WidgetSpacing::margins($instance));
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance), $title), WidgetSpacing::margins($instance));
 
         WidgetHeader::render($args, $title, WidgetHeader::style($instance));
 
@@ -169,7 +169,7 @@ final class PagesWidget extends WP_Widget
         $instance['sort_order'] = isset($new['sort_order']) && array_key_exists((string) $new['sort_order'], self::sortOptions())
             ? (string) $new['sort_order']
             : 'menu_order';
-        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($new['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance = array_merge($instance, WidgetSpacing::sanitizeInstance($new, $old));
 
         return $instance;

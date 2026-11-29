@@ -111,7 +111,7 @@ final class Blocks
     {
         $storyAttributes = [
             'title' => ['type' => 'string', 'default' => ''],
-            'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+            'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
             'count' => ['type' => 'number', 'default' => 5],
             'layout' => ['type' => 'string', 'default' => 'list'],
             'showThumbnail' => ['type' => 'boolean', 'default' => true],
@@ -193,7 +193,7 @@ final class Blocks
                 'description' => __('A list of page links, in menu order, by date or by title.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'count' => ['type' => 'number', 'default' => 5],
                     'sortOrder' => ['type' => 'string', 'default' => 'menu_order'],
                 ],
@@ -211,7 +211,7 @@ final class Blocks
                 'description' => __('The newsletter subscribe form, for any widget area.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'text' => ['type' => 'string', 'default' => NewsletterWidget::defaultText()],
                 ],
                 'map' => [
@@ -227,7 +227,7 @@ final class Blocks
                 'description' => __('A single quote card, for any widget area.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'quote' => ['type' => 'string', 'default' => ''],
                     'author' => ['type' => 'string', 'default' => ''],
                     'role' => ['type' => 'string', 'default' => ''],
@@ -263,7 +263,7 @@ final class Blocks
                 'description' => __('Posts from one category, in a Featured, Grid, List, Featured Right or List Column layout.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'termId' => ['type' => 'string', 'default' => ''],
                     'layout' => ['type' => 'string', 'default' => 'featured'],
                     'linkTo' => ['type' => 'boolean', 'default' => true],
@@ -285,7 +285,7 @@ final class Blocks
                 'description' => __('Posts from one tag, in a Featured, Grid, List, Featured Right or List Column layout.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'termId' => ['type' => 'string', 'default' => ''],
                     'layout' => ['type' => 'string', 'default' => 'featured'],
                     'linkTo' => ['type' => 'boolean', 'default' => true],
@@ -334,7 +334,7 @@ final class Blocks
                 'description' => __('Gold prices for Indonesian gold brands in an auto-scrolling slider.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'brands' => ['type' => 'array', 'default' => [], 'items' => ['type' => 'string']],
                     'style' => ['type' => 'string', 'default' => 'vertical-carousel'],
                     'colorStyle' => ['type' => 'string', 'default' => 'auto'],
@@ -362,7 +362,7 @@ final class Blocks
                 'description' => __('One market symbol as a data desk panel: price chart and stats. Pick a template.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'template' => ['type' => 'string', 'default' => ''],
                     // Per-widget overrides on top of the template:
                     // an empty symbol / 0 days means "use the
@@ -392,7 +392,7 @@ final class Blocks
                 'description' => __('Gold, stock, forex, commodity and crypto prices from the Markets providers.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'markets' => ['type' => 'array', 'default' => [], 'items' => ['type' => 'string']],
                     'items' => ['type' => 'array', 'default' => [], 'items' => ['type' => 'string']],
                     'showChange' => ['type' => 'boolean', 'default' => true],
@@ -418,7 +418,7 @@ final class Blocks
                 'description' => __('Live IHSG index from Yahoo Finance (free, no API key).', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'showChange' => ['type' => 'boolean', 'default' => true],
                     'layout' => ['type' => 'string', 'default' => 'list'],
                     'visible' => ['type' => 'number', 'default' => 1],
@@ -441,7 +441,7 @@ final class Blocks
                 'description' => __('Current weather for a city, with a location picker.', 'koperasikita'),
                 'attributes' => [
                     'title' => ['type' => 'string', 'default' => ''],
-                    'headerStyle' => ['type' => 'string', 'default' => 'classic-top'],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
                     'style' => ['type' => 'string', 'default' => 'auto'],
                     'defaultCity' => ['type' => 'string', 'default' => 'Padang'],
                     'showDetails' => ['type' => 'boolean', 'default' => false],

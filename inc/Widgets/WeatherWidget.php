@@ -65,7 +65,7 @@ final class WeatherWidget extends WP_Widget
         $weather = Weather::current($location);
         $storageKey = $this->storageKey($args);
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance)), WidgetSpacing::margins($instance)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance), $title), WidgetSpacing::margins($instance)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         WidgetHeader::render($args, $title, WidgetHeader::style($instance));
 
@@ -347,7 +347,7 @@ final class WeatherWidget extends WP_Widget
         $instance['style'] = self::sanitizeStyle(isset($newInstance['style']) ? (string) $newInstance['style'] : self::DEFAULT_STYLE);
         $instance['temp_align'] = self::sanitizeTempAlign(isset($newInstance['temp_align']) ? (string) $newInstance['temp_align'] : 'left');
         $instance['temp_unit'] = self::sanitizeTempUnit(isset($newInstance['temp_unit']) ? (string) $newInstance['temp_unit'] : 'auto');
-        $instance['header_style'] = WidgetHeader::sanitize($newInstance['header_style'] ?? WidgetHeader::CLASSIC_TOP);
+        $instance['header_style'] = WidgetHeader::sanitize($newInstance['header_style'] ?? WidgetHeader::NO_BORDER);
         $instance = array_merge($instance, WidgetSpacing::sanitizeInstance($newInstance, $oldInstance));
 
         return $instance;

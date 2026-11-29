@@ -71,7 +71,7 @@ final class AgendaWidget extends WP_Widget
 
         $items = self::items($count, $showPast);
 
-        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER), WidgetSpacing::margins($instance));
+        echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::NO_BORDER, $title), WidgetSpacing::margins($instance));
 
         // The title lives inside the card (icon + "AGENDA KOPERASI"),
         // so this widget deliberately skips WidgetHeader::render(). The
