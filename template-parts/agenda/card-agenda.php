@@ -25,7 +25,7 @@ if (has_post_thumbnail()) {
 } elseif ($thumb_url) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.
-	$thumb_img = '<img src="' . esc_url($thumb_url) . '" alt=""' . (\KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? ' loading="lazy"' : '') . '>';
+	$thumb_img = \KoperasiKita\Images\FeaturedImage::placeholderImg('medium', '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px', \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null);
 }
 $eventTs = \KoperasiKita\Features\Agenda::eventTimestamp($meta['start']);
 $day = $eventTs > 0 ? wp_date('j', $eventTs) : '';

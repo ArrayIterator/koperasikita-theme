@@ -13,12 +13,13 @@ if ( has_post_thumbnail() ) {
 	// WordPress standard output: srcset, sizes, width, height and
 	// loading from core; the alt is the post title, eager above
 	// the fold (the theme's image filter leaves an explicit
-	// eager alone).
-	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 840px', 'loading' => 'eager' ) );
+	// eager alone), and the exclusion markers keep JS lazy-loaders
+	// from deferring it anyway.
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array_merge( array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 840px' ), \KoperasiKita\Images\FeaturedImage::noLazyAttrs() ) );
 } elseif ( $thumb_url ) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.
-	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="eager">';
+	$thumb_img = \KoperasiKita\Images\FeaturedImage::placeholderImg( 'large', '(max-width: 1023px) 100vw, 840px', 'eager', false, true );
 }
 $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 ?>

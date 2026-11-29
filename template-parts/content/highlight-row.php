@@ -23,7 +23,7 @@ if ( has_post_thumbnail() ) {
 } elseif ( $thumb_url ) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.
-	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+	$thumb_img = \KoperasiKita\Images\FeaturedImage::placeholderImg( 'medium', '80px', \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null );
 }
 $show_category = (bool) get_theme_mod( 'kk_highlights_show_category', true );
 $show_date = (bool) get_theme_mod( 'kk_highlights_show_date', true );

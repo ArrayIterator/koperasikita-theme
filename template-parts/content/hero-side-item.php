@@ -21,7 +21,7 @@ if ( has_post_thumbnail() ) {
 } elseif ( $thumb_url ) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.
-	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+	$thumb_img = \KoperasiKita\Images\FeaturedImage::placeholderImg( 'medium', '80px', \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null );
 }
 // The Hero card toggles (Customizer -> Homepage -> Show Title /
 // Category / Date / Excerpt) apply to these side items too - they

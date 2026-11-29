@@ -43,13 +43,7 @@ $thumb_img = static function (int $postId, string $size, string $sizes): string 
 		return (string) wp_get_attachment_image(get_post_thumbnail_id($postId), $size, false, ['alt' => get_the_title($postId), 'sizes' => $sizes]);
 	}
 
-	$url = FeaturedImage::url($postId, $size);
-
-	if ($url === '') {
-		return '';
-	}
-
-	return '<img src="' . esc_url($url) . '" alt=""' . (FeaturedImage::isLazyEnabled() ? ' loading="lazy"' : '') . '>';
+	return FeaturedImage::placeholderImg($size, $sizes, FeaturedImage::isLazyEnabled() ? 'lazy' : null);
 };
 ?>
 

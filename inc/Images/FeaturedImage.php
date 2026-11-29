@@ -337,4 +337,94 @@ final class FeaturedImage
 
         return is_string($srcset) ? $srcset : '';
     }
+
+    /**
+     * Attributes that keep an above-the-fold image out of lazy-loading.
+     * Native eager loading covers the browser; the other markers cover
+     * the JS lazy-loaders, which rewrite the markup regardless of the
+     * loading attribute: the skip-lazy class is honoured by Jetpack,
+     * Perfmatters, a3 Lazy Load and Smush, data-skip-lazy by Jetpack
+     * and LiteSpeed Cache, and data-no-lazy by LiteSpeed Cache and
+     * WP Rocket. All three are inert for loaders that do not read
+     * them. Pass the result into wp_get_attachment_image() or
+     * the_post_thumbnail(); passing a class replaces the size classes
+     * WordPress would otherwise add (attachment-large size-large) -
+     * the theme styles featured images through their figure, never
+     * through those classes, so nothing is lost.
+     *
+     * @return array<string, string>
+     */
+    public static function noLazyAttrs(): array
+    {
+        return [
+            'loading' => 'eager',
+            'class' => 'skip-lazy',
+            'data-skip-lazy' => '1',
+            'data-no-lazy' => '1',
+        ];
+    }
+
+    /**
+     * The placeholder <img> for a post without a featured image: the
+     * admin-picked default thumbnail, or the shipped SVG when none is
+     * picked. A real attachment renders through the WordPress standard
+     * output, so it carries width, height, srcset and sizes; the SVG
+     * carries its known 1200x675 artwork dimensions so the browser
+     * still reserves the aspect ratio (an SVG has no srcset). The alt
+     * stays empty: the stand-in is decorative.
+     *
+     * @param string $size WP image size name.
+     * @param string $sizes sizes attribute value ('' lets WP decide).
+     * @param string|null $loading 'lazy', 'eager', or null to omit it.
+     * @param bool $fetchPriority Add fetchpriority="high".
+     * @param bool $skipLazy Add the JS lazy-loader exclusion markers.
+     */
+    public static function placeholderImg(string $size, string $sizes = '', ?string $loading = null, bool $fetchPriority = false, bool $skipLazy = false): string
+    {
+        $attachmentId = (int) get_theme_mod('kk_default_thumbnail', 0);
+
+        if ($attachmentId > 0) {
+            $attr = ['alt' => ''];
+
+            if ($sizes !== '') {
+                $attr['sizes'] = $sizes;
+            }
+
+            if ($loading !== null) {
+                $attr['loading'] = $loading;
+            }
+
+            if ($fetchPriority) {
+                $attr['fetchpriority'] = 'high';
+            }
+
+            if ($skipLazy) {
+                // The exclusion markers, with the caller's loading
+                // winning over the eager default when one was given.
+                $attr = array_merge(self::noLazyAttrs(), $attr);
+            }
+
+            $html = wp_get_attachment_image($attachmentId, $size, false, $attr);
+
+            if (is_string($html) && $html !== '') {
+                return $html;
+            }
+        }
+
+        $tag = '<img src="' . esc_url(self::defaultThumbnailUrl()) . '" alt="" width="1200" height="675"';
+
+        if ($loading !== null) {
+            $tag .= ' loading="' . esc_attr($loading) . '"';
+        }
+
+        if ($fetchPriority) {
+            $tag .= ' fetchpriority="high"';
+        }
+
+        if ($skipLazy) {
+            $tag .= ' class="skip-lazy" data-skip-lazy="1" data-no-lazy="1"';
+        }
+
+        return $tag . '>';
+    }
 }

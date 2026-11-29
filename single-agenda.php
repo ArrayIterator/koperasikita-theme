@@ -56,7 +56,7 @@ get_header();
 
 				<?php if (has_post_thumbnail()) : ?>
 					<figure class="kk-article-media">
-						<?php the_post_thumbnail( 'large', array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 840px' ) ); ?>
+						<?php the_post_thumbnail( 'large', array_merge( array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 840px' ), \KoperasiKita\Images\FeaturedImage::noLazyAttrs() ) ); ?>
 					</figure>
 				<?php endif; ?>
 
