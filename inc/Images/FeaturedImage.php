@@ -9,6 +9,25 @@ use KoperasiKita\Customizer\Customizer;
 
 final class FeaturedImage
 {
+    /**
+     * Above-the-fold hero context: while a hero widget area renders,
+     * attachment images are in the viewport on load, so they fetch
+     * first and decode off the main thread instead of lazy-loading.
+     * Set by the hero template around its widget areas, and only
+     * there - a widget in a below-the-fold sidebar never sees it.
+     */
+    private static bool $hero = false;
+
+    public static function beginHero(): void
+    {
+        self::$hero = true;
+    }
+
+    public static function endHero(): void
+    {
+        self::$hero = false;
+    }
+
     public static function register(): void
     {
         add_filter('wp_get_attachment_image_attributes', [self::class, 'filterImageAttributes'], 10, 3);
@@ -228,6 +247,24 @@ final class FeaturedImage
      */
     public static function filterImageAttributes(array $attr, \WP_Post $attachment, mixed $size): array
     {
+        // Hero (above the fold): the image is in the viewport on
+        // load, so it fetches first, decodes off the main thread,
+        // and never lazy-loads - the lazy toggle does not apply here.
+        if (self::$hero) {
+            $attr['loading'] = 'eager';
+            $attr['fetchpriority'] = 'high';
+            $attr['decoding'] = 'async';
+
+            return $attr;
+        }
+
+        // Decode off the main thread by default. The logo is the
+        // only image that asks for sync, and it passes decoding
+        // explicitly, so this never overrides it.
+        if (!isset($attr['decoding'])) {
+            $attr['decoding'] = 'async';
+        }
+
         // An explicitly requested loading value (eager above the
         // fold) is left alone; the toggle only governs images that
         // did not ask for one.
@@ -376,12 +413,20 @@ final class FeaturedImage
      * @param string $size WP image size name.
      * @param string $sizes sizes attribute value ('' lets WP decide).
      * @param string|null $loading 'lazy', 'eager', or null to omit it.
-     * @param bool $fetchPriority Add fetchpriority="high".
+     * @param bool $fetchPriority Add fetchpriority="high"
+     *     (above-the-fold image). Decoding is always async here.
      * @param bool $skipLazy Add the JS lazy-loader exclusion markers.
      */
     public static function placeholderImg(string $size, string $sizes = '', ?string $loading = null, bool $fetchPriority = false, bool $skipLazy = false): string
     {
         $attachmentId = (int) \KK\ThemeMod::get('kk_default_thumbnail', 0);
+
+        // Hero (above the fold): the image is in the viewport on
+        // load, so it fetches first and decodes off the main thread.
+        if (self::$hero) {
+            $fetchPriority = true;
+            $loading = 'eager';
+        }
 
         if ($attachmentId > 0) {
             $attr = ['alt' => ''];
@@ -396,6 +441,7 @@ final class FeaturedImage
 
             if ($fetchPriority) {
                 $attr['fetchpriority'] = 'high';
+                $attr['decoding'] = 'async';
             }
 
             if ($skipLazy) {
@@ -411,7 +457,9 @@ final class FeaturedImage
             }
         }
 
-        $tag = '<img src="' . esc_url(self::defaultThumbnailUrl()) . '" alt="" width="1200" height="675"';
+        // Async decode: the placeholder is a large stand-in image,
+        // so decode moves off the main thread and text renders first.
+        $tag = '<img src="' . esc_url(self::defaultThumbnailUrl()) . '" alt="" width="1200" height="675" decoding="async"';
 
         if ($loading !== null) {
             $tag .= ' loading="' . esc_attr($loading) . '"';

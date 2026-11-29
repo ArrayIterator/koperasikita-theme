@@ -287,7 +287,9 @@ final class Logo
 
         // SVG has no intrinsic size, so wp_get_attachment_image would
         // emit an <img> without dimensions - build the tag from the
-        // URL instead; the CSS sizes the logo.
+        // URL instead, and mark it kk-logo--svg: the masthead CSS
+        // gives that class a height, so a dimension-less SVG renders
+        // instead of collapsing to 0x0.
         if ('image/svg+xml' === get_post_mime_type($id)) {
             $url = wp_get_attachment_url($id);
 
@@ -295,7 +297,14 @@ final class Logo
                 return '';
             }
 
-            return '<img class="' . esc_attr($class) . '" src="' . esc_url($url) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '">';
+            // Eager (above the fold): fetch first. The logo is a
+            // tiny SVG (under 5KB), so it decodes in under a
+            // millisecond without blocking the main thread - sync
+            // decode keeps it stable on navigation instead of
+            // flashing in after decode.
+            $extra = $eager ? ' fetchpriority="high" decoding="sync"' : '';
+
+            return '<img class="' . esc_attr($class . ' kk-logo--svg') . '" src="' . esc_url($url) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '"' . $extra . '>';
         }
 
         // Eager (above the fold): ask for eager explicitly.
@@ -303,12 +312,17 @@ final class Logo
         // loading value (wp_get_loading_optimization_attributes
         // treats it as in viewport), and the theme's own
         // filterImageAttributes leaves it alone, so the standard
-        // call stays eager and adds srcset/sizes.
+        // call stays eager and adds srcset/sizes. High fetch
+        // priority and sync decode: the logo is a tiny image that
+        // decodes in under a millisecond, so it fetches first and
+        // appears stable immediately without flashing.
         if ($eager) {
             $html = wp_get_attachment_image($id, 'full', false, [
                 'class' => $class,
                 'alt' => (string) get_bloginfo('name'),
                 'loading' => 'eager',
+                'fetchpriority' => 'high',
+                'decoding' => 'sync',
             ]);
 
             return is_string($html) ? $html : '';
@@ -424,8 +438,8 @@ final class Logo
         }
 
         $html = '<a class="custom-logo-link" href="' . esc_url(home_url('/')) . '" rel="home">';
-        $html .= self::pair($desktop[0], $desktop[1], 'custom-logo kk-logo--light' . $squareClass, 'custom-logo kk-logo--dark', 'kk-brand-logos kk-brand-logos--desktop');
-        $html .= self::pair($mobile[0], $mobile[1], 'custom-logo kk-logo--light' . $squareClass, 'custom-logo kk-logo--dark', 'kk-brand-logos kk-brand-logos--mobile');
+        $html .= self::pair($desktop[0], $desktop[1], 'custom-logo kk-logo--light' . $squareClass, 'custom-logo kk-logo--dark', 'kk-brand-logos kk-brand-logos--desktop', true);
+        $html .= self::pair($mobile[0], $mobile[1], 'custom-logo kk-logo--light' . $squareClass, 'custom-logo kk-logo--dark', 'kk-brand-logos kk-brand-logos--mobile', true);
         $html .= self::textBrand();
         $html .= '</a>';
 

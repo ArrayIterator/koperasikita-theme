@@ -101,7 +101,13 @@ if ( ! $is_slider ) {
 <section class="<?php echo esc_attr( $section_class ); ?>" aria-label="<?php esc_attr_e( 'Top stories', 'koperasikita' ); ?>">
 	<?php if ( $left_active ) : ?>
 		<aside class="kk-hero-widget kk-hero-widget--left kk-sidebar<?php echo \KoperasiKita\Admin\SidebarSettings::isSticky( 'kk-hero-left' ) ? ' kk-sidebar--sticky' : ''; ?>" aria-label="<?php esc_attr_e( 'Hero left widget', 'koperasikita' ); ?>">
-			<?php dynamic_sidebar( 'kk-hero-left' ); ?>
+			<?php
+			// Hero widgets sit above the fold, so their images
+			// fetch first and decode off the main thread.
+			\KoperasiKita\Images\FeaturedImage::beginHero();
+			dynamic_sidebar( 'kk-hero-left' );
+			\KoperasiKita\Images\FeaturedImage::endHero();
+			?>
 		</aside>
 	<?php endif; ?>
 
@@ -170,7 +176,7 @@ if ( ! $is_slider ) {
 			<article class="kk-hero-lead<?php echo 'inside' === $lead_title_position ? ' kk-hero-lead--title-inside' : ''; ?>">
 				<a class="kk-hero-lead-media" href="<?php the_permalink(); ?>" tabindex="-1">
 					<?php if ( has_post_thumbnail() ) : ?>
-						<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 740px', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 740px', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php else : ?>
 						<?php echo \KoperasiKita\Images\FeaturedImage::placeholderImg( 'large', '(max-width: 1023px) 100vw, 740px', 'eager', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>
@@ -224,7 +230,13 @@ if ( ! $is_slider ) {
 
 	<?php if ( $right_active ) : ?>
 		<aside class="kk-hero-widget kk-hero-widget--right kk-sidebar<?php echo \KoperasiKita\Admin\SidebarSettings::isSticky( 'kk-hero-right' ) ? ' kk-sidebar--sticky' : ''; ?>" aria-label="<?php esc_attr_e( 'Hero right widget', 'koperasikita' ); ?>">
-			<?php dynamic_sidebar( 'kk-hero-right' ); ?>
+			<?php
+			// Hero widgets sit above the fold, so their images
+			// fetch first and decode off the main thread.
+			\KoperasiKita\Images\FeaturedImage::beginHero();
+			dynamic_sidebar( 'kk-hero-right' );
+			\KoperasiKita\Images\FeaturedImage::endHero();
+			?>
 		</aside>
 	<?php endif; ?>
 </section>
