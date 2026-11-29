@@ -190,6 +190,66 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	padding-left: 26px;
 }
 
+/* Core Navigation Menu widget (Appearance -> Widgets -> Navigation Menu) */
+/* WordPress core renders a plain <ul class="menu"> with no theme styling,
+ * so the widget looked like WP's plain default next to the theme's
+ * designed widgets. It is the same wp_nav_menu markup as the Sidebar
+ * Menu above, so it takes the same rules: a vertical nav list, flex
+ * link rows so a MenuIcons icon sits beside the label, the current
+ * page's link green, hairline dividers between items. */
+
+.widget_nav_menu .menu {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.widget_nav_menu .menu a {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--kk-border);
+	color: var(--kk-ink);
+	font-weight: 600;
+	font-size: 15px;
+}
+
+.widget_nav_menu .menu a:hover,
+.widget_nav_menu .menu .current-menu-item > a {
+	color: var(--kk-green, #0b6b3a);
+}
+
+.widget_nav_menu .menu a .kk-menu-icon {
+	flex: 0 0 auto;
+	display: inline-flex;
+}
+
+.widget_nav_menu .menu a .kk-menu-icon svg {
+	display: block;
+}
+
+.widget_nav_menu .menu li:last-child a {
+	border-bottom: 0;
+}
+
+.widget_nav_menu .menu .sub-menu {
+	list-style: none;
+	margin: 0;
+	padding-left: 26px;
+}
+
+/* The core widget's title is the sidebar's before_title (<h2
+ * class="kk-widget-title">) with no header-style modifier, so its
+ * extending rule would show while every KK widget defaults to
+ * borderless. Drop the rule here - the container carries no top
+ * border either (only WidgetHeader::beforeWidget adds it), so the
+ * widget matches the borderless default. An empty title renders no
+ * header at all, same as a KK widget. */
+.widget_nav_menu .kk-widget-title::after {
+	display: none;
+}
+
 .kk-sidebar-empty {
 	color: var(--kk-muted);
 	font-size: 14px;
