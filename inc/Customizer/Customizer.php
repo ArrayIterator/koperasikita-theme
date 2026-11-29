@@ -1428,9 +1428,20 @@ final class Customizer
         /* Which icon the mobile menu button uses. A plain select (not
          * the menu icon picker) is the Customizer-friendly shape,
          * like the pagination Prev / Next icon pickers; 'menu' is the
-         * hamburger. The choices are every built-in icon name. */
+         * hamburger. The choices are the SAME icons + data as the nav
+         * menu icon picker (Appearance -> Menus, Setup\MenuIcons):
+         * Icon::builtInSvgs() is what its popup grid renders, so a
+         * name picked here is always a name the picker can show.
+         * The popup itself cannot drive this setting: its pick flow
+         * is wired to menu items only (it writes to per-item inputs
+         * saved by wp_update_nav_menu_item), while this is a theme
+         * mod saved by the Customizer publish flow - bridging it
+         * would mean building a second picker, not reusing this one.
+         * The grid lists names alphabetically, so the select does too. */
+        $menu_icon_names = array_keys( \KoperasiKita\Icons\Icon::builtInSvgs() );
+        sort( $menu_icon_names );
         $menu_icons = [];
-        foreach ( \KoperasiKita\Icons\Icon::names() as $icon_name ) {
+        foreach ( $menu_icon_names as $icon_name ) {
             $menu_icons[ $icon_name ] = ucwords( str_replace( '-', ' ', $icon_name ) );
         }
         self::addSetting(
