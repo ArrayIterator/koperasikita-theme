@@ -383,6 +383,19 @@ body.admin-bar {
 	display: inline-flex;
 }
 
+/* The hamburger follows the Icon Size setting live: the postMessage
+ * preview only updates --kk-mobile-menu-icon-size, and the baked
+ * width/height attributes on the server-rendered SVG never change -
+ * CSS wins over those attributes, so this is what makes the toggle
+ * grow and shrink in the preview. The attributes stay as the no-CSS
+ * fallback. The selector must beat responsive.css's
+ * .kk-nav-inner .kk-icon-button svg (24px on mobile, loaded last):
+ * the plain .kk-menu-toggle svg loses to it on specificity. */
+.kk-nav-inner .kk-icon-button.kk-menu-toggle svg {
+	width: var(--kk-mobile-menu-icon-size, 18px);
+	height: var(--kk-mobile-menu-icon-size, 18px);
+}
+
 /* Mobile nav: a slide-in sidebar (drawer), not a dropdown */
 /* The nav is a fixed drawer off-canvas left; .is-open slides it in over
  * a blurred backdrop (see .kk-nav-backdrop). visibility keeps it out of

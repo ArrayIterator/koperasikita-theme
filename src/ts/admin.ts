@@ -3725,8 +3725,13 @@ function initMenuIconPickers(): void {
 		const input = document.querySelector<HTMLInputElement>(
 			`[data-kk-menu-icon-input="${CSS.escape(itemId)}"]`,
 		);
-		if (input) {
+		if (input && input.value !== name) {
 			input.value = name;
+			/* Linked inputs (Customizer settings) pick the value up on
+			 * change, the same sync TermSelectControl uses; menu item
+			 * and widget inputs have no change listener, so this is a
+			 * no-op for them. */
+			input.dispatchEvent(new Event('change', { bubbles: true }));
 		}
 		const preview = document.querySelector<HTMLElement>(
 			`[data-kk-menu-icon-preview="${CSS.escape(itemId)}"]`,
@@ -3843,7 +3848,15 @@ function initMenuIconPickers(): void {
 		.querySelector('[data-kk-menu-icon-remove]')
 		?.addEventListener('click', () => {
 			if (currentItemId) {
-				setPreview(currentItemId, '');
+				/* Fields with a declared default (the Customizer menu
+				 * icon) reset to it; menu items and widgets clear. */
+				const input = document.querySelector<HTMLInputElement>(
+					`[data-kk-menu-icon-input="${CSS.escape(currentItemId)}"]`,
+				);
+				setPreview(
+					currentItemId,
+					input?.dataset.kkMenuIconDefault ?? '',
+				);
 			}
 			close();
 		});
