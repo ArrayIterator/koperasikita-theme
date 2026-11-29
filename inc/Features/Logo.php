@@ -362,18 +362,25 @@ final class Logo
         return $html;
     }
 
-    /** The mobile sticky-bar logo link (mobile only, CSS-gated), or '' when no logo resolves. */
+    /** The mobile sticky-bar logo link (mobile only, CSS-gated).
+     * When no logo is set anywhere it falls back to the built-in K
+     * mark (assets/img/kk-v1.0.0.svg) — the same mark the masthead
+     * uses — so the sticky bar never renders empty on a fresh
+     * install. The mark has no dark variant: like the masthead it
+     * renders the same file in both schemes. */
     public static function mobileStickyLogo(): string
     {
         $light = self::mobileStickyLogoId();
         $dark = self::mobileStickyLogoDarkId();
 
-        if (0 === $light && 0 === $dark) {
-            return '';
-        }
-
         $html = '<a class="kk-sticky-logo" href="' . esc_url(home_url('/')) . '" rel="home" aria-label="' . esc_attr((string) get_bloginfo('name')) . '">';
-        $html .= self::pair($light, $dark, 'custom-logo kk-sticky-logo-img kk-logo--light', 'custom-logo kk-sticky-logo-img kk-logo--dark', 'kk-sticky-logos', true);
+        if (0 === $light && 0 === $dark) {
+            $html .= '<span class="kk-sticky-logos">';
+            $html .= '<img class="custom-logo kk-sticky-logo-img kk-logo--light" src="' . esc_url(get_template_directory_uri() . '/assets/img/kk-v1.0.0.svg') . '" alt="' . esc_attr((string) get_bloginfo('name')) . '" width="32" height="32">';
+            $html .= '</span>';
+        } else {
+            $html .= self::pair($light, $dark, 'custom-logo kk-sticky-logo-img kk-logo--light', 'custom-logo kk-sticky-logo-img kk-logo--dark', 'kk-sticky-logos', true);
+        }
         $html .= '</a>';
 
         return $html;

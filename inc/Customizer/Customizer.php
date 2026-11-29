@@ -1514,13 +1514,13 @@ final class Customizer
 
         /* Mobile Sticky Bar Logo: an uploaded logo shown in the
          * sticky nav bar on phones, before the hamburger. Falls back
-         * to the Mobile Logo, then the Square Logo; nothing renders
-         * when none is set. Lives in the nav, not the top bar, so
-         * the top-bar toggle does not gate it. */
+         * to the Mobile Logo, then the Square Logo, then the
+         * theme's built-in K mark. Lives in the nav, not the top
+         * bar, so the top-bar toggle does not gate it. */
         self::addSetting($wpCustomize, 'kk_mobile_sticky_logo', 0, 'absint');
         $wpCustomize->add_control(new WP_Customize_Media_Control($wpCustomize, 'kk_mobile_sticky_logo', [
             'label' => esc_html__('Mobile Sticky Bar Logo', 'koperasikita'),
-            'description' => esc_html__('Logo shown in the sticky bar on mobile. Falls back to the Mobile Logo, then the Square Logo.', 'koperasikita'),
+            'description' => esc_html__('Logo shown in the sticky bar on mobile. Falls back to the Mobile Logo, then the Square Logo, then the theme\'s built-in logo.', 'koperasikita'),
             'section' => 'koperasikita_header',
             'mime_type' => 'image',
             'priority' => 16,

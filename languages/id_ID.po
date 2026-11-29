@@ -3868,8 +3868,8 @@ msgstr "Logo Bar Sticky Mobile"
 
 #: inc/Customizer/Customizer.php
 
-msgid "Logo shown in the sticky bar on mobile. Falls back to the Mobile Logo, then the Square Logo."
-msgstr "Logo yang ditampilkan di bar sticky pada perangkat seluler. Jika kosong, memakai Logo Seluler, lalu Logo Kotak."
+msgid "Logo shown in the sticky bar on mobile. Falls back to the Mobile Logo, then the Square Logo, then the theme's built-in logo."
+msgstr "Logo yang ditampilkan di bar sticky pada perangkat seluler. Jika kosong, memakai Logo Seluler, lalu Logo Kotak, lalu logo bawaan tema."
 
 #: inc/Customizer/Customizer.php
 

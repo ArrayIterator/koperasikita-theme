@@ -67,10 +67,11 @@
 }
 
 /* Sticky nav logo (mobile only): hidden on desktop, shown below
- * the nav breakpoint, first in the nav row before the hamburger.
- * 32px tall in the 64px mobile bar, so the hamburger + search +
- * colour-scheme toggle still fit at 390px; the width cap keeps a
- * wide banner logo from crowding them. The dark logo hides in
+ * the nav breakpoint, second in the nav row after the hamburger
+ * (detik.com order: hamburger first, logo second, search + toggle
+ * on the right). 32px tall in the 64px mobile bar, so the hamburger
+ * + search + colour-scheme toggle still fit at 390px; the width cap
+ * keeps a wide banner logo from crowding them. The dark logo hides in
  * light mode via .kk-logo--dark below (this rule sits before it,
  * same specificity, so that rule wins); dark mode swaps the pair
  * via variants.css. */

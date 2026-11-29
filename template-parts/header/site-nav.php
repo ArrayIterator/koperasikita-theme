@@ -28,15 +28,17 @@
 
 <div class="kk-nav-wrap">
 	<div class="kk-shell kk-nav-inner">
-		<?php
-		// Mobile sticky-bar logo (mobile only, CSS-gated): '' when no
-		// logo resolves, so the nav is unchanged without one.
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaping in Logo::mobileStickyLogo.
-		echo \KoperasiKita\Features\Logo::mobileStickyLogo();
-		?>
 		<button type="button" class="kk-icon-button kk-menu-toggle" id="kk-menu-toggle" aria-label="<?php esc_attr_e( 'Open menu', 'koperasikita' ); ?>" aria-expanded="false" aria-controls="kk-primary-nav">
 			<?php echo \KoperasiKita\Icons\Icon::svg( 'menu', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</button>
+		<?php
+		// Mobile sticky-bar logo (mobile only, CSS-gated): the
+		// uploaded logo, else Mobile / Square, else the built-in
+		// K mark — it always renders something. After the
+		// hamburger, detik.com order: hamburger first, logo second.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaping in Logo::mobileStickyLogo.
+		echo \KoperasiKita\Features\Logo::mobileStickyLogo();
+		?>
 
 		<!-- Desktop bar: the Primary menu. Hidden below 900px. -->
 		<nav class="kk-desktop-nav" aria-label="<?php esc_attr_e( 'Primary', 'koperasikita' ); ?>">
