@@ -1,8 +1,9 @@
 <?php
 /**
  * Agenda card: date badge, title, time/location, excerpt.
- * Used on the agenda archive (and the /posts endpoint for later
- * pages). Expects the global $post to be an agenda item.
+ * Used on the agenda archive, including its later pages (which
+ * Load More fetches as plain pages). Expects the global $post to
+ * be an agenda item.
  *
  * The date badge is a direct child of the article, not part of the
  * body: in grid view it overlays the thumbnail, top-left. In list

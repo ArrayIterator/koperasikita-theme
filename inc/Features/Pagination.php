@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace KoperasiKita\Features;
 
-use KoperasiKita\Api\Api;
-
 /**
  * Archive listings: the card layout, the pagination mode, and the
  * data the load-more loader needs.
  *
- * The loader never trusts the browser's idea of the query. The
- * template renders the current main query's allowlisted vars as a
- * data attribute; the REST /posts endpoint re-runs exactly those
- * vars (plus the requested page) and returns the same card template
- * the server rendered for page one, so page two looks identical.
+ * The loader fetches the next archive page itself and pulls the
+ * post cards out of the parsed page, so the response comes from
+ * the page cache instead of a fresh server-side query. The
+ * template renders the current page and the page count as data
+ * attributes; the loader script reads them and keeps the link
+ * pointing at the page after the one just loaded.
  */
 final class Pagination
 {
@@ -134,54 +133,6 @@ final class Pagination
         return $layout;
     }
 
-    /**
-     * The current main query, reduced to the vars the /posts endpoint
-     * accepts. Anything else (ordering, meta queries, post__in and
-     * friends) is dropped - the endpoint rebuilds the rest itself.
-     *
-     * @return array<string, mixed>
-     */
-    public static function queryVars(?\WP_Query $query = null): array
-    {
-        $query = $query ?? $GLOBALS['wp_query'] ?? null;
-
-        if (!$query instanceof \WP_Query) {
-            return [];
-        }
-
-        $vars = $query->query_vars;
-        $allowed = [];
-
-        foreach (['cat' => 'int', 'tag_id' => 'int', 'author' => 'int', 'year' => 'int', 'monthnum' => 'int', 'day' => 'int'] as $key => $type) {
-            if (isset($vars[$key]) && (int) $vars[$key] !== 0) {
-                $allowed[$key] = (int) $vars[$key];
-            }
-        }
-
-        if (isset($vars['s']) && is_string($vars['s']) && $vars['s'] !== '') {
-            $allowed['s'] = sanitize_text_field($vars['s']);
-        }
-
-        if (isset($vars['post_type'])) {
-            $type = $vars['post_type'];
-
-            // 'any' is what a search query carries: every public type.
-            // The endpoint renders news cards for it, exactly like the
-            // search template does for page one.
-            if (is_string($type) && in_array($type, ['post', 'agenda', 'any'], true)) {
-                $allowed['post_type'] = $type;
-            } elseif (is_array($type)) {
-                $types = array_values(array_intersect($type, ['post', 'agenda']));
-
-                if ($types !== []) {
-                    $allowed['post_type'] = $types;
-                }
-            }
-        }
-
-        return $allowed;
-    }
-
     public static function maxPages(?\WP_Query $query = null): int
     {
         $query = $query ?? $GLOBALS['wp_query'] ?? null;
@@ -194,9 +145,9 @@ final class Pagination
     }
 
     /**
-     * The page size Load More fetches. It must equal the size page one
-     * rendered, or the fetched page duplicates and skips posts - so
-     * this bound, the loader script's, and the /posts endpoint's all
+     * The page size the archive renders per page. It must equal the
+     * size page one rendered, or the fetched page duplicates and
+     * skips posts - so this bound, and the loader script's, both
      * use 100, the same bound WP core's REST API uses.
      */
     public static function perPage(?\WP_Query $query = null): int
@@ -240,9 +191,6 @@ final class Pagination
             return;
         }
 
-        $queryVars = self::queryVars($query);
-        $queryVars['post_type'] = $queryVars['post_type'] ?? 'post';
-        $endpoint = esc_url_raw(rest_url(Api::REST_NAMESPACE . '/posts'));
         $load_more_max = self::loadMoreMaxPages();
         $paged = $query !== null ? (int) $query->get('paged') : (int) get_query_var('paged');
         $paged = max(1, $paged);
@@ -258,8 +206,6 @@ final class Pagination
             class="kk-pagination kk-pagination-loader"
             data-kk-pagination
             data-mode="<?php echo esc_attr($mode); ?>"
-            data-endpoint="<?php echo esc_attr($endpoint); ?>"
-            data-query="<?php echo esc_attr((string) wp_json_encode($queryVars)); ?>"
             data-page="<?php echo esc_attr((string) $paged); ?>"
             data-max-pages="<?php echo esc_attr((string) $max_pages); ?>"
             data-load-more-max="<?php echo esc_attr((string) $load_more_max); ?>"

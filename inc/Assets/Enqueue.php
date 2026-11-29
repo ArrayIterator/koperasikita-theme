@@ -71,9 +71,14 @@ final class Enqueue
         }
 
         // The pagination loader only runs where an archive loop can
-        // render it (archive / blog / search) and only when the mode
-        // is load-more - page numbers and next/prev need no script.
-        if ('load-more' === \KoperasiKita\Features\Pagination::mode() && (is_archive() || is_home() || is_search())) {
+        // render it (archive / blog / search, and the static front
+        // page's latest news) and only when the mode is load-more -
+        // page numbers and next/prev need no script. is_home() is
+        // false on a static front page, so is_front_page() is
+        // listed separately: without it the front-page loader
+        // renders but its script never loads, and the link just
+        // navigates instead of loading more.
+        if ('load-more' === \KoperasiKita\Features\Pagination::mode() && (is_archive() || is_home() || is_search() || is_front_page())) {
             $paginationJs = ViteLoader::js('src/ts/pagination.ts');
 
             if ($paginationJs !== '') {

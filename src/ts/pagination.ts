@@ -1,11 +1,13 @@
 /**
  * Koperasi Kita - archive pagination loader (load-more).
  *
- * Reads the current archive query from the loader's data attributes
- * (rendered server-side by Features\Pagination), fetches the next
- * page from the koperasikita/v1/posts endpoint, and appends the
- * server-rendered cards to the same grid page one used. A failed
- * fetch leaves the link enabled so the reader can retry.
+ * Fetches the next archive page itself (the loader link's href)
+ * and pulls the post cards out of the parsed page, appending them
+ * to the same grid page one used. The page comes from the page
+ * cache (Cloudflare / full-page cache), not from an API endpoint,
+ * so a Load More click costs a cache hit instead of a fresh
+ * server-side query. A failed fetch leaves the link enabled so the
+ * reader can retry.
  *
  * The cap counts Load More requests, not pages: each click loads
  * one more page, from wherever the reader is, so the cap is
@@ -19,31 +21,12 @@
 
 export {};
 
-interface PostsData {
-	html: string;
-	page: number;
-	pages: number;
-	maxPages: number;
-	hasMore: boolean;
-	perPage: number;
-}
-
-interface PostsEnvelope {
-	success: boolean;
-	data: PostsData | null;
-	error: { code: string; message: string } | null;
-}
-
 function initPagination(): void {
 	const loader = document.querySelector<HTMLElement>('[data-kk-pagination]');
 	if (!loader) {
 		return;
 	}
 	const mode = loader.getAttribute('data-mode') ?? 'load-more';
-	const endpoint = loader.getAttribute('data-endpoint') ?? '';
-	if (endpoint === '') {
-		return;
-	}
 	// The grid the loader appends to: the archive card grid, or the
 	// homepage latest-news items (the homepage loader lives inside
 	// .kk-home-primary and appends to .kk-latest-items).
@@ -57,20 +40,10 @@ function initPagination(): void {
 		return;
 	}
 
-	let query: Record<string, string | number> = {};
-	try {
-		query = JSON.parse(loader.getAttribute('data-query') ?? '{}') as Record<
-			string,
-			string | number
-		>;
-	} catch {
-		query = {};
-	}
 	let maxPages = Math.max(1, Number(loader.getAttribute('data-max-pages') ?? '1') || 1);
 	const loadMoreMaxRequests = Math.max(0, Number(loader.getAttribute('data-load-more-max') ?? '0') || 0);
 	const loadingStyle = loader.getAttribute('data-loading-style') ?? 'icon-text';
 	const loadingLabel = loader.getAttribute('data-loading-label') ?? 'Loading...';
-	const perPage = Math.min(100, Math.max(1, Number(loader.getAttribute('data-per-page') ?? '10') || 10));
 	let page = Math.max(1, Number(loader.getAttribute('data-page') ?? '1') || 1);
 	let requests = 0;
 	let loading = false;
@@ -96,6 +69,22 @@ function initPagination(): void {
 		} catch {
 			return href;
 		}
+	};
+
+	/* The grid inside a fetched page, found the same way as the
+	 * live grid: the archive card grid, or the homepage
+	 * latest-news items. The loader is the anchor when the page
+	 * has one; the direct selectors cover a page that rendered
+	 * without a loader (the last page). */
+	const parsedGrid = (parsedLoader: HTMLElement | null, doc: Document): HTMLElement | null => {
+		return parsedLoader
+			?.closest('.kk-content-area')
+			?.querySelector<HTMLElement>('.kk-card-grid')
+			?? parsedLoader
+				?.closest('.kk-home-primary')
+				?.querySelector<HTMLElement>('.kk-latest-items')
+			?? doc.querySelector<HTMLElement>('.kk-content-area .kk-card-grid')
+			?? doc.querySelector<HTMLElement>('.kk-home-primary .kk-latest-items');
 	};
 
 	/* While loading the link shows the spinner icon and/or the
@@ -161,17 +150,17 @@ function initPagination(): void {
 		if (loadMoreMaxRequests > 0 && requests >= loadMoreMaxRequests) {
 			return;
 		}
+		if (!button) {
+			return;
+		}
 		loading = true;
 		setLoading(true);
 		setStatus('');
 		try {
-			const params = new URLSearchParams();
-			Object.entries(query).forEach(([key, value]) => {
-				params.set(key, String(value));
-			});
-			params.set('page', String(page + 1));
-			params.set('per_page', String(perPage));
-			const response = await fetch(`${endpoint}?${params.toString()}`);
+			/* A plain GET of the next page, with the browser's
+			 * default cache behaviour and no cache-busting
+			 * parameter: the page cache answers it. */
+			const response = await fetch(button.href);
 			/* A 404 means the requested page does not exist: nothing
 			 * more to load, so hide the button instead of showing
 			 * an error. */
@@ -179,31 +168,45 @@ function initPagination(): void {
 				finish();
 				return;
 			}
-			const body = (await response.json()) as PostsEnvelope;
-			if (!response.ok || !body.success || !body.data) {
-				throw new Error(body.error?.message ?? 'Request failed');
+			if (!response.ok) {
+				throw new Error(`Request failed (${response.status}).`);
 			}
-			const data = body.data;
-			const temp = document.createElement('div');
-			temp.innerHTML = data.html;
-			while (temp.firstChild) {
-				grid.appendChild(temp.firstChild);
+			const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+			const parsedLoader = doc.querySelector<HTMLElement>('[data-kk-pagination]');
+			/* Only the post cards come over: the homepage grid also
+			 * carries hidden newsletter elements that must not be
+			 * duplicated. */
+			const cards = parsedGrid(parsedLoader, doc)?.querySelectorAll('.kk-card') ?? [];
+			if (cards.length === 0) {
+				throw new Error('No posts found on the next page.');
+			}
+			for (const card of Array.from(cards)) {
+				grid.appendChild(card);
 			}
 			requests += 1;
-			page = data.page;
-			/* The response carries the max page count: refresh the
-			 * client-side max from it, so the no-next-page check
-			 * below uses the response's max, not only the value
-			 * the server rendered on page one. */
-			maxPages = Math.max(1, data.maxPages || maxPages);
+			/* The fetched page says which page it is and how many
+			 * there are: trust it over the values page one
+			 * rendered. */
+			const parsedPage = Number(parsedLoader?.getAttribute('data-page') ?? '');
+			page = parsedPage > 0 ? parsedPage : page + 1;
+			const parsedMax = Number(parsedLoader?.getAttribute('data-max-pages') ?? '');
+			if (parsedMax > 0) {
+				maxPages = Math.max(1, parsedMax);
+			}
 			/* Keep the link pointing at the page after the one just
 			 * loaded, so a later click (past the cap, or with
-			 * JavaScript off) lands on the right page. */
-			if (button) {
+			 * JavaScript off) lands on the right page. The fetched
+			 * page's own link is the source of truth; the
+			 * nextPageUrl fallback covers a page that rendered
+			 * without a loader. */
+			const parsedButton = parsedLoader?.querySelector<HTMLAnchorElement>('[data-kk-load-more]');
+			if (parsedButton && parsedButton.href !== '') {
+				button.href = parsedButton.href;
+			} else {
 				button.href = nextPageUrl(button.href, page + 1);
 			}
 			setStatus('');
-			if (!data.hasMore || page >= maxPages) {
+			if (!parsedButton || page >= maxPages) {
 				finish();
 			}
 		} catch {

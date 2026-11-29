@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace KoperasiKita\Api;
 
-use KoperasiKita\Features\Agenda;
 use KoperasiKita\Features\Fonts;
 use KoperasiKita\Features\Markets;
 use KoperasiKita\Features\Weather;
@@ -93,66 +92,6 @@ final class Rest
             'methods' => 'GET',
             'callback' => [self::class, 'fonts'],
             'permission_callback' => static fn (): bool => current_user_can('edit_theme_options'),
-        ]);
-
-        register_rest_route(Api::REST_NAMESPACE, '/posts', [
-            'methods' => 'GET',
-            'callback' => [self::class, 'posts'],
-            'permission_callback' => [self::class, 'allowPublic'],
-            'args' => [
-                'page' => [
-                    'description' => 'Page number, starting at 1.',
-                    'type' => 'integer',
-                    'default' => 1,
-                    'sanitize_callback' => 'absint',
-                ],
-                'per_page' => [
-                    'description' => 'Posts per page, 1 to 100.',
-                    'type' => 'integer',
-                    'default' => 10,
-                    'sanitize_callback' => 'absint',
-                ],
-                'cat' => [
-                    'description' => 'Category ID.',
-                    'type' => 'integer',
-                    'sanitize_callback' => 'absint',
-                ],
-                'tag_id' => [
-                    'description' => 'Tag ID.',
-                    'type' => 'integer',
-                    'sanitize_callback' => 'absint',
-                ],
-                'author' => [
-                    'description' => 'Author user ID.',
-                    'type' => 'integer',
-                    'sanitize_callback' => 'absint',
-                ],
-                's' => [
-                    'description' => 'Search keywords.',
-                    'type' => 'string',
-                    'sanitize_callback' => 'sanitize_text_field',
-                ],
-                'year' => [
-                    'description' => 'Archive year.',
-                    'type' => 'integer',
-                    'sanitize_callback' => 'absint',
-                ],
-                'monthnum' => [
-                    'description' => 'Archive month, 1 to 12.',
-                    'type' => 'integer',
-                    'sanitize_callback' => 'absint',
-                ],
-                'day' => [
-                    'description' => 'Archive day, 1 to 31.',
-                    'type' => 'integer',
-                    'sanitize_callback' => 'absint',
-                ],
-                'post_type' => [
-                    'description' => 'Post type: post, agenda or any.',
-                    'type' => 'string',
-                    'sanitize_callback' => 'sanitize_key',
-                ],
-            ],
         ]);
     }
 
@@ -280,102 +219,6 @@ final class Rest
         }
 
         return Response::restSuccess($data);
-    }
-
-    /**
-     * GET /posts - one more page of an archive loop, as rendered HTML.
-     *
-     * The query is rebuilt from an allowlist only (category, tag,
-     * author, search, date parts, post type); anything else in the
-     * request is ignored. The cards are rendered with the same
-     * template part page one used, so the appended page looks
-     * identical. Agenda archives keep their soonest-first ordering:
-     * the main query gets it from pre_get_posts, this one sets it
-     * directly because it is not the main query.
-     *
-     * Sticky posts are not pinned here (ignore_sticky_posts): the
-     * main query pins them to page one, and re-pinning them in the
-     * endpoint would duplicate them on page two.
-     */
-    public static function posts(WP_REST_Request $request): WP_REST_Response
-    {
-        $page = max(1, (int) $request->get_param('page'));
-        /* Same bound as the loader script and Pagination::perPage:
-         * the fetched page must hold exactly as many posts as page
-         * one rendered. */
-        $per_page = min(100, max(1, (int) $request->get_param('per_page')));
-        $post_type = (string) $request->get_param('post_type');
-
-        if (!in_array($post_type, ['post', 'agenda', 'any'], true)) {
-            $post_type = 'post';
-        }
-
-        $query_args = [
-            'post_type' => $post_type,
-            'post_status' => 'publish',
-            'posts_per_page' => $per_page,
-            'paged' => $page,
-            'ignore_sticky_posts' => true,
-        ];
-
-        foreach (['cat', 'tag_id', 'author', 'year', 'monthnum', 'day'] as $key) {
-            $value = (int) $request->get_param($key);
-
-            if ($value !== 0) {
-                $query_args[$key] = $value;
-            }
-        }
-
-        $search = $request->get_param('s');
-
-        if (is_string($search) && $search !== '') {
-            $query_args['s'] = sanitize_text_field($search);
-        }
-
-        if ($post_type === 'agenda') {
-            // Soonest first, same as the main archive (see
-            // Agenda::orderByStartTsFragment): the meta_value_num sort
-            // is not used here because an imported item can carry
-            // duplicate timestamp rows and the JOIN sort key would be
-            // whichever row MySQL happens to pick. The flag tells the
-            // filter this query is an agenda query.
-            $query_args['kk_agenda_order'] = true;
-            Agenda::attachSoonestFirstOrder();
-        }
-
-        $query = new \WP_Query($query_args);
-
-        // The filter removes itself after applying once, but make sure
-        // it cannot leak into a later query in this request.
-        remove_filter('posts_orderby', [Agenda::class, 'orderByStartTsSql'], 10);
-        $template = $post_type === 'agenda'
-            ? 'template-parts/agenda/card-agenda'
-            : 'template-parts/content/card-news';
-
-        ob_start();
-
-        while ($query->have_posts()) {
-            $query->the_post();
-            get_template_part($template);
-        }
-
-        $html = (string) ob_get_clean();
-
-        $pages = max(1, (int) $query->max_num_pages);
-
-        wp_reset_postdata();
-
-        return Response::restSuccess([
-            'html' => $html,
-            'page' => $page,
-            'pages' => $pages,
-            // The loader's data-max-pages, from the response: the
-            // client re-checks the max after each load instead of
-            // trusting only the value the server rendered on page one.
-            'maxPages' => $pages,
-            'hasMore' => $page < $pages,
-            'perPage' => $per_page,
-        ]);
     }
 
     /**

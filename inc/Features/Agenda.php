@@ -898,8 +898,7 @@ final class Agenda
     /**
      * posts_orderby callback for agenda queries: the main agenda
      * archive, or any query that carries the `kk_agenda_order` query
-     * var (the REST /posts endpoint sets it). Every other query passes
-     * through unchanged.
+     * var. Every other query passes through unchanged.
      */
     public static function orderByStartTsSql(string $orderby, \WP_Query $query): string
     {

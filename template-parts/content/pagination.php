@@ -6,8 +6,8 @@
  * setting in Appearance & Accessibility):
  * - Numbered Pagination: page numbers (default).
  * - Load More: the load-more link (the loader fetches the next
- *   page via the /posts endpoint; once the cap is reached the link
- *   navigates to the next page instead).
+ *   archive page itself and pulls the cards out of it; once the
+ *   cap is reached the link navigates to the next page instead).
  * - Next Prev: only Previous / Next links, no page numbers.
  *
  * Accepts $args['query'] (WP_Query): paginate that query instead
