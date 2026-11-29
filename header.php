@@ -9,7 +9,7 @@
 
 ?>
 <!doctype html>
-<html <?php language_attributes(); ?> data-color-scheme="light" data-kk-default-scheme="<?php echo esc_attr( (string) get_theme_mod( 'kk_color_scheme', 'light' ) ); ?>">
+<html <?php language_attributes(); ?> data-color-scheme="light" data-kk-default-scheme="<?php echo esc_attr( (string) \KK\ThemeMod::get( 'kk_color_scheme', 'light' ) ); ?>">
 <head>
 	<script>
 	/* Colour scheme, resolved before first paint: read the stored

@@ -30,29 +30,29 @@ final class Logo
     public static function id(string $variant): int
     {
         return match ($variant) {
-            'mobile' => (int) get_theme_mod('kk_logo_mobile', 0),
-            'mobile-dark' => (int) get_theme_mod('kk_logo_mobile_dark', 0),
-            'dark' => (int) get_theme_mod('kk_logo_dark', 0),
-            default => (int) get_theme_mod('custom_logo', 0),
+            'mobile' => (int) \KK\ThemeMod::get('kk_logo_mobile', 0),
+            'mobile-dark' => (int) \KK\ThemeMod::get('kk_logo_mobile_dark', 0),
+            'dark' => (int) \KK\ThemeMod::get('kk_logo_dark', 0),
+            default => (int) \KK\ThemeMod::get('custom_logo', 0),
         };
     }
 
     /** Attachment ID of the square logo/icon, or 0 when not set. */
     public static function squareId(): int
     {
-        return (int) get_theme_mod('kk_logo_square', 0);
+        return (int) \KK\ThemeMod::get('kk_logo_square', 0);
     }
 
     /** Whether the default logo is ignored (square logo / mark instead). */
     public static function ignoreDefault(): bool
     {
-        return (bool) get_theme_mod('kk_logo_ignore_default', false);
+        return (bool) \KK\ThemeMod::get('kk_logo_ignore_default', false);
     }
 
     /** The text-brand title: custom text, or the site title. */
     public static function titleText(): string
     {
-        $custom = trim((string) get_theme_mod('kk_logo_title_text', ''));
+        $custom = trim((string) \KK\ThemeMod::get('kk_logo_title_text', ''));
 
         return '' !== $custom ? $custom : (string) get_bloginfo('name');
     }
@@ -60,7 +60,7 @@ final class Logo
     /** The text-brand subtitle: custom text, or the site tagline. */
     public static function subtitleText(): string
     {
-        $custom = trim((string) get_theme_mod('kk_logo_subtitle_text', ''));
+        $custom = trim((string) \KK\ThemeMod::get('kk_logo_subtitle_text', ''));
 
         return '' !== $custom ? $custom : (string) get_bloginfo('description', 'display');
     }
@@ -68,26 +68,26 @@ final class Logo
     /** Whether the masthead shows the title text next to the logo. */
     public static function showTitle(): bool
     {
-        return (bool) get_theme_mod('kk_logo_show_title', false);
+        return (bool) \KK\ThemeMod::get('kk_logo_show_title', false);
     }
 
     /** Whether the masthead shows the slogan under the title. */
     public static function showSlogan(): bool
     {
-        return (bool) get_theme_mod('kk_logo_show_slogan', false);
+        return (bool) \KK\ThemeMod::get('kk_logo_show_slogan', false);
     }
 
     /** Whether the brand text is hidden on mobile (logo only). */
     public static function hideTextMobile(): bool
     {
-        return (bool) get_theme_mod('kk_logo_hide_text_mobile', false);
+        return (bool) \KK\ThemeMod::get('kk_logo_hide_text_mobile', false);
     }
 
     /** Header logo position on desktop: left, centered, right, hide. */
     public static function positionDesktop(): string
     {
         $allowed = ['left', 'centered', 'right', 'hide'];
-        $position = get_theme_mod('kk_logo_position_desktop', 'left');
+        $position = \KK\ThemeMod::get('kk_logo_position_desktop', 'left');
 
         return in_array($position, $allowed, true) ? (string) $position : 'left';
     }
@@ -96,7 +96,7 @@ final class Logo
     public static function positionMobile(): string
     {
         $allowed = ['left', 'centered', 'right', 'hide', 'centered-bar'];
-        $position = get_theme_mod('kk_logo_position_mobile', 'left');
+        $position = \KK\ThemeMod::get('kk_logo_position_mobile', 'left');
 
         return in_array($position, $allowed, true) ? (string) $position : 'left';
     }
@@ -105,7 +105,7 @@ final class Logo
     public static function sidebarMode(): string
     {
         $allowed = ['logo-only', 'logo-title', 'logo-title-slogan', 'title-only', 'hidden'];
-        $mode = get_theme_mod('kk_logo_sidebar_mode', 'logo-only');
+        $mode = \KK\ThemeMod::get('kk_logo_sidebar_mode', 'logo-only');
 
         return in_array($mode, $allowed, true) ? (string) $mode : 'logo-only';
     }
@@ -252,7 +252,7 @@ final class Logo
     /** Mobile sticky-bar logo: the dedicated upload, falling back to the mobile logo, then the square logo. */
     public static function mobileStickyLogoId(): int
     {
-        return (int) get_theme_mod('kk_mobile_sticky_logo', 0)
+        return (int) \KK\ThemeMod::get('kk_mobile_sticky_logo', 0)
             ?: self::id('mobile')
             ?: self::squareId();
     }
@@ -329,7 +329,7 @@ final class Logo
      */
     private static function pair(int $light, int $dark, string $lightClass, string $darkClass, string $wrapperClass, bool $eager = false): string
     {
-        $invert = (bool) get_theme_mod('kk_logo_invert_dark', false);
+        $invert = (bool) \KK\ThemeMod::get('kk_logo_invert_dark', false);
         $hasDark = 0 !== $dark && 0 !== $light;
 
         $classes = $wrapperClass;

@@ -13,20 +13,20 @@
  * @package KoperasiKita
  */
 
-if ( ! (bool) get_theme_mod( 'kk_topbar_enabled', true ) ) {
+if ( ! (bool) \KK\ThemeMod::get( 'kk_topbar_enabled', true ) ) {
 	return;
 }
 
-$show_clock = (bool) get_theme_mod( 'kk_clock_enabled', true );
+$show_clock = (bool) \KK\ThemeMod::get( 'kk_clock_enabled', true );
 $clock_html = '';
 
 if ( $show_clock ) {
-	$clock_mode = \KoperasiKita\Customizer\Customizer::sanitizeClockTimezone( get_theme_mod( 'kk_clock_timezone', 'site' ) );
+	$clock_mode = \KoperasiKita\Customizer\Customizer::sanitizeClockTimezone( \KK\ThemeMod::get( 'kk_clock_timezone', 'site' ) );
 	$clock_zone = wp_timezone();
 	$clock_zone_name = $clock_zone->getName();
 
 	if ( 'custom' === $clock_mode ) {
-		$custom_zone = \KoperasiKita\Customizer\Customizer::sanitizeCustomTimezone( get_theme_mod( 'kk_clock_custom_timezone', 'Asia/Jakarta' ) );
+		$custom_zone = \KoperasiKita\Customizer\Customizer::sanitizeCustomTimezone( \KK\ThemeMod::get( 'kk_clock_custom_timezone', 'Asia/Jakarta' ) );
 
 		try {
 			$clock_zone = new DateTimeZone( $custom_zone );
@@ -36,13 +36,13 @@ if ( $show_clock ) {
 		}
 	}
 
-	$clock_24h = (bool) get_theme_mod( 'kk_clock_24h', true );
-	$clock_seconds = (bool) get_theme_mod( 'kk_clock_seconds', false );
-	$clock_separator = \KoperasiKita\Customizer\Customizer::sanitizeClockSeparator( get_theme_mod( 'kk_clock_separator', 'colon' ) );
+	$clock_24h = (bool) \KK\ThemeMod::get( 'kk_clock_24h', true );
+	$clock_seconds = (bool) \KK\ThemeMod::get( 'kk_clock_seconds', false );
+	$clock_separator = \KoperasiKita\Customizer\Customizer::sanitizeClockSeparator( \KK\ThemeMod::get( 'kk_clock_separator', 'colon' ) );
 	$separator = 'dot' === $clock_separator ? '.' : ':';
 
-	$show_date = (bool) get_theme_mod( 'kk_clock_show_date', true );
-	$date_format = \KoperasiKita\Customizer\Customizer::sanitizeClockDateFormat( get_theme_mod( 'kk_clock_date_format', 'full' ) );
+	$show_date = (bool) \KK\ThemeMod::get( 'kk_clock_show_date', true );
+	$date_format = \KoperasiKita\Customizer\Customizer::sanitizeClockDateFormat( \KK\ThemeMod::get( 'kk_clock_date_format', 'full' ) );
 	$date_php_format = match ( $date_format ) {
 		'short' => 'j M Y',
 		'numeric' => 'd/m/Y',
@@ -57,7 +57,7 @@ if ( $show_clock ) {
 		$clock_inner = '<span class="kk-topbar-clock-date">' . esc_html( wp_date( $date_php_format, $now->getTimestamp(), $clock_zone ) ) . '</span>, ' . $clock_inner;
 	}
 
-	$clock_class = (bool) get_theme_mod( 'kk_clock_show_mobile', true ) ? 'kk-topbar-clock' : 'kk-topbar-clock kk-topbar-clock--hide-mobile';
+	$clock_class = (bool) \KK\ThemeMod::get( 'kk_clock_show_mobile', true ) ? 'kk-topbar-clock' : 'kk-topbar-clock kk-topbar-clock--hide-mobile';
 
 	$clock_html = sprintf(
 		'<time id="kk-clock" class="%s" datetime="%s" data-mode="%s" data-timezone="%s" data-seconds="%s" data-24h="%s" data-separator="%s" data-show-date="%s" data-date-format="%s">%s</time>',

@@ -243,7 +243,7 @@ final class Weather
             'longitude' => self::DEFAULT_LONGITUDE,
         ];
 
-        $raw = get_theme_mod('kk_weather_default_location', '');
+        $raw = \KK\ThemeMod::get('kk_weather_default_location', '');
 
         if (!is_string($raw) || $raw === '') {
             return $fallback;
@@ -389,7 +389,7 @@ final class Weather
             return $unit;
         }
 
-        $site = get_theme_mod('kk_weather_unit', 'celsius');
+        $site = \KK\ThemeMod::get('kk_weather_unit', 'celsius');
 
         return in_array($site, ['celsius', 'fahrenheit'], true) ? (string) $site : 'celsius';
     }

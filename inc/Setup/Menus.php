@@ -50,7 +50,7 @@ final class Menus
      */
     public static function isDisplayed(): bool
     {
-        return (bool) get_theme_mod('kk_mobile_menu_display', true);
+        return (bool) \KK\ThemeMod::get('kk_mobile_menu_display', true);
     }
 
     /**
@@ -59,7 +59,7 @@ final class Menus
      */
     public static function showTitles(): bool
     {
-        return (bool) get_theme_mod('kk_mobile_menu_show_titles', true);
+        return (bool) \KK\ThemeMod::get('kk_mobile_menu_show_titles', true);
     }
 
     /**
@@ -68,7 +68,7 @@ final class Menus
      */
     public static function maxCount(): int
     {
-        $value = (int) get_theme_mod('kk_mobile_menu_max_count', self::MAX_COUNT_DEFAULT);
+        $value = (int) \KK\ThemeMod::get('kk_mobile_menu_max_count', self::MAX_COUNT_DEFAULT);
 
         return max(self::MAX_COUNT_MIN, min(self::MAX_COUNT_MAX, $value));
     }

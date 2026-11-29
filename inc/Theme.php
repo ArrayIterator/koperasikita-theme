@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KoperasiKita;
 
+use KK\ThemeMod;
 use KoperasiKita\Admin\AdminMenu;
 use KoperasiKita\Admin\GoldPricesPage;
 use KoperasiKita\Admin\RecommendedPlugins;
@@ -76,6 +77,7 @@ final class Theme
         add_filter('excerpt_length', [Customizer::class, 'filterExcerptLength'], 999);
         add_filter('excerpt_more', [Customizer::class, 'filterExcerptMore'], 999);
 
+        add_action('init', [ThemeMod::class, 'register']);
         add_action('init', [Features::class, 'register']);
         add_action('init', [Fonts::class, 'register']);
         add_action('init', [Api::class, 'register']);

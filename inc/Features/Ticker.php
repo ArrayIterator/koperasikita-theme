@@ -23,19 +23,19 @@ final class Ticker
 
     public static function source(): string
     {
-        $source = (string) get_theme_mod('kk_breaking_source', 'latest');
+        $source = (string) \KK\ThemeMod::get('kk_breaking_source', 'latest');
 
         return in_array($source, ['latest', 'category', 'tag'], true) ? $source : 'latest';
     }
 
     public static function speed(): int
     {
-        return min(120, max(2, absint((string) get_theme_mod('kk_breaking_speed', 5))));
+        return min(120, max(2, absint((string) \KK\ThemeMod::get('kk_breaking_speed', 5))));
     }
 
     public static function count(): int
     {
-        return min(10, max(1, absint((string) get_theme_mod('kk_breaking_count', 5))));
+        return min(10, max(1, absint((string) \KK\ThemeMod::get('kk_breaking_count', 5))));
     }
 
     /**
@@ -92,7 +92,7 @@ final class Ticker
      */
     private static function termIds(string $setting): array
     {
-        $ids = (array) get_theme_mod($setting, []);
+        $ids = (array) \KK\ThemeMod::get($setting, []);
         $ids = array_map(static fn (mixed $id): int => (int) $id, $ids);
         $ids = array_filter($ids, static fn (int $id): bool => $id > 0);
 

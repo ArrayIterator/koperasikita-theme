@@ -7,7 +7,7 @@
  * @package KoperasiKita
  */
 
-$current_layout = get_theme_mod( 'kk_homepage_layout', 'grid' );
+$current_layout = \KK\ThemeMod::get( 'kk_homepage_layout', 'grid' );
 $current_layout = in_array( $current_layout, array( 'grid', 'list', 'newsletter' ), true ) ? $current_layout : 'grid';
 ?>
 

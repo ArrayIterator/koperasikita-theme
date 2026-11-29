@@ -28,7 +28,7 @@ final class Features
             return true;
         }
 
-        return (bool) get_theme_mod('kk_' . $feature . '_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_' . $feature . '_enabled', true);
     }
 
     public static function register(): void

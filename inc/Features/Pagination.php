@@ -27,7 +27,7 @@ final class Pagination
 
     public static function mode(): string
     {
-        $mode = (string) get_theme_mod('kk_pagination_mode', 'pagination');
+        $mode = (string) \KK\ThemeMod::get('kk_pagination_mode', 'pagination');
 
         return in_array($mode, self::modes(), true) ? $mode : 'pagination';
     }
@@ -38,7 +38,7 @@ final class Pagination
      */
     public static function navStyle(): string
     {
-        $style = (string) get_theme_mod('kk_pagination_nav_style', 'text');
+        $style = (string) \KK\ThemeMod::get('kk_pagination_nav_style', 'text');
 
         return in_array($style, ['text', 'icons'], true) ? $style : 'text';
     }
@@ -70,7 +70,7 @@ final class Pagination
     /** Icon name for the Prev link (Customizer pick, default <<). */
     public static function prevIcon(): string
     {
-        $icon = (string) get_theme_mod('kk_pagination_prev_icon', 'chevrons-left');
+        $icon = (string) \KK\ThemeMod::get('kk_pagination_prev_icon', 'chevrons-left');
 
         return \KoperasiKita\Icons\Icon::exists($icon) ? $icon : 'chevrons-left';
     }
@@ -78,7 +78,7 @@ final class Pagination
     /** Icon name for the Next link (Customizer pick, default >>). */
     public static function nextIcon(): string
     {
-        $icon = (string) get_theme_mod('kk_pagination_next_icon', 'chevrons-right');
+        $icon = (string) \KK\ThemeMod::get('kk_pagination_next_icon', 'chevrons-right');
 
         return \KoperasiKita\Icons\Icon::exists($icon) ? $icon : 'chevrons-right';
     }
@@ -86,7 +86,7 @@ final class Pagination
     /** Load More link text (Customizer, default "Load more"). */
     public static function loadMoreText(): string
     {
-        $text = (string) get_theme_mod('kk_load_more_text', __('Load more', 'koperasikita'));
+        $text = (string) \KK\ThemeMod::get('kk_load_more_text', __('Load more', 'koperasikita'));
 
         return $text !== '' ? $text : __('Load more', 'koperasikita');
     }
@@ -94,7 +94,7 @@ final class Pagination
     /** What the Load More link shows while loading. */
     public static function loadingStyle(): string
     {
-        $style = (string) get_theme_mod('kk_load_more_loading_style', 'icon-text');
+        $style = (string) \KK\ThemeMod::get('kk_load_more_loading_style', 'icon-text');
 
         return in_array($style, ['icon-text', 'icon', 'text'], true) ? $style : 'icon-text';
     }
@@ -106,12 +106,12 @@ final class Pagination
      */
     public static function loadMoreMaxPages(): int
     {
-        return max(0, min(10, (int) get_theme_mod('kk_load_more_max_pages', 3)));
+        return max(0, min(10, (int) \KK\ThemeMod::get('kk_load_more_max_pages', 3)));
     }
 
     public static function archiveLayout(): string
     {
-        $layout = (string) get_theme_mod('kk_archive_layout', 'grid');
+        $layout = (string) \KK\ThemeMod::get('kk_archive_layout', 'grid');
 
         if (!in_array($layout, ['grid', 'list'], true)) {
             $layout = 'grid';

@@ -2174,7 +2174,7 @@ final class Customizer
             'description' => esc_html__('Print the combined stylesheet inside the page instead of loading it as a file. First paint is faster, but the CSS is sent again with every page and cannot be cached, so pages get heavier. Only worth it when the combined file is small.', 'koperasikita'),
             'section' => 'koperasikita_advanced',
             'type' => 'checkbox',
-            'active_callback' => static fn () => (bool) get_theme_mod('kk_combine_css', true),
+            'active_callback' => static fn () => (bool) \KK\ThemeMod::get('kk_combine_css', true),
         ]);
 
         /* Comments mode: Follow The Post (default) keeps each post /
@@ -2376,7 +2376,7 @@ final class Customizer
     {
         $overrides = [];
         foreach (self::PALETTE_DEFAULTS as $id => $default) {
-            $value = (string) get_theme_mod($id, $default);
+            $value = (string) \KK\ThemeMod::get($id, $default);
 
             if (strtolower($value) !== strtolower($default)) {
                 $overrides[$id] = $value;
@@ -2462,7 +2462,7 @@ final class Customizer
         $declarations = '';
 
         foreach (self::SIZE_SETTINGS as $id => [$variable, $default, $min, $max]) {
-            $value = self::clampInt(get_theme_mod($id, $default), $min, $max);
+            $value = self::clampInt(\KK\ThemeMod::get($id, $default), $min, $max);
 
             if ($value !== $default) {
                 $declarations .= $variable . ':' . $value . 'px;';
@@ -2500,7 +2500,7 @@ final class Customizer
         $declarations = '';
 
         foreach (self::CLAMP_SETTINGS as $id => [$variable, $default, $min, $max]) {
-            $value = self::clampInt(get_theme_mod($id, $default), $min, $max);
+            $value = self::clampInt(\KK\ThemeMod::get($id, $default), $min, $max);
 
             if ($value !== $default) {
                 $declarations .= $variable . ':' . $value . ';';
@@ -2522,7 +2522,7 @@ final class Customizer
      */
     public static function outputMobileFontSizeOverride(): void
     {
-        $size = self::clampInt(get_theme_mod('kk_mobile_font_size', 16), 12, 20);
+        $size = self::clampInt(\KK\ThemeMod::get('kk_mobile_font_size', 16), 12, 20);
 
         if ($size === 16) {
             return;
@@ -2544,7 +2544,7 @@ final class Customizer
      */
     public static function printCustomJs(): void
     {
-        $js = (string) get_theme_mod('kk_custom_js', '');
+        $js = (string) \KK\ThemeMod::get('kk_custom_js', '');
 
         if (trim($js) === '') {
             return;
@@ -2787,7 +2787,7 @@ final class Customizer
      */
     public static function filterCustomLogo(string $html): string
     {
-        if (!(bool) get_theme_mod('kk_logo_invert_dark', false)) {
+        if (!(bool) \KK\ThemeMod::get('kk_logo_invert_dark', false)) {
             return $html;
         }
 
@@ -2796,12 +2796,12 @@ final class Customizer
 
     public static function filterExcerptLength(int $length): int
     {
-        return (int) get_theme_mod('kk_excerpt_length', 55);
+        return (int) \KK\ThemeMod::get('kk_excerpt_length', 55);
     }
 
     public static function filterExcerptMore(string $more): string
     {
-        $ending = (string) get_theme_mod('kk_excerpt_more', '...');
+        $ending = (string) \KK\ThemeMod::get('kk_excerpt_more', '...');
 
         return $ending !== '' ? $ending : '...';
     }
@@ -2825,58 +2825,58 @@ final class Customizer
      * the control; the return decides visibility. */
     public static function isTickerEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_ticker_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_ticker_enabled', true);
     }
 
     public static function isTopBarEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_topbar_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_topbar_enabled', true);
     }
 
     public static function isMobileStickyLogoShown(): bool
     {
-        return (bool) get_theme_mod('kk_mobile_sticky_logo_show', true);
+        return (bool) \KK\ThemeMod::get('kk_mobile_sticky_logo_show', true);
     }
 
     /* The live clock lives in the top bar, so its toggle and every
      * clock option hide while the top bar is off as well. */
     public static function isClockEnabled(): bool
     {
-        return self::isTopBarEnabled() && (bool) get_theme_mod('kk_clock_enabled', true);
+        return self::isTopBarEnabled() && (bool) \KK\ThemeMod::get('kk_clock_enabled', true);
     }
 
     /* The custom time zone picker only matters while the clock
      * timezone itself is set to a custom zone. */
     public static function isClockCustomTimezone(): bool
     {
-        return self::isClockEnabled() && (string) get_theme_mod('kk_clock_timezone', 'site') === 'custom';
+        return self::isClockEnabled() && (string) \KK\ThemeMod::get('kk_clock_timezone', 'site') === 'custom';
     }
 
     public static function isBreakingSourceCategory(): bool
     {
-        return self::isTickerEnabled() && (string) get_theme_mod('kk_breaking_source', 'latest') === 'category';
+        return self::isTickerEnabled() && (string) \KK\ThemeMod::get('kk_breaking_source', 'latest') === 'category';
     }
 
     public static function isBreakingSourceTag(): bool
     {
-        return self::isTickerEnabled() && (string) get_theme_mod('kk_breaking_source', 'latest') === 'tag';
+        return self::isTickerEnabled() && (string) \KK\ThemeMod::get('kk_breaking_source', 'latest') === 'tag';
     }
 
     /* The Prev / Next style only matters while the pagination is
      * numbered or next/prev - Load More has no prev/next links. */
     public static function isPaginationNavStyleShown(): bool
     {
-        return (string) get_theme_mod('kk_pagination_mode', 'pagination') !== 'load-more';
+        return (string) \KK\ThemeMod::get('kk_pagination_mode', 'pagination') !== 'load-more';
     }
 
     public static function isBreadcrumbEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_breadcrumb_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_breadcrumb_enabled', true);
     }
 
     public static function isAgendaEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_agenda_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_agenda_enabled', true);
     }
 
     /* The location position only shows while the agenda itself is
@@ -2888,57 +2888,57 @@ final class Customizer
 
     public static function isHighlightsEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_highlights_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_highlights_enabled', true);
     }
 
     public static function isCategoryBlockEnabled(int $slot): bool
     {
-        return (bool) get_theme_mod('kk_homepage_category_' . $slot . '_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_enabled', true);
     }
 
     public static function isHeroSourceCategory(): bool
     {
-        return (string) get_theme_mod('kk_hero_source', 'latest') === 'category';
+        return (string) \KK\ThemeMod::get('kk_hero_source', 'latest') === 'category';
     }
 
     public static function isHeroSourceTag(): bool
     {
-        return (string) get_theme_mod('kk_hero_source', 'latest') === 'tag';
+        return (string) \KK\ThemeMod::get('kk_hero_source', 'latest') === 'tag';
     }
 
     public static function isSingleRelated(): bool
     {
-        return (bool) get_theme_mod('kk_single_related', true);
+        return (bool) \KK\ThemeMod::get('kk_single_related', true);
     }
 
     public static function isCommentsEnabled(): bool
     {
-        return (string) get_theme_mod('kk_comments_mode', 'follow') !== 'disabled';
+        return (string) \KK\ThemeMod::get('kk_comments_mode', 'follow') !== 'disabled';
     }
 
     public static function isPwaEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_pwa_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_pwa_enabled', true);
     }
 
     public static function isPwaButtonEnabled(): bool
     {
-        return self::isPwaEnabled() && (bool) get_theme_mod('kk_pwa_button_enabled', true);
+        return self::isPwaEnabled() && (bool) \KK\ThemeMod::get('kk_pwa_button_enabled', true);
     }
 
     public static function isPwaPromptEnabled(): bool
     {
-        return self::isPwaEnabled() && (bool) get_theme_mod('kk_pwa_prompt_enabled', true);
+        return self::isPwaEnabled() && (bool) \KK\ThemeMod::get('kk_pwa_prompt_enabled', true);
     }
 
     public static function isClockDateShown(): bool
     {
-        return self::isClockEnabled() && (bool) get_theme_mod('kk_clock_show_date', true);
+        return self::isClockEnabled() && (bool) \KK\ThemeMod::get('kk_clock_show_date', true);
     }
 
     public static function isWeatherEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_weather_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_weather_enabled', true);
     }
 
     public static function isMarketHeaderEnabled(): bool
@@ -3091,7 +3091,7 @@ final class Customizer
     public static function isHeroSlider(): bool
     {
         return \KoperasiKita\Features\Hero::isSlider(
-            \KoperasiKita\Features\Hero::sanitize( get_theme_mod( 'kk_hero_mode', \KoperasiKita\Features\Hero::GRID_LEFT ) )
+            \KoperasiKita\Features\Hero::sanitize( \KK\ThemeMod::get( 'kk_hero_mode', \KoperasiKita\Features\Hero::GRID_LEFT ) )
         );
     }
 
@@ -3107,24 +3107,24 @@ final class Customizer
      * is displayed; the title size additionally needs titles on. */
     public static function isMobileMenuDisplayed(): bool
     {
-        return (bool) get_theme_mod('kk_mobile_menu_display', true);
+        return (bool) \KK\ThemeMod::get('kk_mobile_menu_display', true);
     }
 
     public static function isMobileMenuTitlesShown(): bool
     {
-        return self::isMobileMenuDisplayed() && (bool) get_theme_mod('kk_mobile_menu_show_titles', true);
+        return self::isMobileMenuDisplayed() && (bool) \KK\ThemeMod::get('kk_mobile_menu_show_titles', true);
     }
 
     /* The text-brand settings only show while the title text is on;
      * the subtitle additionally needs the slogan on. */
     public static function isLogoTitleShown(): bool
     {
-        return (bool) get_theme_mod('kk_logo_show_title', false);
+        return (bool) \KK\ThemeMod::get('kk_logo_show_title', false);
     }
 
     public static function isLogoSloganShown(): bool
     {
-        return self::isLogoTitleShown() && (bool) get_theme_mod('kk_logo_show_slogan', false);
+        return self::isLogoTitleShown() && (bool) \KK\ThemeMod::get('kk_logo_show_slogan', false);
     }
 
     public static function sanitizeSidebarMode(mixed $value): string
@@ -3215,12 +3215,12 @@ final class Customizer
      * mode is Load More. */
     public static function isPaginationNavIcons(): bool
     {
-        return self::isPaginationNavStyleShown() && (string) get_theme_mod('kk_pagination_nav_style', 'text') === 'icons';
+        return self::isPaginationNavStyleShown() && (string) \KK\ThemeMod::get('kk_pagination_nav_style', 'text') === 'icons';
     }
 
     public static function isLoadMoreMode(): bool
     {
-        return (string) get_theme_mod('kk_pagination_mode', 'pagination') === 'load-more';
+        return (string) \KK\ThemeMod::get('kk_pagination_mode', 'pagination') === 'load-more';
     }
 
     public static function sanitizeBreakingSource(mixed $value): string
@@ -3244,7 +3244,7 @@ final class Customizer
 
     public static function isAgendaLocationEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_agenda_location_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_agenda_location_enabled', true);
     }
 
     public static function sanitizeHeroMode(mixed $value): string
@@ -3312,14 +3312,14 @@ final class Customizer
      * is on. */
     public static function isHighlightsSliderGridAutoplay(): bool
     {
-        return self::isHighlightsSliderGrid() && (bool) get_theme_mod('kk_highlights_slider_grid_autoplay', false);
+        return self::isHighlightsSliderGrid() && (bool) \KK\ThemeMod::get('kk_highlights_slider_grid_autoplay', false);
     }
 
     /* The Slider Full interval only shows while Slider Full autoplay
      * is on. */
     public static function isHighlightsSliderFullAutoplay(): bool
     {
-        return self::isHighlightsSliderFull() && (bool) get_theme_mod('kk_highlights_slider_full_autoplay', false);
+        return self::isHighlightsSliderFull() && (bool) \KK\ThemeMod::get('kk_highlights_slider_full_autoplay', false);
     }
 
     /**
@@ -3329,7 +3329,7 @@ final class Customizer
      */
     public static function highlightsDisplay(): string
     {
-        $display = (string) get_theme_mod('kk_highlights_display', 'slider-grid');
+        $display = (string) \KK\ThemeMod::get('kk_highlights_display', 'slider-grid');
 
         $legacy = [
             'grid-scrollable' => 'slider-grid',

@@ -27,7 +27,7 @@ $paged = max( 1, $paged );
  * In the Customizer preview the setting wins instead: the cookie is
  * the visitor's stored choice from an earlier toggle click, and
  * letting it win would hide the setting the editor just picked. */
-$layout       = get_theme_mod( 'kk_homepage_layout', 'grid' );
+$layout       = \KK\ThemeMod::get( 'kk_homepage_layout', 'grid' );
 $layout       = in_array( $layout, array( 'grid', 'list', 'newsletter' ), true ) ? $layout : 'grid';
 if ( ! is_customize_preview() && isset( $_COOKIE['kk_layout'] ) ) {
 	$saved = sanitize_key( wp_unslash( $_COOKIE['kk_layout'] ) );
@@ -58,9 +58,9 @@ if ( ! $latest->have_posts() ) {
 	return;
 }
 
-$latest_title = (string) get_theme_mod( 'kk_latest_title', __( 'Latest News', 'koperasikita' ) );
+$latest_title = (string) \KK\ThemeMod::get( 'kk_latest_title', __( 'Latest News', 'koperasikita' ) );
 $latest_title = trim( $latest_title );
-$latest_eyebrow = (string) get_theme_mod( 'kk_latest_eyebrow', '' );
+$latest_eyebrow = (string) \KK\ThemeMod::get( 'kk_latest_eyebrow', '' );
 $latest_eyebrow = trim( $latest_eyebrow );
 ?>
 

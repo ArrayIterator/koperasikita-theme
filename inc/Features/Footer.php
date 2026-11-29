@@ -98,7 +98,7 @@ final class Footer
      */
     public static function copyrightText(): string
     {
-        $custom = (string) get_theme_mod('kk_footer_text', '');
+        $custom = (string) \KK\ThemeMod::get('kk_footer_text', '');
 
         if ('' === trim($custom)) {
             return self::defaultCopyrightText();
@@ -113,7 +113,7 @@ final class Footer
      */
     public static function alignment(): string
     {
-        $value = (string) get_theme_mod('kk_footer_alignment', 'left');
+        $value = (string) \KK\ThemeMod::get('kk_footer_alignment', 'left');
 
         return in_array($value, self::ALIGNMENTS, true) ? $value : 'left';
     }
@@ -131,7 +131,7 @@ final class Footer
         $links = [];
 
         foreach (self::NETWORKS as $network => $label) {
-            $url = (string) get_theme_mod('kk_footer_social_' . $network, '');
+            $url = (string) \KK\ThemeMod::get('kk_footer_social_' . $network, '');
 
             if ('' === trim($url)) {
                 continue;

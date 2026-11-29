@@ -43,8 +43,8 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 				?>
 			</span>
 			<span class="kk-meta-sep" aria-hidden="true">&middot;</span>
-			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() . ( get_theme_mod( 'kk_single_show_time', false ) ? ' - ' . get_the_time() : '' ) ); ?></time>
-			<?php if ( get_theme_mod( 'kk_single_reading_time', true ) ) : ?>
+			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() . ( \KK\ThemeMod::get( 'kk_single_show_time', false ) ? ' - ' . get_the_time() : '' ) ); ?></time>
+			<?php if ( \KK\ThemeMod::get( 'kk_single_reading_time', true ) ) : ?>
 				<span class="kk-meta-sep" aria-hidden="true">&middot;</span>
 				<span class="kk-reading-time">
 					<?php
@@ -88,7 +88,7 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 		<?php endif; ?>
 	</header>
 
-	<?php if ( $thumb_url && get_theme_mod( 'kk_single_featured', true ) ) : ?>
+	<?php if ( $thumb_url && \KK\ThemeMod::get( 'kk_single_featured', true ) ) : ?>
 		<figure class="kk-article-featured">
 			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</figure>
@@ -103,7 +103,7 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 	// to offer; previously it was tied to tags alone, so an untagged
 	// post never showed its share buttons.
 	$tags = get_the_tags();
-	$show_share = (bool) get_theme_mod( 'kk_single_show_share', true );
+	$show_share = (bool) \KK\ThemeMod::get( 'kk_single_show_share', true );
 	if ( $tags || $show_share ) {
 		?>
 		<footer class="kk-article-footer">

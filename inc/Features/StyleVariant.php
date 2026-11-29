@@ -14,7 +14,7 @@ final class StyleVariant
 
     public static function current(): string
     {
-        $value = (string) get_theme_mod('kk_style_variant', 'classic');
+        $value = (string) \KK\ThemeMod::get('kk_style_variant', 'classic');
 
         return in_array($value, self::all(), true) ? $value : 'classic';
     }
@@ -24,7 +24,7 @@ final class StyleVariant
         add_filter('body_class', static function (array $classes): array {
             $classes[] = 'kk-variant-' . self::current();
 
-            if (!(bool) get_theme_mod('kk_sticky_header', true)) {
+            if (!(bool) \KK\ThemeMod::get('kk_sticky_header', true)) {
                 $classes[] = 'kk-sticky-off';
             }
 

@@ -27,10 +27,10 @@ if ( has_post_thumbnail() ) {
 // Category / Date / Excerpt) apply to these side items too - they
 // were rendering unconditionally, so toggling them did nothing
 // ("ga fungsi") in Grid Center mode. Same defaults as card-news.php.
-$show_title = (bool) get_theme_mod( 'kk_hero_card_show_title', true );
-$show_category = (bool) get_theme_mod( 'kk_hero_card_show_category', true );
-$show_date = (bool) get_theme_mod( 'kk_hero_card_show_date', true );
-$show_excerpt = (bool) get_theme_mod( 'kk_hero_card_show_excerpt', false );
+$show_title = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_title', true );
+$show_category = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_category', true );
+$show_date = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_date', true );
+$show_excerpt = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_excerpt', false );
 ?>
 
 <li class="kk-hero-side-item">

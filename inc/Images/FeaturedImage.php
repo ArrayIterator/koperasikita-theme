@@ -29,7 +29,7 @@ final class FeaturedImage
      */
     public static function isCdnEnabled(): bool
     {
-        if (!(bool) get_theme_mod('kk_image_cdn', false)) {
+        if (!(bool) \KK\ThemeMod::get('kk_image_cdn', false)) {
             return false;
         }
 
@@ -219,7 +219,7 @@ final class FeaturedImage
      */
     public static function isLazyEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_images_lazy', true);
+        return (bool) \KK\ThemeMod::get('kk_images_lazy', true);
     }
 
     /**
@@ -262,13 +262,13 @@ final class FeaturedImage
 
     public static function filterQuality(mixed $quality): int
     {
-        return Customizer::clampInt(get_theme_mod('kk_images_quality', 82), 60, 100);
+        return Customizer::clampInt(\KK\ThemeMod::get('kk_images_quality', 82), 60, 100);
     }
 
     /** @param array<string, array<string, mixed>>|false $sources */
     public static function filterSrcset(array|false $sources): array|false
     {
-        if (!(bool) get_theme_mod('kk_images_srcset', true)) {
+        if (!(bool) \KK\ThemeMod::get('kk_images_srcset', true)) {
             return false;
         }
 
@@ -304,7 +304,7 @@ final class FeaturedImage
      */
     public static function defaultThumbnailUrl(): string
     {
-        $attachmentId = (int) get_theme_mod('kk_default_thumbnail', 0);
+        $attachmentId = (int) \KK\ThemeMod::get('kk_default_thumbnail', 0);
 
         if ($attachmentId > 0) {
             $url = wp_get_attachment_image_url($attachmentId, 'full');
@@ -381,7 +381,7 @@ final class FeaturedImage
      */
     public static function placeholderImg(string $size, string $sizes = '', ?string $loading = null, bool $fetchPriority = false, bool $skipLazy = false): string
     {
-        $attachmentId = (int) get_theme_mod('kk_default_thumbnail', 0);
+        $attachmentId = (int) \KK\ThemeMod::get('kk_default_thumbnail', 0);
 
         if ($attachmentId > 0) {
             $attr = ['alt' => ''];

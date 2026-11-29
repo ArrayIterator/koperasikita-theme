@@ -45,7 +45,7 @@ final class ArticleFontSize
      */
     public static function defaultSize(): int
     {
-        return self::clamp((int) get_theme_mod(self::SETTING, self::DEFAULT));
+        return self::clamp((int) \KK\ThemeMod::get(self::SETTING, self::DEFAULT));
     }
 
     /**

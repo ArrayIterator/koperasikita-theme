@@ -25,8 +25,8 @@ if ( has_post_thumbnail() ) {
 	// decorative stand-in, so it keeps an empty alt.
 	$thumb_img = \KoperasiKita\Images\FeaturedImage::placeholderImg( 'medium', '80px', \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null );
 }
-$show_category = (bool) get_theme_mod( 'kk_highlights_show_category', true );
-$show_date = (bool) get_theme_mod( 'kk_highlights_show_date', true );
+$show_category = (bool) \KK\ThemeMod::get( 'kk_highlights_show_category', true );
+$show_date = (bool) \KK\ThemeMod::get( 'kk_highlights_show_date', true );
 ?>
 
 <li class="kk-highlight-row">

@@ -106,13 +106,13 @@ final class Agenda
     /** Whether the event Location picker is shown on single agenda pages. */
     public static function locationEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_agenda_location_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_agenda_location_enabled', true);
     }
 
     /** Where the event Location picker is shown on single agenda pages. */
     public static function locationPosition(): string
     {
-        $position = (string) get_theme_mod('kk_agenda_location_position', 'below-info');
+        $position = (string) \KK\ThemeMod::get('kk_agenda_location_position', 'below-info');
 
         return in_array($position, self::locationPositions(), true) ? $position : 'below-info';
     }
@@ -162,7 +162,7 @@ final class Agenda
     /** Whether the agenda excerpt is shown on list cards. */
     public static function showExcerpt(): bool
     {
-        return (bool) get_theme_mod('kk_agenda_show_excerpt', true);
+        return (bool) \KK\ThemeMod::get('kk_agenda_show_excerpt', true);
     }
 
     public static function register(): void

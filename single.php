@@ -16,7 +16,7 @@ get_header();
 			get_template_part( 'template-parts/content/breadcrumb' );
 			get_template_part( 'template-parts/content/single-article' );
 
-			if ( get_theme_mod( 'kk_single_author_box', true ) ) {
+			if ( \KK\ThemeMod::get( 'kk_single_author_box', true ) ) {
 				$author_id    = (int) get_the_author_meta( 'ID' );
 				$author_bio   = get_the_author_meta( 'description' );
 				$author_posts = count_user_posts( $author_id, 'post' );
@@ -49,11 +49,11 @@ get_header();
 			}
 
 			// Related posts: same category, kk_single_related_count posts.
-			if ( get_theme_mod( 'kk_single_related', true ) ) {
+			if ( \KK\ThemeMod::get( 'kk_single_related', true ) ) {
 				$related = new WP_Query(
 					array(
 						'post_type'           => 'post',
-						'posts_per_page'      => min( 6, max( 1, (int) get_theme_mod( 'kk_single_related_count', 4 ) ) ),
+						'posts_per_page'      => min( 6, max( 1, (int) \KK\ThemeMod::get( 'kk_single_related_count', 4 ) ) ),
 						'post__not_in'        => array( get_the_ID() ),
 						'category__in'        => wp_get_post_categories( get_the_ID() ),
 						'ignore_sticky_posts' => true,

@@ -93,7 +93,7 @@ final class Pwa
      */
     public static function ensureDefaultIcon(): void
     {
-        if (absint(get_theme_mod('kk_pwa_icon', 0)) > 0) {
+        if (absint(\KK\ThemeMod::get('kk_pwa_icon', 0)) > 0) {
             return;
         }
 
@@ -129,7 +129,7 @@ final class Pwa
         require_once ABSPATH . 'wp-admin/includes/image.php';
         $meta = wp_generate_attachment_metadata($id, $bits['file']);
         wp_update_attachment_metadata($id, $meta);
-        set_theme_mod('kk_pwa_icon', (int) $id);
+        \KK\ThemeMod::set('kk_pwa_icon', (int) $id);
     }
 
     /**
@@ -233,7 +233,7 @@ final class Pwa
      */
     public static function appIconUrl(): string
     {
-        $id = absint(get_theme_mod('kk_pwa_icon', 0));
+        $id = absint(\KK\ThemeMod::get('kk_pwa_icon', 0));
 
         if ($id > 0) {
             $image = wp_get_attachment_image_src($id, 'full');
@@ -255,7 +255,7 @@ final class Pwa
      */
     public static function bannerIconUrl(): string
     {
-        $id = absint(get_theme_mod('kk_pwa_icon', 0));
+        $id = absint(\KK\ThemeMod::get('kk_pwa_icon', 0));
 
         if ($id > 0) {
             $image = wp_get_attachment_image_src($id, 'full');
@@ -283,7 +283,7 @@ final class Pwa
      */
     public static function manifestIcons(): array
     {
-        $id = absint(get_theme_mod('kk_pwa_icon', 0));
+        $id = absint(\KK\ThemeMod::get('kk_pwa_icon', 0));
 
         if ($id > 0) {
             $image = wp_get_attachment_image_src($id, 'full');
@@ -328,14 +328,14 @@ final class Pwa
      */
     public static function manifestName(): string
     {
-        $name = sanitize_text_field((string) get_theme_mod('kk_pwa_name', get_bloginfo('name')));
+        $name = sanitize_text_field((string) \KK\ThemeMod::get('kk_pwa_name', get_bloginfo('name')));
 
         return $name !== '' ? $name : 'Koperasi Kita';
     }
 
     public static function manifestShortName(): string
     {
-        $name = sanitize_text_field((string) get_theme_mod('kk_pwa_short_name', get_bloginfo('name')));
+        $name = sanitize_text_field((string) \KK\ThemeMod::get('kk_pwa_short_name', get_bloginfo('name')));
 
         return $name !== '' ? $name : 'Koperasi Kita';
     }
@@ -343,7 +343,7 @@ final class Pwa
     public static function manifestDescription(): string
     {
         $default = __('News, announcements and market updates from {app_name}.', 'koperasikita');
-        $description = sanitize_text_field((string) get_theme_mod('kk_pwa_description', $default));
+        $description = sanitize_text_field((string) \KK\ThemeMod::get('kk_pwa_description', $default));
 
         if ($description === '') {
             $description = $default;
@@ -354,14 +354,14 @@ final class Pwa
 
     public static function themeColor(): string
     {
-        $color = sanitize_hex_color((string) get_theme_mod('kk_pwa_theme_color', self::THEME_COLOR));
+        $color = sanitize_hex_color((string) \KK\ThemeMod::get('kk_pwa_theme_color', self::THEME_COLOR));
 
         return $color === null || $color === '' ? self::THEME_COLOR : $color;
     }
 
     public static function backgroundColor(): string
     {
-        $color = sanitize_hex_color((string) get_theme_mod('kk_pwa_background_color', self::BACKGROUND_COLOR));
+        $color = sanitize_hex_color((string) \KK\ThemeMod::get('kk_pwa_background_color', self::BACKGROUND_COLOR));
 
         return $color === null || $color === '' ? self::BACKGROUND_COLOR : $color;
     }
@@ -372,7 +372,7 @@ final class Pwa
      */
     public static function buttonText(): string
     {
-        $text = sanitize_text_field((string) get_theme_mod('kk_pwa_button_text', __('Install app', 'koperasikita')));
+        $text = sanitize_text_field((string) \KK\ThemeMod::get('kk_pwa_button_text', __('Install app', 'koperasikita')));
 
         return $text !== '' ? $text : __('Install app', 'koperasikita');
     }
@@ -383,7 +383,7 @@ final class Pwa
      */
     public static function buttonStyle(): string
     {
-        $style = (string) get_theme_mod('kk_pwa_button_style', 'float-bottom-right');
+        $style = (string) \KK\ThemeMod::get('kk_pwa_button_style', 'float-bottom-right');
 
         return in_array($style, ['float-bottom', 'float-bottom-right', 'float-bottom-left', 'float-bottom-center', 'beside-weather', 'beside-clock', 'above-header'], true) ? $style : 'float-bottom-right';
     }
@@ -395,7 +395,7 @@ final class Pwa
      */
     public static function isButtonPosition(string $position): bool
     {
-        if (!self::isEnabled() || !(bool) get_theme_mod('kk_pwa_button_enabled', true)) {
+        if (!self::isEnabled() || !(bool) \KK\ThemeMod::get('kk_pwa_button_enabled', true)) {
             return false;
         }
 
@@ -432,7 +432,7 @@ final class Pwa
     public static function buttonDescription(): string
     {
         $default = __('Install {app_name} on your device for a faster and smoother experience.', 'koperasikita');
-        $desc = (string) get_theme_mod('kk_pwa_button_desc', $default);
+        $desc = (string) \KK\ThemeMod::get('kk_pwa_button_desc', $default);
         if (trim($desc) === '') {
             $desc = $default;
         }
@@ -448,7 +448,7 @@ final class Pwa
      */
     public static function promptDelayMs(): int
     {
-        $seconds = (float) get_theme_mod('kk_pwa_prompt_delay', 1.5);
+        $seconds = (float) \KK\ThemeMod::get('kk_pwa_prompt_delay', 1.5);
 
         return (int) round(min(60.0, max(0.0, $seconds)) * 1000);
     }
@@ -460,13 +460,13 @@ final class Pwa
      */
     public static function promptEnabled(): bool
     {
-        return (bool) get_theme_mod('kk_pwa_prompt_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_pwa_prompt_enabled', true);
     }
 
     /** Title of the install prompt modal. {app_name} is replaced. */
     public static function promptTitle(): string
     {
-        $title = (string) get_theme_mod(
+        $title = (string) \KK\ThemeMod::get(
             'kk_pwa_prompt_title',
             // translators: %s is the app name.
             sprintf(__('Install %s', 'koperasikita'), self::manifestName())
@@ -483,7 +483,7 @@ final class Pwa
     /** Body text of the install prompt modal. {app_name} is replaced. */
     public static function promptText(): string
     {
-        $text = (string) get_theme_mod(
+        $text = (string) \KK\ThemeMod::get(
             'kk_pwa_prompt_text',
             __('Add {app_name} to your home screen for faster access to news, announcements and market updates — even offline.', 'koperasikita')
         );
@@ -556,7 +556,7 @@ final class Pwa
         $screenshots = [];
 
         foreach (['wide' => 'kk_pwa_screenshot_wide', 'narrow' => 'kk_pwa_screenshot_narrow'] as $formFactor => $setting) {
-            $raw = get_theme_mod($setting, []);
+            $raw = \KK\ThemeMod::get($setting, []);
 
             if (is_string($raw) && $raw !== '') {
                 $decoded = json_decode($raw, true);

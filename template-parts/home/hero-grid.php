@@ -30,7 +30,7 @@ if ( empty( $hero_posts ) ) {
 	return;
 }
 
-$hero_mode  = Hero::sanitize( get_theme_mod( 'kk_hero_mode', Hero::GRID_LEFT ) );
+$hero_mode  = Hero::sanitize( \KK\ThemeMod::get( 'kk_hero_mode', Hero::GRID_LEFT ) );
 $is_slider  = Hero::isSlider( $hero_mode );
 $has_left   = Hero::hasLeftWidget( $hero_mode );
 $has_right  = Hero::hasRightWidget( $hero_mode );
@@ -50,7 +50,7 @@ if ( $has_right && ! $right_active ) {
 }
 // Bottom Border: the rule under the hero (Classic / No Border /
 // Double). Defaults to Classic.
-$bottom_border = (string) get_theme_mod( 'kk_hero_bottom_border', 'classic' );
+$bottom_border = (string) \KK\ThemeMod::get( 'kk_hero_bottom_border', 'classic' );
 $bottom_border = in_array( $bottom_border, ['classic', 'no-border', 'double'], true ) ? $bottom_border : 'classic';
 $section_class .= ' kk-hero--border-' . $bottom_border;
 $lead       = array_shift( $hero_posts );
@@ -72,13 +72,13 @@ $slider_show_excerpt = true;
 $slider_auto = false;
 $slider_interval_ms = 5000;
 if ( $is_slider ) {
-	$slider_style = (string) get_theme_mod( 'kk_hero_slider_style', 'classic' );
+	$slider_style = (string) \KK\ThemeMod::get( 'kk_hero_slider_style', 'classic' );
 	$slider_style = in_array( $slider_style, ['classic', 'inner'], true ) ? $slider_style : 'classic';
-	$slider_show_category = (bool) get_theme_mod( 'kk_hero_slider_show_category', true );
-	$slider_show_date = (bool) get_theme_mod( 'kk_hero_slider_show_date', true );
-	$slider_show_excerpt = (bool) get_theme_mod( 'kk_hero_slider_show_excerpt', true );
-	$slider_auto = (bool) get_theme_mod( 'kk_hero_slider_auto', false );
-	$slider_interval_ms = min( 30000, max( 2000, (int) get_theme_mod( 'kk_hero_slider_interval', 5 ) * 1000 ) );
+	$slider_show_category = (bool) \KK\ThemeMod::get( 'kk_hero_slider_show_category', true );
+	$slider_show_date = (bool) \KK\ThemeMod::get( 'kk_hero_slider_show_date', true );
+	$slider_show_excerpt = (bool) \KK\ThemeMod::get( 'kk_hero_slider_show_excerpt', true );
+	$slider_auto = (bool) \KK\ThemeMod::get( 'kk_hero_slider_auto', false );
+	$slider_interval_ms = min( 30000, max( 2000, (int) \KK\ThemeMod::get( 'kk_hero_slider_interval', 5 ) * 1000 ) );
 	if ( 'inner' === $slider_style ) {
 		$section_class .= ' kk-hero--slider-inner';
 	}
@@ -90,11 +90,11 @@ $lead_show_category = true;
 $lead_show_date = true;
 $lead_show_excerpt = true;
 if ( ! $is_slider ) {
-	$lead_title_position = (string) get_theme_mod( 'kk_hero_lead_title_position', 'below' );
+	$lead_title_position = (string) \KK\ThemeMod::get( 'kk_hero_lead_title_position', 'below' );
 	$lead_title_position = in_array( $lead_title_position, ['below', 'inside'], true ) ? $lead_title_position : 'below';
-	$lead_show_category = (bool) get_theme_mod( 'kk_hero_lead_show_category', true );
-	$lead_show_date = (bool) get_theme_mod( 'kk_hero_lead_show_date', true );
-	$lead_show_excerpt = (bool) get_theme_mod( 'kk_hero_lead_show_excerpt', true );
+	$lead_show_category = (bool) \KK\ThemeMod::get( 'kk_hero_lead_show_category', true );
+	$lead_show_date = (bool) \KK\ThemeMod::get( 'kk_hero_lead_show_date', true );
+	$lead_show_excerpt = (bool) \KK\ThemeMod::get( 'kk_hero_lead_show_excerpt', true );
 }
 ?>
 

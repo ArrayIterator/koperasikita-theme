@@ -33,13 +33,13 @@
 			// The menu button icon is a Customizer choice (Mobile Menu ->
 			// Custom Menu Icon); 'menu' is the hamburger, as before. The
 			// icon is sized by the Icon Size setting.
-			$menu_icon = (string) get_theme_mod( 'kk_mobile_menu_icon', 'menu' );
+			$menu_icon = (string) \KK\ThemeMod::get( 'kk_mobile_menu_icon', 'menu' );
 			if ( ! \KoperasiKita\Icons\Icon::exists( $menu_icon ) ) {
 				$menu_icon = 'menu';
 			}
 			echo \KoperasiKita\Icons\Icon::svg(
 				$menu_icon,
-				\KoperasiKita\Customizer\Customizer::clampInt( get_theme_mod( 'kk_mobile_menu_icon_size', 18 ), 16, 32 )
+				\KoperasiKita\Customizer\Customizer::clampInt( \KK\ThemeMod::get( 'kk_mobile_menu_icon_size', 18 ), 16, 32 )
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			?>
 		</button>
@@ -49,7 +49,7 @@
 		// K mark. Hidden while the "Show Sticky Bar Logo" toggle
 		// is off. After the hamburger, detik.com order: hamburger
 		// first, logo second.
-		if ((bool) get_theme_mod('kk_mobile_sticky_logo_show', true)) {
+		if ((bool) \KK\ThemeMod::get('kk_mobile_sticky_logo_show', true)) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaping in Logo::mobileStickyLogo.
 			echo \KoperasiKita\Features\Logo::mobileStickyLogo();
 		}
@@ -77,7 +77,7 @@
 		     menu when no menu is assigned to the sidebar location, so
 		     the drawer is never empty on a fresh install. Hidden at
 		     900px and up. -->
-		<nav id="kk-primary-nav" class="kk-primary-nav<?php echo 'right' === get_theme_mod( 'kk_mobile_menu_side', 'left' ) ? ' kk-nav-right' : ''; ?>" aria-label="<?php esc_attr_e( 'Sidebar Menu', 'koperasikita' ); ?>">
+		<nav id="kk-primary-nav" class="kk-primary-nav<?php echo 'right' === \KK\ThemeMod::get( 'kk_mobile_menu_side', 'left' ) ? ' kk-nav-right' : ''; ?>" aria-label="<?php esc_attr_e( 'Sidebar Menu', 'koperasikita' ); ?>">
 			<div class="kk-drawer-head">
 				<?php echo \KoperasiKita\Features\Logo::drawerBrand(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<button type="button" class="kk-icon-button kk-drawer-close" id="kk-drawer-close" aria-label="<?php esc_attr_e( 'Close menu', 'koperasikita' ); ?>">
@@ -121,7 +121,7 @@
 				</button>
 			</form>
 
-			<?php if ( get_theme_mod( 'kk_dark_mode_toggle', true ) ) : ?>
+			<?php if ( \KK\ThemeMod::get( 'kk_dark_mode_toggle', true ) ) : ?>
 				<button type="button" class="kk-icon-button kk-color-scheme-toggle" id="kk-color-scheme-toggle" data-kk-scheme-toggle aria-label="<?php esc_attr_e( 'Toggle color scheme', 'koperasikita' ); ?>" aria-pressed="false">
 					<span class="kk-icon-sun"><?php echo \KoperasiKita\Icons\Icon::svg( 'sun', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 					<span class="kk-icon-moon"><?php echo \KoperasiKita\Icons\Icon::svg( 'moon', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>

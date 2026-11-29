@@ -55,7 +55,7 @@ final class Performance
         $options = self::options();
         $default = $options[$key][1] ?? false;
 
-        return (bool) get_theme_mod('kk_adv_' . $key, $default);
+        return (bool) \KK\ThemeMod::get('kk_adv_' . $key, $default);
     }
 
     public static function register(): void

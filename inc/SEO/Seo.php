@@ -111,7 +111,7 @@ final class Seo
             return $default;
         }
 
-        $logoId = get_theme_mod('custom_logo');
+        $logoId = \KK\ThemeMod::get('custom_logo');
 
         if (is_numeric($logoId)) {
             $url = wp_get_attachment_image_url((int) $logoId, 'full');

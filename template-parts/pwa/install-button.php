@@ -28,7 +28,7 @@ $sw_url = \KoperasiKita\Features\Pwa::serviceWorkerUrl();
 // The app icon has no dark variant, so the Invert Logo setting is its
 // only dark-mode adaptation - the class flips it via the invert rules
 // in variants.css.
-$invert_class = (bool) get_theme_mod( 'kk_logo_invert_dark', false ) ? ' is-inverted' : '';
+$invert_class = (bool) \KK\ThemeMod::get( 'kk_logo_invert_dark', false ) ? ' is-inverted' : '';
 ?>
 
 <?php if ( 'above-header' === $style ) : ?>

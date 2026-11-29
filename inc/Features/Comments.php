@@ -32,12 +32,12 @@ final class Comments
 
     private static function commentsAllowed(): bool
     {
-        if (get_theme_mod('kk_comments_mode', 'follow') !== 'follow') {
+        if (\KK\ThemeMod::get('kk_comments_mode', 'follow') !== 'follow') {
             return false;
         }
 
         // Backward compat: the old kk_comments_enabled checkbox.
-        return (bool) get_theme_mod('kk_comments_enabled', true);
+        return (bool) \KK\ThemeMod::get('kk_comments_enabled', true);
     }
 
     /**
@@ -49,7 +49,7 @@ final class Comments
      */
     public static function shouldShow(int $postId): bool
     {
-        $hide = (string) get_theme_mod('kk_comments_hide', 'post');
+        $hide = (string) \KK\ThemeMod::get('kk_comments_hide', 'post');
 
         if ($hide === 'all') {
             return false;

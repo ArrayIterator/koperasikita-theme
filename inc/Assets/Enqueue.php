@@ -92,8 +92,8 @@ final class Enqueue
             'isBookmarksEnabled' => Features::isEnabled('bookmarks'),
             'isMarketsEnabled' => Features::isEnabled('markets'),
             'isWeatherEnabled' => Features::isEnabled('weather'),
-            'weatherCacheLifetimeMin' => (int) get_theme_mod('kk_weather_cache_lifetime', 15),
-            'weatherUnit' => (string) get_theme_mod('kk_weather_unit', 'celsius'),
+            'weatherCacheLifetimeMin' => (int) \KK\ThemeMod::get('kk_weather_cache_lifetime', 15),
+            'weatherUnit' => (string) \KK\ThemeMod::get('kk_weather_unit', 'celsius'),
             // The default location the top bar and the weather widget
             // start on (Customizer: Default Location). Localised so
             // the frontend default follows the setting instead of a
@@ -228,7 +228,7 @@ final class Enqueue
      */
     public static function isCombinedCss(): bool
     {
-        return (bool) get_theme_mod('kk_combine_css', true);
+        return (bool) \KK\ThemeMod::get('kk_combine_css', true);
     }
 
     /**
@@ -239,7 +239,7 @@ final class Enqueue
      */
     public static function isInlineCss(): bool
     {
-        return (bool) get_theme_mod('kk_inline_css', false);
+        return (bool) \KK\ThemeMod::get('kk_inline_css', false);
     }
 
     /**

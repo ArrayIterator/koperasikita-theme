@@ -14,38 +14,38 @@ final class Breadcrumb
 
     public static function render(): void
     {
-        if (!(bool) get_theme_mod('kk_breadcrumb_enabled', true)) {
+        if (!(bool) \KK\ThemeMod::get('kk_breadcrumb_enabled', true)) {
             return;
         }
 
-        if (is_front_page() && !(bool) get_theme_mod('kk_breadcrumb_home', false)) {
+        if (is_front_page() && !(bool) \KK\ThemeMod::get('kk_breadcrumb_home', false)) {
             return;
         }
 
         /* Per-page-type visibility: the master switch stays on, but
          * each type can be hidden on its own. The front page is
          * covered by kk_breadcrumb_home above. */
-        if (is_single() && !(bool) get_theme_mod('kk_breadcrumb_post', true)) {
+        if (is_single() && !(bool) \KK\ThemeMod::get('kk_breadcrumb_post', true)) {
             return;
         }
 
-        if (is_page() && !(bool) get_theme_mod('kk_breadcrumb_page', true)) {
+        if (is_page() && !(bool) \KK\ThemeMod::get('kk_breadcrumb_page', true)) {
             return;
         }
 
-        if (is_archive() && !(bool) get_theme_mod('kk_breadcrumb_archive', true)) {
+        if (is_archive() && !(bool) \KK\ThemeMod::get('kk_breadcrumb_archive', true)) {
             return;
         }
 
-        if (is_search() && !(bool) get_theme_mod('kk_breadcrumb_search', true)) {
+        if (is_search() && !(bool) \KK\ThemeMod::get('kk_breadcrumb_search', true)) {
             return;
         }
 
-        if (is_404() && !(bool) get_theme_mod('kk_breadcrumb_404', true)) {
+        if (is_404() && !(bool) \KK\ThemeMod::get('kk_breadcrumb_404', true)) {
             return;
         }
 
-        $separator = (string) get_theme_mod('kk_breadcrumb_separator', '›');
+        $separator = (string) \KK\ThemeMod::get('kk_breadcrumb_separator', '›');
 
         // Each crumb is ['label' => string, 'url' => string|null].
         // A null URL marks the current page (rendered as text, not a link).

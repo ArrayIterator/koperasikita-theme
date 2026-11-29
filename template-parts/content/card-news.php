@@ -47,22 +47,22 @@ $show_date = true;
 $show_excerpt = true;
 $title_position = 'below';
 if ( $is_hero_card ) {
-	$show_title = (bool) get_theme_mod( 'kk_hero_card_show_title', true );
-	$show_category = (bool) get_theme_mod( 'kk_hero_card_show_category', true );
-	$show_date = (bool) get_theme_mod( 'kk_hero_card_show_date', true );
-	$show_excerpt = (bool) get_theme_mod( 'kk_hero_card_show_excerpt', false );
-	$title_position = (string) get_theme_mod( 'kk_hero_card_title_position', 'below' );
+	$show_title = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_title', true );
+	$show_category = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_category', true );
+	$show_date = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_date', true );
+	$show_excerpt = (bool) \KK\ThemeMod::get( 'kk_hero_card_show_excerpt', false );
+	$title_position = (string) \KK\ThemeMod::get( 'kk_hero_card_title_position', 'below' );
 	$title_position = in_array( $title_position, ['below', 'above', 'inside'], true ) ? $title_position : 'below';
 } elseif ( $is_highlights_card ) {
-	$show_category = (bool) get_theme_mod( 'kk_highlights_show_category', true );
-	$show_date = (bool) get_theme_mod( 'kk_highlights_show_date', true );
-	$show_excerpt = (bool) get_theme_mod( 'kk_highlights_show_excerpt', false );
+	$show_category = (bool) \KK\ThemeMod::get( 'kk_highlights_show_category', true );
+	$show_date = (bool) \KK\ThemeMod::get( 'kk_highlights_show_date', true );
+	$show_excerpt = (bool) \KK\ThemeMod::get( 'kk_highlights_show_excerpt', false );
 } elseif ( $is_category_block ) {
-	$show_category = (bool) get_theme_mod( 'kk_category_block_show_category', true );
-	$show_date = (bool) get_theme_mod( 'kk_category_block_show_date', true );
+	$show_category = (bool) \KK\ThemeMod::get( 'kk_category_block_show_category', true );
+	$show_date = (bool) \KK\ThemeMod::get( 'kk_category_block_show_date', true );
 } elseif ( $is_latest_card ) {
-	$show_category = (bool) get_theme_mod( 'kk_latest_show_category', true );
-	$show_date = (bool) get_theme_mod( 'kk_latest_show_date', true );
+	$show_category = (bool) \KK\ThemeMod::get( 'kk_latest_show_category', true );
+	$show_date = (bool) \KK\ThemeMod::get( 'kk_latest_show_date', true );
 }
 
 $title_html = '';
@@ -93,7 +93,7 @@ if ( $show_title ) {
 
 	<div class="kk-card-body">
 		<?php if ( $show_date ) : ?>
-			<p class="kk-card-date"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() . ( get_theme_mod( 'kk_list_show_time', false ) ? ' - ' . get_the_time() : '' ) ); ?></time></p>
+			<p class="kk-card-date"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() . ( \KK\ThemeMod::get( 'kk_list_show_time', false ) ? ' - ' . get_the_time() : '' ) ); ?></time></p>
 		<?php endif; ?>
 
 		<?php if ( $show_category && ! empty( $categories ) ) : ?>
@@ -104,7 +104,7 @@ if ( $show_title ) {
 			<?php echo $title_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php endif; ?>
 
-		<?php if ( (bool) get_theme_mod( 'kk_card_show_comments', false ) ) : ?>
+		<?php if ( (bool) \KK\ThemeMod::get( 'kk_card_show_comments', false ) ) : ?>
 			<p class="kk-meta">
 				<a href="<?php the_permalink(); ?>#comments">
 					<?php

@@ -21,18 +21,25 @@ $kkAutoload = get_template_directory() . '/vendor/autoload.php';
 if (is_readable($kkAutoload)) {
     require $kkAutoload;
 } else {
+    // Both theme namespaces live in inc/: KoperasiKita\ for the theme
+    // classes and KK\ for the ThemeMod cache library. The live server
+    // never runs Composer, so this fallback is the autoloader that
+    // actually runs there; the composer.json mapping covers a fresh
+    // Composer install.
     spl_autoload_register(static function (string $class): void {
-        $prefix = 'KoperasiKita\\';
+        foreach (['KoperasiKita\\', 'KK\\'] as $prefix) {
+            if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
+                continue;
+            }
 
-        if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
+            $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
+            $file = get_template_directory() . '/inc/' . $relative . '.php';
+
+            if (is_readable($file)) {
+                require $file;
+            }
+
             return;
-        }
-
-        $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
-        $file = get_template_directory() . '/inc/' . $relative . '.php';
-
-        if (is_readable($file)) {
-            require $file;
         }
     });
 }

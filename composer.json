@@ -1,7 +1,8 @@
 {
   "autoload": {
     "psr-4": {
-      "KoperasiKita\\": "inc/"
+      "KoperasiKita\\": "inc/",
+      "KK\\": "inc/"
     }
   },
   "description": "WordPress theme for the Koperasi Kita news site.",

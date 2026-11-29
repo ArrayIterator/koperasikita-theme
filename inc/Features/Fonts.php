@@ -305,7 +305,7 @@ final class Fonts
      */
     public static function bodyStack(): string
     {
-        return self::stackFor('body', self::sanitizeBody(get_theme_mod('kk_font_body', 'system')));
+        return self::stackFor('body', self::sanitizeBody(\KK\ThemeMod::get('kk_font_body', 'system')));
     }
 
     /**
@@ -313,7 +313,7 @@ final class Fonts
      */
     public static function headingsStack(): string
     {
-        return self::stackFor('headings', self::sanitizeHeadings(get_theme_mod('kk_font_headings', 'system-serif')));
+        return self::stackFor('headings', self::sanitizeHeadings(\KK\ThemeMod::get('kk_font_headings', 'system-serif')));
     }
 
     public static function isGoogle(string $id): bool
@@ -390,7 +390,7 @@ final class Fonts
     {
         $selected = [];
 
-        foreach ([self::sanitizeBody(get_theme_mod('kk_font_body', 'system')), self::sanitizeHeadings(get_theme_mod('kk_font_headings', 'system-serif'))] as $id) {
+        foreach ([self::sanitizeBody(\KK\ThemeMod::get('kk_font_body', 'system')), self::sanitizeHeadings(\KK\ThemeMod::get('kk_font_headings', 'system-serif'))] as $id) {
             if (self::isGoogle($id) && !in_array($id, $selected, true)) {
                 $selected[] = $id;
             }
@@ -633,10 +633,10 @@ final class Fonts
     {
         $body = isset($_POST['body'])
             ? sanitize_text_field(wp_unslash($_POST['body']))
-            : self::sanitizeBody(get_theme_mod('kk_font_body', 'system'));
+            : self::sanitizeBody(\KK\ThemeMod::get('kk_font_body', 'system'));
         $headings = isset($_POST['headings'])
             ? sanitize_text_field(wp_unslash($_POST['headings']))
-            : self::sanitizeHeadings(get_theme_mod('kk_font_headings', 'system-serif'));
+            : self::sanitizeHeadings(\KK\ThemeMod::get('kk_font_headings', 'system-serif'));
 
         $selected = [];
 

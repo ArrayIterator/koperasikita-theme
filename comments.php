@@ -11,8 +11,8 @@ if ( post_password_required() ) {
 	return;
 }
 
-$kk_show_avatars = (bool) get_theme_mod( 'kk_comments_avatars', true );
-$kk_newest_first = get_theme_mod( 'kk_comments_order', 'oldest' ) === 'newest';
+$kk_show_avatars = (bool) \KK\ThemeMod::get( 'kk_comments_avatars', true );
+$kk_newest_first = \KK\ThemeMod::get( 'kk_comments_order', 'oldest' ) === 'newest';
 ?>
 
 <section id="comments" class="kk-comments">

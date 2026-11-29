@@ -28,9 +28,9 @@ final class Homepage
         $blocks = [];
 
         for ($slot = 1; $slot <= 3; $slot++) {
-            $enabled = (bool) get_theme_mod('kk_homepage_category_' . $slot . '_enabled', true);
+            $enabled = (bool) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_enabled', true);
 
-            $term_id = (int) get_theme_mod('kk_homepage_category_' . $slot, 0);
+            $term_id = (int) \KK\ThemeMod::get('kk_homepage_category_' . $slot, 0);
             $term = $term_id > 0 ? get_term($term_id, 'category') : null;
 
             $resolved = null;
@@ -81,10 +81,10 @@ final class Homepage
         // Per-slot count, falling back to the old shared setting so a
         // site that configured it before the per-slot counts existed
         // keeps its number instead of silently resetting to 4.
-        $count = get_theme_mod('kk_homepage_category_' . $slot . '_count', false);
+        $count = \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_count', false);
 
         if ($count === false) {
-            $count = get_theme_mod('kk_homepage_category_count', 4);
+            $count = \KK\ThemeMod::get('kk_homepage_category_count', 4);
         }
 
         return min(8, max(1, (int) $count));
@@ -92,7 +92,7 @@ final class Homepage
 
     public static function categoryBlockLayout(int $slot): string
     {
-        $layout = (string) get_theme_mod('kk_homepage_category_' . $slot . '_layout', 'grid');
+        $layout = (string) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_layout', 'grid');
 
         return in_array($layout, ['grid', 'list', 'featured', 'featured-right', 'list-columns'], true) ? $layout : 'grid';
     }
@@ -105,13 +105,13 @@ final class Homepage
      */
     public static function categoryBlockListSettings(int $slot): array
     {
-        $columns = (int) get_theme_mod('kk_homepage_category_' . $slot . '_list_columns', 2);
-        $rows = (int) get_theme_mod('kk_homepage_category_' . $slot . '_list_rows', 3);
+        $columns = (int) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_list_columns', 2);
+        $rows = (int) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_list_rows', 3);
 
         return [
             'columns' => max(1, min(4, $columns)),
             'rows' => max(1, min(10, $rows)),
-            'enable_slider' => (bool) get_theme_mod('kk_homepage_category_' . $slot . '_list_enable_slider', false),
+            'enable_slider' => (bool) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_list_enable_slider', false),
         ];
     }
 
@@ -125,9 +125,9 @@ final class Homepage
      */
     public static function highlightsPosts(): array
     {
-        $count = min(9, max(1, (int) get_theme_mod('kk_highlights_count', 3)));
-        $categoryIds = array_values(array_filter(array_map('absint', (array) get_theme_mod('kk_highlights_category_ids', []))));
-        $tagIds = array_values(array_filter(array_map('absint', (array) get_theme_mod('kk_highlights_tag_ids', []))));
+        $count = min(9, max(1, (int) \KK\ThemeMod::get('kk_highlights_count', 3)));
+        $categoryIds = array_values(array_filter(array_map('absint', (array) \KK\ThemeMod::get('kk_highlights_category_ids', []))));
+        $tagIds = array_values(array_filter(array_map('absint', (array) \KK\ThemeMod::get('kk_highlights_tag_ids', []))));
 
         $args = [
             'post_type' => 'post',
@@ -171,8 +171,8 @@ final class Homepage
      */
     public static function heroPosts(): array
     {
-        $count = min(20, max(1, (int) get_theme_mod('kk_hero_count', 5)));
-        $source = (string) get_theme_mod('kk_hero_source', 'latest');
+        $count = min(20, max(1, (int) \KK\ThemeMod::get('kk_hero_count', 5)));
+        $source = (string) \KK\ThemeMod::get('kk_hero_source', 'latest');
         $source = in_array($source, ['latest', 'category', 'tag'], true) ? $source : 'latest';
 
         $args = [
@@ -183,13 +183,13 @@ final class Homepage
         ];
 
         if ($source === 'category') {
-            $categoryIds = array_values(array_filter(array_map('absint', (array) get_theme_mod('kk_hero_category_ids', []))));
+            $categoryIds = array_values(array_filter(array_map('absint', (array) \KK\ThemeMod::get('kk_hero_category_ids', []))));
 
             if ($categoryIds !== []) {
                 $args['category__in'] = $categoryIds;
             }
         } elseif ($source === 'tag') {
-            $tagIds = array_values(array_filter(array_map('absint', (array) get_theme_mod('kk_hero_tag_ids', []))));
+            $tagIds = array_values(array_filter(array_map('absint', (array) \KK\ThemeMod::get('kk_hero_tag_ids', []))));
 
             if ($tagIds !== []) {
                 $args['tag__in'] = $tagIds;

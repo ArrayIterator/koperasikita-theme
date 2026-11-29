@@ -21,7 +21,7 @@
  * @package KoperasiKita
  */
 
-if ( ! (bool) get_theme_mod( 'kk_highlights_enabled', true ) ) {
+if ( ! (bool) \KK\ThemeMod::get( 'kk_highlights_enabled', true ) ) {
 	return;
 }
 
@@ -31,12 +31,12 @@ if ( empty( $highlights_posts ) ) {
 	return;
 }
 
-$show_title    = (bool) get_theme_mod( 'kk_highlights_show_title', true );
-$highlights_title = (string) get_theme_mod( 'kk_highlights_title', __( 'Sorotan', 'koperasikita' ) );
+$show_title    = (bool) \KK\ThemeMod::get( 'kk_highlights_show_title', true );
+$highlights_title = (string) \KK\ThemeMod::get( 'kk_highlights_title', __( 'Sorotan', 'koperasikita' ) );
 $highlights_title = trim( $highlights_title );
-$item_style    = (string) get_theme_mod( 'kk_highlights_item_style', 'thumb-below' );
+$item_style    = (string) \KK\ThemeMod::get( 'kk_highlights_item_style', 'thumb-below' );
 $item_style    = in_array( $item_style, ['thumb-inside', 'thumb-below', 'title-meta'], true ) ? $item_style : 'thumb-below';
-$layout_style  = (string) get_theme_mod( 'kk_highlights_layout_style', 'classic' );
+$layout_style  = (string) \KK\ThemeMod::get( 'kk_highlights_layout_style', 'classic' );
 $layout_style  = in_array( $layout_style, ['classic', 'no-border', 'box'], true ) ? $layout_style : 'classic';
 // Display, mapped from the legacy values so old installs keep a
 // sensible display (see Customizer::highlightsDisplay()).
@@ -46,20 +46,20 @@ $auto_attr = '';
 $show_controls = false;
 if ( 'slider-grid' === $display ) {
 	$show_controls = true;
-	if ( (bool) get_theme_mod( 'kk_highlights_slider_grid_autoplay', false ) ) {
-		$interval = (int) get_theme_mod( 'kk_highlights_slider_grid_interval', 5 );
+	if ( (bool) \KK\ThemeMod::get( 'kk_highlights_slider_grid_autoplay', false ) ) {
+		$interval = (int) \KK\ThemeMod::get( 'kk_highlights_slider_grid_interval', 5 );
 		$interval = max( 2, min( 30, $interval ) );
 		$auto_attr = ' data-kk-auto-slide="' . ( $interval * 1000 ) . '"';
 	}
 } elseif ( 'slider-full' === $display ) {
 	$show_controls = true;
-	if ( (bool) get_theme_mod( 'kk_highlights_slider_full_autoplay', false ) ) {
-		$interval = (int) get_theme_mod( 'kk_highlights_slider_full_interval', 5 );
+	if ( (bool) \KK\ThemeMod::get( 'kk_highlights_slider_full_autoplay', false ) ) {
+		$interval = (int) \KK\ThemeMod::get( 'kk_highlights_slider_full_interval', 5 );
 		$interval = max( 2, min( 30, $interval ) );
 		$auto_attr = ' data-kk-auto-slide="' . ( $interval * 1000 ) . '"';
 	}
 } elseif ( 'list' === $display ) {
-	$show_controls = (bool) get_theme_mod( 'kk_highlights_list_enable_slider', false );
+	$show_controls = (bool) \KK\ThemeMod::get( 'kk_highlights_list_enable_slider', false );
 }
 
 // List: split the posts into columns, each column holding
@@ -69,9 +69,9 @@ $list_columns = 2;
 $list_rows = 3;
 $list_groups = [];
 if ( 'list' === $display ) {
-	$list_columns = (int) get_theme_mod( 'kk_highlights_list_columns', 2 );
+	$list_columns = (int) \KK\ThemeMod::get( 'kk_highlights_list_columns', 2 );
 	$list_columns = max( 1, min( 4, $list_columns ) );
-	$list_rows = (int) get_theme_mod( 'kk_highlights_list_rows', 3 );
+	$list_rows = (int) \KK\ThemeMod::get( 'kk_highlights_list_rows', 3 );
 	$list_rows = max( 1, min( 10, $list_rows ) );
 	$list_groups = array_chunk( $highlights_posts, $list_rows );
 	$list_groups = array_slice( $list_groups, 0, $list_columns );
