@@ -90,6 +90,7 @@ final class Theme
         add_action('init', [Logo::class, 'register']);
 
         add_action('init', [AdminMenu::class, 'register']);
+        add_action('init', [RecommendedPlugins::class, 'register']);
         add_action('admin_notices', [Setup::class, 'adminNotice']);
         add_action('admin_post_kk_setup_install', [Setup::class, 'handleInstall']);
         add_action('admin_post_kk_setup_upload', [Setup::class, 'handleUpload']);

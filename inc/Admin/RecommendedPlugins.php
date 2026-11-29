@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KoperasiKita\Admin;
 
+use KoperasiKita\Api\Ajax;
+use KoperasiKita\Api\ApiException;
+use KoperasiKita\Api\Response;
 use KoperasiKita\Setup\SetupUpgraderSkin;
 
 /**
@@ -16,9 +19,12 @@ use KoperasiKita\Setup\SetupUpgraderSkin;
  * server: on LiteSpeed (or OpenLiteSpeed) LiteSpeed Cache is the
  * first choice; anywhere else the generic cache plugins lead.
  *
- * Installs reuse the Setup page's discipline: admin-post + nonce,
- * capability checks, a lock transient against double installs, and
- * a redirect back with a status plus an error transient on failure.
+ * Installs reuse the Setup page's discipline: nonce, capability
+ * checks, a lock transient against double installs. The install
+ * form posts through AJAX and updates the row in place; the
+ * admin-post handler stays as the no-JS fallback and redirects
+ * back with a status plus an error transient on failure.
+ * Activation is the plain admin-post form, unchanged.
  */
 final class RecommendedPlugins
 {
@@ -29,6 +35,13 @@ final class RecommendedPlugins
     public const ERROR_TRANSIENT = 'kk_rec_plugins_last_error';
 
     public const LOCK_TTL = 300;
+
+    public const AJAX_INSTALL = 'kk_rec_plugins_install_ajax';
+
+    public static function register(): void
+    {
+        Ajax::add(self::AJAX_INSTALL, [self::class, 'ajaxInstall'], false, 'install_plugins');
+    }
 
     /** @var array<int, string> */
     private const STATUS_KEYS = [
@@ -144,7 +157,7 @@ final class RecommendedPlugins
             echo '<p class="kk-setup-stack-desc">' . esc_html($meta['description']) . '</p>';
 
             if ($category === 'seo' && $seoSatisfied) {
-                echo '<p class="kk-setup-stack-status">' . esc_html__(
+                echo '<p class="kk-setup-stack-status kk-rec-seo-note">' . esc_html__(
                     'An SEO plugin is already active, so installing another one is not needed.',
                     'koperasikita'
                 ) . '</p>';
@@ -191,21 +204,9 @@ final class RecommendedPlugins
                 ) . '</span>';
 
                 if ($pluginStatus === 'missing') {
-                    echo '<form class="kk-rec-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-                    echo '<input type="hidden" name="action" value="kk_rec_plugins_install">';
-                    echo '<input type="hidden" name="slug" value="' . esc_attr($pluginSlug) . '">';
-                    wp_nonce_field('kk_rec_plugins_install');
-                    echo '<button class="button' . ($recommended ? ' button-primary' : '') . '" type="submit">'
-                        . esc_html__('Install', 'koperasikita')
-                        . '</button></form>';
+                    echo self::actionForm($pluginSlug, 'install', $recommended);
                 } elseif ($pluginStatus === 'installed') {
-                    echo '<form class="kk-rec-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-                    echo '<input type="hidden" name="action" value="kk_rec_plugins_activate">';
-                    echo '<input type="hidden" name="slug" value="' . esc_attr($pluginSlug) . '">';
-                    wp_nonce_field('kk_rec_plugins_activate');
-                    echo '<button class="button' . ($recommended ? ' button-primary' : '') . '" type="submit">'
-                        . esc_html__('Activate', 'koperasikita')
-                        . '</button></form>';
+                    echo self::actionForm($pluginSlug, 'activate', $recommended);
                 }
 
                 echo '</li>';
@@ -245,30 +246,169 @@ final class RecommendedPlugins
 
         set_transient(self::LOCK_TRANSIENT, 1, self::LOCK_TTL);
 
-        $status = 'installed';
-
         try {
-            $url = self::downloadUrlFor($slug);
-
-            if (is_wp_error($url)) {
-                /** @var \WP_Error $url */
-                self::rememberError($url->get_error_message());
-                $code = $url->get_error_code();
-                $status = in_array($code, ['api_failed', 'no_download'], true) ? $code : 'api_failed';
-            } else {
-                /** @var string $url */
-                $error = self::installFromUrl($url, $plugin['file']);
-
-                if ($error !== null) {
-                    self::rememberError($error);
-                    $status = 'install_failed';
-                }
-            }
+            $result = self::installPlugin($slug, $plugin);
         } finally {
             delete_transient(self::LOCK_TRANSIENT);
         }
 
-        self::redirectWithStatus($status, $slug);
+        if ($result['detail'] !== '') {
+            self::rememberError($result['detail']);
+        }
+
+        self::redirectWithStatus($result['status'], $slug);
+    }
+
+    /**
+     * Install one plugin over AJAX and answer with the row's new
+     * state, so the page updates in place without a reload. The
+     * shared nonce and the install_plugins capability are checked
+     * by the Ajax dispatcher before this runs.
+     *
+     * @return array<string, mixed>
+     */
+    public static function ajaxInstall(): array
+    {
+        $slug = isset($_POST['slug']) ? sanitize_key((string) wp_unslash($_POST['slug'])) : '';
+        $plugin = self::pluginBySlug($slug);
+
+        if ($plugin === null) {
+            throw new ApiException(
+                Response::ERR_INVALID_REQUEST,
+                __('That plugin is not on the recommended list.', 'koperasikita'),
+                400
+            );
+        }
+
+        if (self::statusFor($plugin['file']) === 'active') {
+            return self::installResponse($slug, $plugin, 'already_active');
+        }
+
+        if (get_transient(self::LOCK_TRANSIENT) !== false) {
+            throw new ApiException(
+                'kk_rec_plugins_locked',
+                __('Another plugin installation is already running. Please wait a moment and try again.', 'koperasikita'),
+                409
+            );
+        }
+
+        set_transient(self::LOCK_TRANSIENT, 1, self::LOCK_TTL);
+
+        /* Any output the install produces would land in front of
+         * the JSON answer and corrupt it, so it is swallowed here
+         * instead of reaching the response. */
+        $level = ob_get_level();
+        ob_start();
+
+        try {
+            $result = self::installPlugin($slug, $plugin);
+        } finally {
+            delete_transient(self::LOCK_TRANSIENT);
+
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+
+        if ($result['status'] !== 'installed') {
+            $message = match ($result['status']) {
+                'api_failed' => __('Could not reach WordPress.org. Check the connection and try again.', 'koperasikita'),
+                'no_download' => __('WordPress.org did not return a download for this plugin.', 'koperasikita'),
+                default => __('Installation failed.', 'koperasikita')
+                    . ($result['detail'] !== '' ? ' ' . wp_strip_all_tags($result['detail']) : ''),
+            };
+
+            throw new ApiException(
+                $result['status'],
+                $message,
+                $result['status'] === 'install_failed' ? 500 : 502
+            );
+        }
+
+        return self::installResponse($slug, $plugin, 'installed');
+    }
+
+    /**
+     * The row's new state after an install: the pill, the form that
+     * replaces the Install form (the Activate form, or nothing when
+     * the plugin is already active), and whether the plugin's
+     * category is now satisfied, so the client can patch the row
+     * without asking the server to re-render the page.
+     *
+     * @param array{file: string, name: string, description: string, category: string} $plugin
+     * @return array<string, mixed>
+     */
+    private static function installResponse(string $slug, array $plugin, string $status): array
+    {
+        $active = $status === 'already_active';
+        $recommended = self::recommendedSlug($plugin['category'], self::isLiteSpeedServer()) === $slug
+            && !($plugin['category'] === 'seo' && self::isCategorySatisfied('seo'));
+
+        return [
+            'slug' => $slug,
+            'status' => $status,
+            'pillText' => $active ? __('Active', 'koperasikita') : __('Installed', 'koperasikita'),
+            'pillClass' => $active ? 'kk-setup-pill--pass' : 'kk-setup-pill--warn',
+            'formHtml' => $active ? '' : self::actionForm($slug, 'activate', $recommended),
+            'category' => $plugin['category'],
+            'categorySatisfied' => self::isCategorySatisfied($plugin['category']),
+            'categoryNote' => $plugin['category'] === 'seo'
+                ? __('An SEO plugin is already active, so installing another one is not needed.', 'koperasikita')
+                : '',
+        ];
+    }
+
+    /**
+     * The one action form per row, install or activate. The AJAX
+     * install answers with the activate form, so the markup comes
+     * from this one place and never drifts from the server render.
+     */
+    private static function actionForm(string $slug, string $kind, bool $recommended): string
+    {
+        $action = $kind === 'activate' ? 'kk_rec_plugins_activate' : 'kk_rec_plugins_install';
+        $label = $kind === 'activate' ? __('Activate', 'koperasikita') : __('Install', 'koperasikita');
+
+        return '<form class="kk-rec-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
+            . '<input type="hidden" name="action" value="' . esc_attr($action) . '">'
+            . '<input type="hidden" name="slug" value="' . esc_attr($slug) . '">'
+            . wp_nonce_field($action, '_wpnonce', true, false)
+            . '<button class="button' . ($recommended ? ' button-primary' : '') . '" type="submit">'
+            . esc_html($label)
+            . '</button></form>';
+    }
+
+    /**
+     * The install itself, shared by the admin-post handler and the
+     * AJAX handler: resolve the wordpress.org download, then
+     * install it. The status is one of the STATUS_KEYS the page
+     * already reports; the detail is the raw error for the error
+     * transient (admin-post) or the AJAX message (AJAX).
+     *
+     * @param array{file: string, name: string, description: string, category: string} $plugin
+     * @return array{status: string, detail: string}
+     */
+    private static function installPlugin(string $slug, array $plugin): array
+    {
+        $url = self::downloadUrlFor($slug);
+
+        if (is_wp_error($url)) {
+            /** @var \WP_Error $url */
+            $code = $url->get_error_code();
+
+            return [
+                'status' => in_array($code, ['api_failed', 'no_download'], true) ? $code : 'api_failed',
+                'detail' => $url->get_error_message(),
+            ];
+        }
+
+        /** @var string $url */
+        $error = self::installFromUrl($url, $plugin['file']);
+
+        if ($error !== null) {
+            return ['status' => 'install_failed', 'detail' => $error];
+        }
+
+        return ['status' => 'installed', 'detail' => ''];
     }
 
     public static function handleActivate(): void
@@ -485,7 +625,26 @@ final class RecommendedPlugins
 
         $skin = new SetupUpgraderSkin();
         $upgrader = new \Plugin_Upgrader($skin);
-        $result = $upgrader->install($zipPath);
+
+        /* The async translation update (Language_Pack_Upgrader::
+         * async_upgrade, hooked to upgrader_process_complete) runs
+         * its own upgrader with a skin that prints progress. After
+         * a wordpress.org install it would print straight into this
+         * request: on the AJAX path that output corrupts the JSON
+         * answer, on the admin-post path it breaks the redirect
+         * back. A plugin from wordpress.org always has a
+         * translation pack to offer, unlike the Setup installer's
+         * GitHub packages - which is why the Stack install never
+         * showed this. Suppressed for this install only; the
+         * translation is picked up on the next Dashboard ->
+         * Updates check. */
+        remove_action('upgrader_process_complete', ['Language_Pack_Upgrader', 'async_upgrade'], 20);
+
+        try {
+            $result = $upgrader->install($zipPath);
+        } finally {
+            add_action('upgrader_process_complete', ['Language_Pack_Upgrader', 'async_upgrade'], 20);
+        }
 
         if (is_wp_error($result)) {
             return $result->get_error_message();

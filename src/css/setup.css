@@ -405,6 +405,7 @@
 
 .kk-rec-plugin {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	padding: 12px 0;
@@ -451,6 +452,23 @@
 .kk-rec-form {
 	flex-shrink: 0;
 	margin: 0;
+}
+
+/* AJAX install: the core spinner sits beside the Install button
+ * while the install runs (core floats it, so the float and the
+ * block display are both undone here), and a failed install
+ * reports inline under the row without leaving the page. */
+.kk-rec-spinner.spinner.is-active {
+	display: inline-block;
+	float: none;
+	margin: 0 0 0 8px;
+	vertical-align: middle;
+}
+
+.kk-rec-error {
+	flex: 1 1 100%;
+	margin: 0;
+	color: #d63638;
 }
 
 /* Footnote. */
@@ -510,7 +528,6 @@
 	/* Plugin rows wrap instead of clipping: the info drops to its
 	 * own line and the action spans the full width below it. */
 	.kk-rec-plugin {
-		flex-wrap: wrap;
 		row-gap: 8px;
 	}
 

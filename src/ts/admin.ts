@@ -83,6 +83,10 @@ interface AdminStrings {
 	marketSyncDone: string;
 	syncingMailPoet: string;
 	importingMailPoet: string;
+	installing: string;
+	install: string;
+	installFailed: string;
+	seoSatisfied: string;
 }
 
 interface AdminData {
@@ -196,6 +200,10 @@ const FALLBACK_STRINGS: AdminStrings = {
 	marketSyncDone: 'Sync complete.',
 	syncingMailPoet: 'Syncing with MailPoet…',
 	importingMailPoet: 'Importing from MailPoet…',
+	installing: 'Installing…',
+	install: 'Install',
+	installFailed: 'Installation failed. Please try again.',
+	seoSatisfied: 'An SEO plugin is already active, so installing another one is not needed.',
 };
 
 function adminData(): AdminData | null {
@@ -261,6 +269,10 @@ function adminStrings(): AdminStrings {
 		marketSyncDone: strings?.marketSyncDone ?? FALLBACK_STRINGS.marketSyncDone,
 		syncingMailPoet: strings?.syncingMailPoet ?? FALLBACK_STRINGS.syncingMailPoet,
 		importingMailPoet: strings?.importingMailPoet ?? FALLBACK_STRINGS.importingMailPoet,
+		installing: strings?.installing ?? FALLBACK_STRINGS.installing,
+		install: strings?.install ?? FALLBACK_STRINGS.install,
+		installFailed: strings?.installFailed ?? FALLBACK_STRINGS.installFailed,
+		seoSatisfied: strings?.seoSatisfied ?? FALLBACK_STRINGS.seoSatisfied,
 	};
 }
 
@@ -454,6 +466,129 @@ function watchFontSettings(container: HTMLElement): void {
 	}
 }
 
+/* The server's answer to an AJAX install: the row's new state, so
+ * the page updates in place without a reload. */
+interface RecPluginsInstallData {
+	slug: string;
+	status: string;
+	pillText: string;
+	pillClass: string;
+	formHtml: string;
+	category: string;
+	categorySatisfied: boolean;
+	categoryNote: string;
+}
+
+function clearRecPluginError(row: HTMLElement): void {
+	row.querySelector('.kk-rec-error')?.remove();
+}
+
+function showRecPluginError(row: HTMLElement, message: string): void {
+	clearRecPluginError(row);
+	const error = document.createElement('p');
+	error.className = 'kk-rec-error';
+	error.setAttribute('role', 'alert');
+	error.textContent = message;
+	row.appendChild(error);
+}
+
+/*
+ * The SEO section's satisfied note: installing never activates, so
+ * an install leaves it as it is - but the server is the source of
+ * truth, so the note follows whatever it reports.
+ */
+function updateRecPluginCategoryNote(row: HTMLElement, data: RecPluginsInstallData): void {
+	if (data.category !== 'seo' || data.categoryNote === '') {
+		return;
+	}
+	const section = row.closest('section');
+	if (!section) {
+		return;
+	}
+	const existing = section.querySelector('.kk-rec-seo-note');
+	if (data.categorySatisfied) {
+		if (!existing) {
+			const note = document.createElement('p');
+			note.className = 'kk-setup-stack-status kk-rec-seo-note';
+			note.textContent = data.categoryNote;
+			const list = section.querySelector('.kk-rec-list');
+			if (list) {
+				list.before(note);
+			} else {
+				section.appendChild(note);
+			}
+		}
+	} else if (existing) {
+		existing.remove();
+	}
+}
+
+async function installRecPlugin(config: AdminData, form: HTMLFormElement): Promise<void> {
+	const row = form.closest<HTMLElement>('li.kk-rec-plugin');
+	const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+	const slugInput = form.querySelector<HTMLInputElement>('input[name="slug"]');
+	if (!row || !button || !slugInput || slugInput.value === '') {
+		return;
+	}
+	const strings = adminStrings();
+	const originalLabel = button.textContent ?? strings.install;
+	const slug = slugInput.value;
+	button.disabled = true;
+	button.textContent = strings.installing;
+	const spinner = document.createElement('span');
+	spinner.className = 'spinner is-active kk-rec-spinner';
+	form.appendChild(spinner);
+	clearRecPluginError(row);
+	try {
+		const data = await postAjax<RecPluginsInstallData>(config, 'kk_rec_plugins_install_ajax', { slug });
+		const pill = row.querySelector('.kk-setup-pill');
+		if (pill) {
+			pill.textContent = data.pillText;
+			pill.className = `kk-setup-pill ${data.pillClass}`;
+		}
+		/* The server renders the Activate form, so the markup -
+		 * including its fresh nonce - never drifts from the page's
+		 * own render. The form needs no JS of its own: activation
+		 * stays the plain admin-post form. */
+		if (data.formHtml !== '') {
+			form.outerHTML = data.formHtml;
+		} else {
+			form.remove();
+		}
+		updateRecPluginCategoryNote(row, data);
+	} catch (error) {
+		showRecPluginError(row, error instanceof Error && error.message !== '' ? error.message : strings.installFailed);
+		button.disabled = false;
+		button.textContent = originalLabel;
+	} finally {
+		spinner.remove();
+	}
+}
+
+/*
+ * Install forms on the Recommended Plugins page post through AJAX
+ * and update the row in place; the Activate forms are left alone -
+ * activation stays the plain admin-post form. Without JS the
+ * install forms submit normally to admin-post.
+ */
+function initRecommendedPlugins(): void {
+	const config = adminData();
+	if (!config) {
+		return;
+	}
+	const forms = Array.from(
+		document.querySelectorAll<HTMLFormElement>('form.kk-rec-form input[name="action"][value="kk_rec_plugins_install"]'),
+	)
+		.map((input) => input.closest('form'))
+		.filter((form): form is HTMLFormElement => form !== null);
+	for (const form of forms) {
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			void installRecPlugin(config, form);
+		});
+	}
+}
+
 function initAdmin(): void {
 	/* One broken widget must never kill the rest: the gold sync
 	 * button once sat dead with no error at all because an
@@ -476,6 +611,7 @@ function initAdmin(): void {
 		initDataDeskPopupPreview,
 		initSidebarSettingsPopup,
 		initSetupFileUpload,
+		initRecommendedPlugins,
 	];
 
 	for (const init of inits) {

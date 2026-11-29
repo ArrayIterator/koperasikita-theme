@@ -6924,3 +6924,13 @@ msgstr "Nama tempat"
 #: inc/Customizer/Customizer.php
 msgid "The weather shown by default in the top bar and the weather widget, before the visitor picks a location. Leave it on Padang or pick another place."
 msgstr "Cuaca yang ditampilkan secara default di bilah atas dan widget cuaca, sebelum pengunjung memilih lokasi. Biarkan di Padang atau pilih tempat lain."
+
+#: inc/Assets/Enqueue.php
+
+msgid "Installing…"
+msgstr "Menginstal…"
+
+#: inc/Assets/Enqueue.php
+
+msgid "Installation failed. Please try again."
+msgstr "Instalasi gagal. Silakan coba lagi."

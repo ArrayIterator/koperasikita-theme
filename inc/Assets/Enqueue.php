@@ -774,13 +774,38 @@ final class Enqueue
         }
 
         /* Recommended Plugins page: same card chrome as Setup, so it
-         * needs setup.css. No admin script: the page is plain
-         * install / activate forms, no JS of its own. */
+         * needs setup.css, plus the admin script: the install form
+         * posts through AJAX (admin.ts initRecommendedPlugins) and
+         * updates the row in place, while the form itself stays as
+         * the no-JS fallback. */
         if ($hookSuffix === AdminMenu::submenuHookSuffix(\KoperasiKita\Admin\RecommendedPlugins::PAGE_SLUG)) {
             $setupCss = ViteLoader::css('src/css/setup.css');
 
             if ($setupCss !== '') {
                 wp_enqueue_style('kk-setup', $setupCss, [], KK_VERSION);
+            }
+
+            $adminCss = ViteLoader::css('src/ts/admin.ts');
+
+            if ($adminCss !== '') {
+                wp_enqueue_style('kk-admin', $adminCss, [], KK_VERSION);
+            }
+
+            $adminJs = ViteLoader::js('src/ts/admin.ts');
+
+            if ($adminJs !== '') {
+                wp_enqueue_script('kk-admin', $adminJs, [], KK_VERSION, true);
+
+                wp_localize_script('kk-admin', 'kkAdminData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('koperasikita_nonce'),
+                    'strings' => [
+                        'installing' => __('Installing…', 'koperasikita'),
+                        'install' => __('Install', 'koperasikita'),
+                        'installFailed' => __('Installation failed. Please try again.', 'koperasikita'),
+                        'seoSatisfied' => __('An SEO plugin is already active, so installing another one is not needed.', 'koperasikita'),
+                    ],
+                ]);
             }
         }
 
