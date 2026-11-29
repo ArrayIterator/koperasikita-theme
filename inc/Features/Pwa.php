@@ -97,7 +97,7 @@ final class Pwa
             return;
         }
 
-        $logo = get_template_directory() . '/assets/img/kk-v2-gradient-gold-512.png';
+        $logo = get_template_directory() . '/assets/img/kk-v1.0.0-512.png';
 
         if (!is_file($logo)) {
             return;
@@ -109,7 +109,7 @@ final class Pwa
             return;
         }
 
-        $bits = wp_upload_bits('koperasi-kita-logo-v2-512.png', null, $contents);
+        $bits = wp_upload_bits('kk-v1.0.0-512.png', null, $contents);
 
         if (!empty($bits['error']) || empty($bits['file'])) {
             return;
@@ -229,7 +229,7 @@ final class Pwa
 
     /**
      * The app icon URL: the Customizer-picked image when one is set,
-     * otherwise the shipped logo (assets/img/kk-v2-gradient-gold-192.png).
+     * otherwise the shipped logo (assets/img/kk-v1.0.0-192.png).
      */
     public static function appIconUrl(): string
     {
@@ -243,7 +243,7 @@ final class Pwa
             }
         }
 
-        return get_template_directory_uri() . '/assets/img/kk-v2-gradient-gold-192.png';
+        return get_template_directory_uri() . '/assets/img/kk-v1.0.0-192.png';
     }
 
     /**
@@ -307,13 +307,13 @@ final class Pwa
 
         return [
             [
-                'src' => $iconsBase . 'kk-v2-gradient-gold-192.png',
+                'src' => $iconsBase . 'kk-v1.0.0-192.png',
                 'sizes' => '192x192',
                 'type' => 'image/png',
                 'purpose' => 'any',
             ],
             [
-                'src' => $iconsBase . 'kk-v2-gradient-gold-512.png',
+                'src' => $iconsBase . 'kk-v1.0.0-512.png',
                 'sizes' => '512x512',
                 'type' => 'image/png',
                 'purpose' => 'any',
