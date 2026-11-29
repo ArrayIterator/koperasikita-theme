@@ -11,15 +11,30 @@
  * can still carry a proper name, and a reverse lookup never
  * overwrites a name the user has since typed.
  *
- * The map builds lazily: the Customizer renders controls inside a
- * collapsed section, and Leaflet needs a laid-out box, so an
- * IntersectionObserver waits until the container is actually
- * visible (and re-measures it whenever the section re-opens).
+ * The map builds when the control is actually shown: the Customizer
+ * renders controls inside a collapsed section, and Leaflet needs a
+ * laid-out box, so the build waits for the containing section to
+ * expand (the wp.customize expanded state, plus the section's open
+ * class as a load-order-proof fallback) and re-measures the map on
+ * every later expand. An IntersectionObserver on a display: none
+ * element can never fire, so it is not the trigger here.
  * Runs only in the Customizer controls pane, never on the frontend.
  */
 
 import * as L from 'leaflet';
 import { searchPlaces, reverseGeocode } from './geocode';
+
+/* The Customizer API this picker needs: the containing section's
+ * expanded state. Declared locally (customizer-controls.ts has its
+ * own narrower declaration); the section id is read from the DOM,
+ * so this stays valid if the section is ever renamed. */
+declare const wp:
+	| {
+			customize?: {
+				section?: (id: string) => { expanded?: { bind?: (fn: (expanded: boolean) => void) => void } } | undefined;
+			};
+	  }
+	| undefined;
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -334,10 +349,11 @@ export function initWeatherDefaultLocation(container: HTMLElement): void {
 		showPlace(fallback);
 	});
 
-	/* The map builds once the container is actually visible: the
+	/* The map builds once the container is actually laid out: the
 	 * Customizer renders controls inside a collapsed section, and
-	 * Leaflet measures a hidden box as 0x0. The observer stays
-	 * attached so re-opening the section re-measures the map. */
+	 * Leaflet measures a hidden box as 0x0. The trigger below calls
+	 * this on every section expand, so re-opening the section
+	 * re-measures the map. */
 	const buildMap = (): void => {
 		if (map !== null) {
 			map.invalidateSize();
@@ -363,7 +379,35 @@ export function initWeatherDefaultLocation(container: HTMLElement): void {
 		});
 	};
 
-	if (typeof IntersectionObserver !== 'undefined') {
+	/* Try at once (the section may already be open), then build on
+	 * every expand of the containing section. The section id comes
+	 * from the control's DOM ancestor, so no id is hardcoded. The
+	 * wp.customize expanded state is the official trigger; the
+	 * section's open class is watched too, so a section that was
+	 * not registered yet when this ran still triggers the build on
+	 * expand. Without a section (outside the controls pane) the
+	 * IntersectionObserver is the fallback - it only fires once the
+	 * container is visible, so it cannot deadlock here. */
+	buildMap();
+	const sectionEl = container.closest<HTMLElement>('li.control-section');
+	const sectionId = sectionEl?.id.replace(/^accordion-section-/, '') ?? '';
+	const section =
+		sectionId !== '' && typeof wp !== 'undefined' ? wp.customize?.section?.(sectionId) : undefined;
+	if (section?.expanded?.bind) {
+		section.expanded.bind((expanded) => {
+			if (expanded) {
+				buildMap();
+			}
+		});
+	}
+	if (sectionEl !== null && typeof MutationObserver !== 'undefined') {
+		const sectionObserver = new MutationObserver(() => {
+			if (sectionEl.classList.contains('open')) {
+				buildMap();
+			}
+		});
+		sectionObserver.observe(sectionEl, { attributes: true, attributeFilter: ['class'] });
+	} else if (typeof IntersectionObserver !== 'undefined') {
 		const observer = new IntersectionObserver((entries) => {
 			for (const entry of entries) {
 				if (entry.isIntersecting) {
@@ -372,8 +416,6 @@ export function initWeatherDefaultLocation(container: HTMLElement): void {
 			}
 		});
 		observer.observe(mapEl);
-	} else {
-		buildMap();
 	}
 
 	/* Show the stored place (or the Padang fallback) without
