@@ -1047,8 +1047,12 @@ html.kk-nav-open .kk-primary-nav {
 /* Narrow phones: the label plus three 36px controls leave the headline
  * almost no room (about 60px at 320px - a few characters). The ticker
  * auto-advances anyway, so the prev/next buttons go; the pause toggle
- * stays for accessibility. The headline may then wrap to two lines so
- * a long headline stays readable instead of truncating to a stub. */
+ * stays for accessibility. The headline wraps to three lines so a long
+ * headline reads in full instead of truncating to a stub: two lines
+ * still cut the longer headlines at the ~200px the headline gets at
+ * 390px. Three lines keep the bar compact (about 80px tall) with the
+ * label and pause button visible, and the bar stays inside the
+ * viewport. */
 @media (max-width: 480px) {
 	.kk-ticker-prev,
 	.kk-ticker-next {
@@ -1056,13 +1060,13 @@ html.kk-nav-open .kk-primary-nav {
 	}
 
 	.kk-ticker-list {
-		height: 3em;
+		height: 4.5em;
 	}
 
 	.kk-ticker-item {
 		white-space: normal;
 		display: -webkit-box;
-		-webkit-line-clamp: 2;
+		-webkit-line-clamp: 3;
 		-webkit-box-orient: vertical;
 	}
 }

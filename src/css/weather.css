@@ -562,6 +562,29 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	justify-content: flex-end;
 	border-top: 1px solid var(--kk-border);
 	padding-top: 16px;
+	/* The actions stick to the bottom of the dialog's visible area:
+	 * on a short phone viewport (or with the map open) the dialog
+	 * scrolls internally, but Update / Reset / Cancel stay visible
+	 * instead of sitting below the fold. The background keeps the
+	 * scrolled content from showing through the row. */
+	position: sticky;
+	bottom: 0;
+	background: var(--kk-paper);
+}
+
+/* Coordinate inputs are type="number": the spinner arrows eat
+ * ~16px of the field and buy nothing here (step="any", so a click
+ * jumps a whole degree). Hiding them leaves the full width for the
+ * value, so a longitude like 114.172599 shows in full. */
+.kk-weather-modal-dialog input[type="number"] {
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+.kk-weather-modal-dialog input[type="number"]::-webkit-outer-spin-button,
+.kk-weather-modal-dialog input[type="number"]::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
 }
 
 @media (max-width: 480px) {
@@ -570,11 +593,12 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	}
 
 	.kk-weather-modal-dialog {
-		padding: 20px 16px 16px;
+		padding: 16px 16px 12px;
 	}
 
 	.kk-weather-modal-title {
-		font-size: 22px;
+		font-size: 20px;
+		margin-bottom: 4px;
 	}
 
 	/* The dialog is taller than a short phone viewport, so its
@@ -584,21 +608,44 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	 * ~150px inputs fit at 390px and the fieldset loses a whole
 	 * input row of height. The tighter spacing below buys the rest.
 	 * The internal scroll stays as the safety net for the shortest
-	 * viewports and the open map. */
+	 * viewports and the open map, and the action row sticks to the
+	 * bottom of the dialog (see .kk-weather-modal-actions) so the
+	 * buttons are visible even then. */
+	.kk-weather-current {
+		margin-bottom: 12px;
+	}
+
 	.kk-weather-coords-inputs {
 		grid-template-columns: 1fr 1fr;
 	}
 
+	/* The coordinate values are long (114.172599 is ten
+	 * characters); the narrower horizontal padding leaves more
+	 * room for the value itself. */
+	.kk-weather-coords input[type="number"] {
+		padding-left: 8px;
+		padding-right: 8px;
+	}
+
 	.kk-weather-coords {
-		padding: 12px;
+		padding: 10px;
+		margin-bottom: 12px;
+	}
+
+	.kk-weather-apply-coords {
+		margin-top: 8px;
 	}
 
 	.kk-weather-field {
-		margin-bottom: 12px;
+		margin-bottom: 10px;
+	}
+
+	.kk-weather-map-toggle {
+		padding-bottom: 8px;
 	}
 
 	.kk-weather-geolocate {
-		margin-bottom: 12px;
+		margin-bottom: 10px;
 	}
 
 	.kk-weather-map {
@@ -607,6 +654,7 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 
 	.kk-weather-modal-actions {
 		justify-content: stretch;
+		padding-top: 12px;
 	}
 
 	.kk-weather-modal-actions .kk-button {
