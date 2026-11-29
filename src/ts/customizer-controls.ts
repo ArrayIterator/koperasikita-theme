@@ -345,12 +345,15 @@ function initTermMultiSelect(container: HTMLElement): void {
 		}
 	};
 
-	const sync = (): void => {
-		const next = JSON.stringify(selectedIds());
-		if (hidden.value !== next) {
-			hidden.value = next;
-			hidden.dispatchEvent(new Event('change', { bubbles: true }));
+	/* The Customizer learns the pick only from this input's change
+	 * event, so set the value and dispatch together. */
+	const setIds = (ids: number[]): void => {
+		const next = JSON.stringify(ids);
+		if (hidden.value === next) {
+			return;
 		}
+		hidden.value = next;
+		hidden.dispatchEvent(new Event('change', { bubbles: true }));
 	};
 
 	const setHighlighted = (option: HTMLElement | null): void => {
@@ -427,7 +430,6 @@ function initTermMultiSelect(container: HTMLElement): void {
 			return;
 		}
 		ids.push(id);
-		hidden.value = JSON.stringify(ids);
 		const chip = document.createElement('span');
 		chip.className = 'kk-term-multiselect-chip';
 		chip.dataset.value = String(id);
@@ -439,7 +441,7 @@ function initTermMultiSelect(container: HTMLElement): void {
 		remove.textContent = 'x';
 		chip.appendChild(remove);
 		chips.appendChild(chip);
-		sync();
+		setIds(ids);
 		search.value = '';
 		search.placeholder = 'Add...';
 		void fetchResults('');
@@ -449,8 +451,7 @@ function initTermMultiSelect(container: HTMLElement): void {
 		const id = Number(chip.dataset.value ?? '0');
 		chip.remove();
 		const ids = selectedIds().filter((other) => other !== id);
-		hidden.value = JSON.stringify(ids);
-		sync();
+		setIds(ids);
 		if (ids.length === 0) {
 			search.placeholder = 'Search terms...';
 		}
