@@ -286,9 +286,9 @@ final class Logo
         }
 
         // SVG has no intrinsic size, so wp_get_attachment_image would
-        // emit an <img> without dimensions - build the tag from the
-        // URL instead, and mark it kk-logo--svg: the masthead CSS
-        // gives that class a height, so a dimension-less SVG renders
+        // emit an <img> without dimensions - build the tag by hand
+        // instead, and mark it kk-logo--svg: the masthead CSS gives
+        // that class a height, so a dimension-less SVG renders
         // instead of collapsing to 0x0.
         if ('image/svg+xml' === get_post_mime_type($id)) {
             $url = wp_get_attachment_url($id);
@@ -304,7 +304,19 @@ final class Logo
             // flashing in after decode.
             $extra = $eager ? ' fetchpriority="high" decoding="sync"' : '';
 
-            return '<img class="' . esc_attr($class . ' kk-logo--svg') . '" src="' . esc_url($url) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '"' . $extra . '>';
+            // Inline the SVG as a base64 data URI: it arrives with
+            // the HTML, so no separate request and no defer or cache
+            // can delay it. Unreadable file: fall back to the URL.
+            // A data URI is not a URL, so esc_attr (not esc_url)
+            // escapes it - esc_url would strip the data: scheme.
+            $src = esc_url($url);
+            $dataUri = self::svgDataUri(get_attached_file($id));
+
+            if (null !== $dataUri) {
+                $src = esc_attr($dataUri);
+            }
+
+            return '<img class="' . esc_attr($class . ' kk-logo--svg') . '" src="' . $src . '" alt="' . esc_attr((string) get_bloginfo('name')) . '"' . $extra . '>';
         }
 
         // Eager (above the fold): ask for eager explicitly.
@@ -333,6 +345,30 @@ final class Logo
         $html = wp_get_attachment_image($id, 'full', false, $attr);
 
         return is_string($html) ? $html : '';
+    }
+
+    /** A base64 data URI for an SVG file (null when unreadable). */
+    private static function svgDataUri(mixed $path): ?string
+    {
+        if (!is_string($path) || '' === $path || !is_readable($path)) {
+            return null;
+        }
+
+        $svg = file_get_contents($path);
+
+        if (!is_string($svg) || '' === $svg) {
+            return null;
+        }
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
+    /** The built-in K mark (assets/img/kk-v1.0.0.svg) as a base64 data URI, or its theme URL when unreadable. */
+    public static function builtInMarkSrc(): string
+    {
+        $uri = self::svgDataUri(get_template_directory() . '/assets/img/kk-v1.0.0.svg');
+
+        return null !== $uri ? $uri : get_template_directory_uri() . '/assets/img/kk-v1.0.0.svg';
     }
 
     /**
