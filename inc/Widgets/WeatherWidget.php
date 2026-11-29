@@ -211,7 +211,11 @@ final class WeatherWidget extends WP_Widget
 
         $city = isset($instance['default_city']) && trim((string) $instance['default_city']) !== ''
             ? (string) $instance['default_city']
-            : Weather::DEFAULT_CITY;
+            : '';
+
+        if ($city === '') {
+            return [Weather::defaultLocation()];
+        }
 
         return [Weather::resolveCity($city)];
     }

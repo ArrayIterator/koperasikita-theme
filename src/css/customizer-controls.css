@@ -10,6 +10,11 @@
  * existing kk-customizer-controls handle. */
 @import 'select2/dist/css/select2.css';
 
+/* Leaflet for the weather Default Location map picker: same as the
+ * agenda picker, bundled into this entry so the controls pane has
+ * the tile, marker and attribution styles. */
+@import 'leaflet/dist/leaflet.css';
+
 /* Searchable term select */
 /* A trigger button (looks like a native select) + an absolutely
  * positioned panel with a search field and a scrollable option list. */
@@ -507,4 +512,129 @@
 	.kk-market-items-add .select2-selection--single .select2-selection__arrow {
 		height: 30px;
 	}
+}
+
+/* Weather Default Location picker */
+/* Search + Leaflet map + name field inside the narrow Customizer
+ * pane (~300px): everything is full width, the map is short
+ * enough to leave room for the fields, and the results list flows
+ * in place (never an absolutely-positioned dropdown - it would
+ * clip against the pane edge). */
+
+.kk-weather-default-location-label {
+	display: block;
+	margin: 12px 0 4px;
+	font-weight: 600;
+}
+
+.kk-weather-default-location-search,
+.kk-weather-default-location-name {
+	width: 100%;
+}
+
+.kk-weather-default-location-results {
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+	max-height: 180px;
+	overflow: auto;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	background: #fff;
+}
+
+.kk-weather-default-location-option {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding: 6px 8px;
+	cursor: pointer;
+}
+
+.kk-weather-default-location-option + .kk-weather-default-location-option {
+	border-top: 1px solid #eee;
+}
+
+.kk-weather-default-location-option.is-highlighted,
+.kk-weather-default-location-option:hover {
+	background: #f0f0f1;
+}
+
+.kk-weather-default-location-option-name {
+	font-weight: 600;
+}
+
+.kk-weather-default-location-option-country {
+	font-size: 12px;
+	color: #646970;
+}
+
+.kk-weather-default-location-status {
+	padding: 6px 8px;
+	color: #646970;
+}
+
+/* Hidden until the script marks it ready, so without JavaScript
+ * there is no empty box. */
+.kk-weather-default-location-map {
+	display: none;
+	height: 200px;
+	margin-top: 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+}
+
+.kk-weather-default-location-map.is-ready {
+	display: block;
+}
+
+.kk-weather-default-location-coords {
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: #646970;
+}
+
+.kk-weather-default-location-reset {
+	margin-top: 8px;
+}
+
+/* Map pin: the same KK-green teardrop as the agenda picker. The
+ * pin CSS lives in agenda.css for the agenda pages; these rules
+ * are the same shape here so the Customizer pane has them too. */
+.kk-agenda-pin-icon {
+	background: transparent;
+	border: none;
+}
+
+.kk-agenda-pin {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: 28px;
+	height: 28px;
+}
+
+.kk-agenda-pin::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	border-radius: 50% 50% 50% 0;
+	background: var(--kk-green, #0b6b3a);
+	border: 2px solid #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	transform: rotate(-45deg);
+}
+
+.kk-agenda-pin::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	margin: -4px 0 0 -4px;
+	box-sizing: border-box;
+	border-radius: 50%;
+	background: #fff;
 }

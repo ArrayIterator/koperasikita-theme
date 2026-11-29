@@ -16,6 +16,7 @@
 export {};
 
 import select2Factory from 'select2';
+import { initWeatherDefaultLocation } from './customizer-location-picker';
 
 declare global {
 	interface Window {
@@ -609,6 +610,16 @@ function initCustomizerControls(): void {
 			container.dataset.kkInit = '1';
 			try {
 				initMarketItems(container);
+			} catch {
+				/* A single broken picker must not kill the rest. */
+			}
+		});
+	document
+		.querySelectorAll<HTMLElement>('[data-kk-weather-default-location]:not([data-kk-init])')
+		.forEach((container) => {
+			container.dataset.kkInit = '1';
+			try {
+				initWeatherDefaultLocation(container);
 			} catch {
 				/* A single broken picker must not kill the rest. */
 			}

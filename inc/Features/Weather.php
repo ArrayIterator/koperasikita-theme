@@ -229,14 +229,48 @@ final class Weather
     /**
      * The fallback location used when the visitor has not picked one.
      *
+     * The Customizer Default Location setting (kk_weather_default_location)
+     * overrides the built-in Padang fallback; an empty or invalid stored
+     * value falls back to it, so the site always has a default.
+     *
      * @return array{name: string, latitude: float, longitude: float}
      */
     public static function defaultLocation(): array
     {
-        return [
+        $fallback = [
             'name' => self::DEFAULT_CITY,
             'latitude' => self::DEFAULT_LATITUDE,
             'longitude' => self::DEFAULT_LONGITUDE,
+        ];
+
+        $raw = get_theme_mod('kk_weather_default_location', '');
+
+        if (!is_string($raw) || $raw === '') {
+            return $fallback;
+        }
+
+        $decoded = json_decode($raw, true);
+
+        if (!is_array($decoded)) {
+            return $fallback;
+        }
+
+        $name = isset($decoded['name']) ? trim((string) $decoded['name']) : '';
+
+        if ($name === '') {
+            return $fallback;
+        }
+
+        $coords = self::validateCoordinates($decoded['latitude'] ?? null, $decoded['longitude'] ?? null);
+
+        if ($coords === null) {
+            return $fallback;
+        }
+
+        return [
+            'name' => $name,
+            'latitude' => $coords[0],
+            'longitude' => $coords[1],
         ];
     }
 
@@ -526,7 +560,7 @@ final class Weather
         if ($coordinates !== null) {
             $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
             $location = [
-                'name' => $name !== '' ? $name : self::DEFAULT_CITY,
+                'name' => $name !== '' ? $name : self::defaultLocation()['name'],
                 'latitude' => $coordinates[0],
                 'longitude' => $coordinates[1],
             ];

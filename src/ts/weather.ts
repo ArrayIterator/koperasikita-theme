@@ -63,6 +63,10 @@ interface KkData {
 	// Temperature unit (Customizer: kk_weather_unit). The API always
 	// returns Celsius; Fahrenheit converts on display.
 	weatherUnit?: string;
+	// Default location (Customizer: Default Location), localised from
+	// Weather::defaultLocation. The top bar and the weather widget
+	// start on it; without it the hardcoded Padang below applies.
+	weatherDefaultLocation?: { name: string; latitude: number; longitude: number };
 	// User-facing picker strings, translated server-side
 	// (wp_localize_script) and keyed by the English source text, so
 	// the status lines and labels follow the site language instead of
@@ -266,6 +270,36 @@ const DEFAULT_LOCATION: Location = {
 	longitude: 100.4172,
 	source: 'default',
 };
+
+/* The server default location (Customizer: Default Location), read
+ * from kkData. The hardcoded Padang above only applies when the
+ * localised value is missing or unusable - old cached markup, or a
+ * page rendered before this shipped. */
+function serverDefaultLocation(): Location {
+	const candidate = getKkData().weatherDefaultLocation;
+	if (
+		typeof candidate !== 'object' ||
+		candidate === null ||
+		typeof candidate.name !== 'string' ||
+		candidate.name.trim() === '' ||
+		typeof candidate.latitude !== 'number' ||
+		typeof candidate.longitude !== 'number' ||
+		!Number.isFinite(candidate.latitude) ||
+		!Number.isFinite(candidate.longitude) ||
+		candidate.latitude < -90 ||
+		candidate.latitude > 90 ||
+		candidate.longitude < -180 ||
+		candidate.longitude > 180
+	) {
+		return DEFAULT_LOCATION;
+	}
+	return {
+		name: candidate.name.trim(),
+		latitude: candidate.latitude,
+		longitude: candidate.longitude,
+		source: 'default',
+	};
+}
 
 function getKkData(): KkData {
 	return (window as unknown as { kkData?: KkData }).kkData ?? {};
@@ -934,7 +968,7 @@ type PickerTarget =
 	| { kind: 'topbar' }
 	| { kind: 'widget'; element: HTMLElement; key: string };
 
-let topbarLocation: Location = DEFAULT_LOCATION;
+let topbarLocation: Location = serverDefaultLocation();
 const widgetLocations = new Map<string, Location>();
 let pickerTarget: PickerTarget = { kind: 'topbar' };
 let lastFocusedElement: HTMLElement | null = null;
@@ -970,12 +1004,13 @@ function widgetKey(widget: HTMLElement): string {
 }
 
 function widgetDefaultLocation(widget: HTMLElement): Location {
+	const fallback = serverDefaultLocation();
 	const latitude = Number(widget.dataset.defaultLatitude ?? Number.NaN);
 	const longitude = Number(widget.dataset.defaultLongitude ?? Number.NaN);
 	return {
-		name: widget.dataset.defaultCity ?? DEFAULT_LOCATION.name,
-		latitude: Number.isFinite(latitude) ? latitude : DEFAULT_LOCATION.latitude,
-		longitude: Number.isFinite(longitude) ? longitude : DEFAULT_LOCATION.longitude,
+		name: widget.dataset.defaultCity ?? fallback.name,
+		latitude: Number.isFinite(latitude) ? latitude : fallback.latitude,
+		longitude: Number.isFinite(longitude) ? longitude : fallback.longitude,
 		source: 'default',
 	};
 }
@@ -1712,7 +1747,7 @@ function initPicker(): void {
 		storeCustomCities([]);
 		const def =
 			pickerTarget.kind === 'topbar'
-				? DEFAULT_LOCATION
+				? serverDefaultLocation()
 				: widgetDefaultLocation(pickerTarget.element);
 		stageLocation(def);
 		renderStrip();
@@ -2155,7 +2190,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	// widget with no shared location yet keeps its own stored place
 	// (legacy) or its server default.
 	const sharedStored = getStoredLocation(SHARED_LOCATION_KEY);
-	topbarLocation = sharedStored ?? DEFAULT_LOCATION;
+	topbarLocation = sharedStored ?? serverDefaultLocation();
 	$all<HTMLElement>('[data-kk-weather-widget]').forEach((widget, index) => {
 		const key =
 			widget.dataset.weatherKey !== undefined && widget.dataset.weatherKey !== ''

@@ -27,6 +27,7 @@ interface KkData {
 	pwaPromptDelayMs?: number;
 	isWeatherEnabled?: boolean;
 	weatherCacheLifetimeMin?: number;
+	weatherDefaultLocation?: { name: string; latitude: number; longitude: number };
 	isMarketsEnabled?: boolean;
 	bookmarksPageUrl?: string;
 	ajaxUrl?: string;

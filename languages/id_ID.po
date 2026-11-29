@@ -6902,3 +6902,15 @@ msgstr "Tidak dapat menghubungi WordPress.org. Periksa koneksi lalu coba lagi."
 
 msgid "WordPress.org did not return a download for this plugin."
 msgstr "WordPress.org tidak memberikan tautan unduhan untuk plugin ini."
+
+#: inc/Customizer/Customizer.php
+msgid "Default Location"
+msgstr "Lokasi Default"
+
+#: inc/Customizer/WeatherDefaultLocationControl.php
+msgid "Place name"
+msgstr "Nama tempat"
+
+#: inc/Customizer/Customizer.php
+msgid "The weather shown by default in the top bar and the weather widget, before the visitor picks a location. Leave it on Padang or pick another place."
+msgstr "Cuaca yang ditampilkan secara default di bilah atas dan widget cuaca, sebelum pengunjung memilih lokasi. Biarkan di Padang atau pilih tempat lain."

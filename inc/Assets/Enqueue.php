@@ -9,6 +9,7 @@ use KoperasiKita\Features\Features;
 use KoperasiKita\Features\Fonts;
 use KoperasiKita\Features\Pwa;
 use KoperasiKita\Features\Subscribe;
+use KoperasiKita\Features\Weather;
 use KoperasiKita\Setup\Setup;
 
 final class Enqueue
@@ -87,6 +88,12 @@ final class Enqueue
             'isWeatherEnabled' => Features::isEnabled('weather'),
             'weatherCacheLifetimeMin' => (int) get_theme_mod('kk_weather_cache_lifetime', 15),
             'weatherUnit' => (string) get_theme_mod('kk_weather_unit', 'celsius'),
+            // The default location the top bar and the weather widget
+            // start on (Customizer: Default Location). Localised so
+            // the frontend default follows the setting instead of a
+            // hardcoded city - and so the Customizer preview shows
+            // the picked place before it is published.
+            'weatherDefaultLocation' => Weather::defaultLocation(),
             // The front-end weather picker's user-facing strings, keyed
             // by the English source text so weather.ts can show them in
             // the site language instead of hardcoded English.

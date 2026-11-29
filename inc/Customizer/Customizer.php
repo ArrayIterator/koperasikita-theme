@@ -10,6 +10,7 @@ use KoperasiKita\Features\MarketHeaderIndex;
 use KoperasiKita\Features\Markets;
 use KoperasiKita\Features\Performance;
 use KoperasiKita\Features\StyleVariant;
+use KoperasiKita\Features\Weather;
 use WP_Customize_Code_Editor_Control;
 use WP_Customize_Color_Control;
 use WP_Customize_Cropped_Image_Control;
@@ -1355,6 +1356,25 @@ final class Customizer
                 'fahrenheit' => esc_html__('Fahrenheit (°F)', 'koperasikita'),
             ],
         ]);
+
+        /* Weather Default Location: the place shown in the top bar
+         * and the weather widget before the visitor picks one. A map
+         * picker, not bare coordinates - search a place or click the
+         * map. Empty means "not set": the site falls back to Padang. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_weather_default_location',
+            '',
+            [self::class, 'sanitizeWeatherDefaultLocation'],
+            'refresh'
+        );
+        $wpCustomize->add_control(new WeatherDefaultLocationControl($wpCustomize, 'kk_weather_default_location', [
+            'label' => esc_html__('Default Location', 'koperasikita'),
+            'description' => esc_html__('The weather shown by default in the top bar and the weather widget, before the visitor picks a location. Leave it on Padang or pick another place.', 'koperasikita'),
+            'section' => 'koperasikita_header',
+            'active_callback' => [self::class, 'isWeatherEnabled'],
+            'priority' => 23,
+        ]));
 
         /* Mobile menu slide side: the drawer slides in from the left
          * by default; from the right when the hamburger sits on the
@@ -3190,6 +3210,50 @@ final class Customizer
     public static function sanitizeWeatherUnit(mixed $value): string
     {
         return in_array($value, ['celsius', 'fahrenheit'], true) ? (string) $value : 'celsius';
+    }
+
+    /**
+     * Normalise the Default Location value: a JSON object
+     * {name, latitude, longitude} from the map picker, or a plain
+     * array for direct set_theme_mod calls. Anything with an empty
+     * name or out-of-range coordinates comes back as '' - empty
+     * means "not set" and the site falls back to Padang.
+     */
+    public static function sanitizeWeatherDefaultLocation(mixed $value): string
+    {
+        if (is_string($value) && $value !== '') {
+            $decoded = json_decode($value, true);
+
+            if (!is_array($decoded)) {
+                return '';
+            }
+
+            $value = $decoded;
+        }
+
+        if (!is_array($value)) {
+            return '';
+        }
+
+        $name = isset($value['name']) ? sanitize_text_field((string) $value['name']) : '';
+
+        if ($name === '') {
+            return '';
+        }
+
+        $coords = Weather::validateCoordinates($value['latitude'] ?? null, $value['longitude'] ?? null);
+
+        if ($coords === null) {
+            return '';
+        }
+
+        $encoded = wp_json_encode([
+            'name' => $name,
+            'latitude' => $coords[0],
+            'longitude' => $coords[1],
+        ]);
+
+        return is_string($encoded) ? $encoded : '';
     }
 
     /**
