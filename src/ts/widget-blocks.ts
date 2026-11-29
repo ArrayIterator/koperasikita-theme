@@ -158,6 +158,7 @@ declare const kkWidgetBlocks:
 			goldBrands?: OptionItem[];
 			marketLabels?: OptionItem[];
 			marketItems?: OptionItem[];
+			yahooSymbols?: OptionItem[];
 			categories?: OptionItem[];
 			tags?: OptionItem[];
 			dataDeskTemplates?: OptionItem[];
@@ -2271,6 +2272,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 				showChange: { type: 'boolean', default: true },
 				layout: { type: 'string', default: 'list' },
 				visible: { type: 'number', default: 1 },
+				symbols: { type: 'array', default: [], items: { type: 'string' } },
 			},
 			fields: [
 				{ key: 'title', kind: 'text', label: __('Title') },
@@ -2297,6 +2299,14 @@ function buildDefinitions(api: Wp): BlockDef[] {
 					help: __('How many items show at once in the Horizontal Slider and Marquee layouts.'),
 					min: 1,
 					max: 4,
+				},
+				{
+					key: 'symbols',
+					kind: 'termsearch',
+					label: __('Symbols to show'),
+					help: __('Leave empty to show the default symbols (IHSG, LQ45 and the 12 heaviest LQ45 constituents).'),
+					source: 'options',
+					options: kkWidgetBlocks?.yahooSymbols ?? [],
 				},
 				{ key: 'showChange', kind: 'toggle', label: __('Show day change') },
 			],

@@ -436,6 +436,9 @@ final class Blocks
                     'showChange' => ['type' => 'boolean', 'default' => true],
                     'layout' => ['type' => 'string', 'default' => 'list'],
                     'visible' => ['type' => 'number', 'default' => 1],
+                    // Per-widget symbol override: empty means the
+                    // provider's default set.
+                    'symbols' => ['type' => 'array', 'default' => [], 'items' => ['type' => 'string']],
                 ],
                 'map' => [
                     'title' => 'title',
@@ -443,6 +446,7 @@ final class Blocks
                     'showChange' => 'show_change',
                     'layout' => 'layout',
                     'visible' => 'visible',
+                    'symbols' => 'symbols',
                 ],
             ];
         }
@@ -551,6 +555,9 @@ final class Blocks
                 'goldBrands' => self::optionList(array_intersect_key(Gold::brands(), array_flip(Gold::enabledBrands()))),
                 'marketLabels' => self::optionList(Markets::labels()),
                 'marketItems' => self::optionList(MarketsWidget::allItems()),
+                // The Yahoo Finance widget's symbol picker: the full
+                // stock catalogue (IHSG, LQ45, all LQ45 constituents).
+                'yahooSymbols' => self::optionList(Markets::symbols('stock')),
                 'categories' => self::termOptions('category'),
                 'tags' => self::termOptions('post_tag'),
                 'dataDeskTemplates' => self::templateOptions(DataDesk::KIND_PANEL),

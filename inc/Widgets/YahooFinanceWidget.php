@@ -13,10 +13,12 @@ use WP_Widget;
  * Always uses the Yahoo provider (not the configured Markets provider):
  * the default Yahoo set - IHSG (^JKSE), LQ45 (^JKLQ45) and the 12
  * heaviest LQ45 constituents, 14 symbols - live from Yahoo Finance's
- * public spark endpoint, free, no API key. Unofficial and undocumented
- * - Yahoo can change or block it at any time - so a failed fetch falls
- * back to the cached last good value and then to an honest empty state,
- * never an invented number.
+ * public spark endpoint, free, no API key. A widget may override the
+ * set: picked symbols show in picked order, an empty pick keeps the
+ * default set. Unofficial and undocumented - Yahoo can change or
+ * block it at any time - so a failed fetch falls back to the cached
+ * last good value and then to an honest empty state, never an
+ * invented number.
  *
  * Layout reuses the Markets widget layouts (Vertical List, Grid,
  * Horizontal Slider, Vertical Slider, Full-width Strip, Marquee),
@@ -39,6 +41,33 @@ final class YahooFinanceWidget extends WP_Widget
         );
     }
 
+    /**
+     * Keep only known stock symbols, in the order picked, duplicates
+     * removed. An empty result means "no override": the widget shows
+     * the provider's default set.
+     *
+     * @return string[]
+     */
+    public static function sanitizeSymbols(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $known = Markets::symbols('stock');
+        $symbols = [];
+
+        foreach ($value as $symbol) {
+            if (!is_string($symbol) || !isset($known[$symbol]) || in_array($symbol, $symbols, true)) {
+                continue;
+            }
+
+            $symbols[] = $symbol;
+        }
+
+        return $symbols;
+    }
+
     /** @param array<string, mixed> $args Display arguments. @param array<string, mixed> $instance Widget settings. */
     public function widget($args, $instance): void
     {
@@ -54,6 +83,24 @@ final class YahooFinanceWidget extends WP_Widget
         $providers = Markets::providers();
         $yahoo = $providers['yahoo'] ?? null;
         $prices = ($yahoo !== null && $yahoo->supports('stock')) ? $yahoo->prices('stock') : [];
+
+        // A picked set overrides the provider's default: only the
+        // picked symbols show, in picked order, and a symbol the
+        // provider did not return is skipped, never invented. An
+        // empty pick keeps the default set untouched.
+        $symbols = self::sanitizeSymbols($instance['symbols'] ?? []);
+
+        if ($symbols !== []) {
+            $picked = [];
+
+            foreach ($symbols as $symbol) {
+                if (isset($prices[$symbol])) {
+                    $picked[$symbol] = $prices[$symbol];
+                }
+            }
+
+            $prices = $picked;
+        }
 
         $markets = [
             'stock' => [
@@ -149,6 +196,29 @@ final class YahooFinanceWidget extends WP_Widget
             <span class="description"><?php esc_html_e('How many items show at once in the Horizontal Slider and Marquee layouts.', 'koperasikita'); ?></span>
         </p>
         <p>
+            <label for="<?php echo esc_attr($this->get_field_id('symbols')); ?>">
+                <?php esc_html_e('Symbols to show:', 'koperasikita'); ?>
+            </label>
+            <?php /* Select2-style picker (see admin.ts): a searchable multi-select, not a checkbox list. */ ?>
+            <select
+                multiple
+                class="widefat"
+                data-kk-term-picker
+                id="<?php echo esc_attr($this->get_field_id('symbols')); ?>"
+                name="<?php echo esc_attr($this->get_field_name('symbols')); ?>[]"
+                style="min-height: 120px;"
+            >
+                <?php $pickedSymbols = self::sanitizeSymbols($instance['symbols'] ?? []); ?>
+                <?php foreach (Markets::symbols('stock') as $value => $label) : ?>
+                    <option
+                        value="<?php echo esc_attr($value); ?>"
+                        <?php selected(in_array($value, $pickedSymbols, true)); ?>
+                    ><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <span class="description"><?php esc_html_e('Leave empty to show the default symbols (IHSG, LQ45 and the 12 heaviest LQ45 constituents).', 'koperasikita'); ?></span>
+        </p>
+        <p>
             <input
                 type="checkbox"
                 id="<?php echo esc_attr($this->get_field_id('show_change')); ?>"
@@ -172,6 +242,7 @@ final class YahooFinanceWidget extends WP_Widget
     {
         $instance = [];
         $instance['title'] = isset($new['title']) ? sanitize_text_field((string) $new['title']) : '';
+        $instance['symbols'] = self::sanitizeSymbols($new['symbols'] ?? []);
 
         // An unchecked checkbox is not submitted at all, so "absent" means off.
         $instance['show_change'] = isset($new['show_change']) && (bool) $new['show_change'];
