@@ -111,4 +111,12 @@ function initFontSize(): void {
 	});
 }
 
-document.addEventListener('DOMContentLoaded', initFontSize);
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(initFontSize);

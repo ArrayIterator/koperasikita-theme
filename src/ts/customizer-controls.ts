@@ -627,11 +627,15 @@ function initCustomizerControls(): void {
 		});
 }
 
-if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', initCustomizerControls);
-} else {
-	initCustomizerControls();
-}
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(initCustomizerControls);
 
 /* The Customizer builds its controls asynchronously: the pane's DOM
  * is not necessarily complete when this deferred module first runs,

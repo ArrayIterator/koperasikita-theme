@@ -1791,8 +1791,12 @@ function boot(): void {
  * cache or loader may run it after DOMContentLoaded already fired, in
  * which case a bare listener never runs and nothing boots. While the
  * document is still loading, wait for it; otherwise run at once. */
-if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', boot);
-} else {
-	boot();
-}
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(boot);

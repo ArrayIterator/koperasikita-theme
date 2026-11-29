@@ -244,4 +244,12 @@ function initPagination(): void {
 	}
 }
 
-document.addEventListener('DOMContentLoaded', initPagination);
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(initPagination);

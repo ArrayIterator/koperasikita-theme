@@ -4518,8 +4518,12 @@ function initSelect2TermFields(): void {
 	initSelect2TermPickers({ ajaxUrl: data.ajaxUrl, nonce: data.nonce });
 }
 
-if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', initAdmin);
-} else {
-	initAdmin();
-}
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(initAdmin);

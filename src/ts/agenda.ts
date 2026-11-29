@@ -1042,7 +1042,15 @@ function initPickLocationPopup(): void {
 	}
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(() => {
 	initAgenda();
 	/* Core's datepicker locale (wp_localize_jquery_ui_datepicker)
 	 * lands in a jQuery ready callback, and jQuery 3 ready

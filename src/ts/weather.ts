@@ -2196,7 +2196,15 @@ function upgradeGenericName(target: PickerTarget): void {
 	});
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(() => {
 	const data = getKkData();
 	if (data.isWeatherEnabled === false) {
 		return;

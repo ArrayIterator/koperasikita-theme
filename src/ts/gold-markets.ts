@@ -1250,4 +1250,12 @@ function initMarketHeaderMarquee(): void {
 	sync();
 }
 
-document.addEventListener('DOMContentLoaded', initGoldMarkets);
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(initGoldMarkets);
