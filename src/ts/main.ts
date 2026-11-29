@@ -939,18 +939,25 @@ function initLayoutSwitcher(): void {
 	if (saved !== null) {
 		applyLayout(saved);
 	}
-	$all<HTMLButtonElement>('[data-kk-layout]').forEach((button) => {
-		button.addEventListener('click', () => {
-			const layout = button.dataset.kkLayout;
-			if (layout !== 'grid' && layout !== 'list' && layout !== 'newsletter') {
-				return;
-			}
-			window.localStorage.setItem(LAYOUT_KEY, layout);
-			/* A real cookie so the server can render the saved
-			 * layout on the next page load (first paint, no flash). */
-			document.cookie = `kk_layout=${layout}; path=/; max-age=31536000; SameSite=Lax`;
-			applyLayout(layout);
-		});
+	/* Delegated from the document: the switcher can be
+	 * re-rendered without a reload, and a load-time binding
+	 * would miss the new buttons. */
+	document.addEventListener('click', (event) => {
+		const button = (event.target as HTMLElement).closest(
+			'[data-kk-layout]',
+		) as HTMLButtonElement | null;
+		if (!button) {
+			return;
+		}
+		const layout = button.dataset.kkLayout;
+		if (layout !== 'grid' && layout !== 'list' && layout !== 'newsletter') {
+			return;
+		}
+		window.localStorage.setItem(LAYOUT_KEY, layout);
+		/* A real cookie so the server can render the saved
+		 * layout on the next page load (first paint, no flash). */
+		document.cookie = `kk_layout=${layout}; path=/; max-age=31536000; SameSite=Lax`;
+		applyLayout(layout);
 	});
 }
 
@@ -1002,18 +1009,25 @@ function initArchiveLayoutSwitcher(): void {
 	if (saved !== null) {
 		applyLayout(saved);
 	}
-	buttons.forEach((button) => {
-		button.addEventListener('click', () => {
-			const layout = button.dataset.kkArchiveLayout;
-			if (layout !== 'grid' && layout !== 'list') {
-				return;
-			}
-			window.localStorage.setItem(ARCHIVE_LAYOUT_KEY, layout);
-			/* A real cookie so the server can render the saved
-			 * layout on the next page load (first paint, no flash). */
-			document.cookie = `kk_archive_layout=${layout}; path=/; max-age=31536000; SameSite=Lax`;
-			applyLayout(layout);
-		});
+	/* Delegated from the document: the toolbar can be
+	 * re-rendered without a reload, and a load-time binding
+	 * would miss the new buttons. */
+	document.addEventListener('click', (event) => {
+		const button = (event.target as HTMLElement).closest(
+			'[data-kk-archive-layout]',
+		) as HTMLButtonElement | null;
+		if (!button) {
+			return;
+		}
+		const layout = button.dataset.kkArchiveLayout;
+		if (layout !== 'grid' && layout !== 'list') {
+			return;
+		}
+		window.localStorage.setItem(ARCHIVE_LAYOUT_KEY, layout);
+		/* A real cookie so the server can render the saved
+		 * layout on the next page load (first paint, no flash). */
+		document.cookie = `kk_archive_layout=${layout}; path=/; max-age=31536000; SameSite=Lax`;
+		applyLayout(layout);
 	});
 }
 
@@ -1106,7 +1120,53 @@ function entryFromButton(button: HTMLButtonElement): BookmarkEntry {
 	};
 }
 
+async function toggleBookmark(button: HTMLButtonElement): Promise<void> {
+	const postId = Number(button.dataset.postId ?? 0);
+	if (!postId) {
+		return;
+	}
+	const saved = button.getAttribute('aria-pressed') === 'true';
+	// Optimistic: the visual state flips with the click, before
+	// the IndexedDB write. A failed write reverts it, so the
+	// button never claims a state the store does not have.
+	syncBookmarkButton(button, !saved);
+	try {
+		if (saved) {
+			await deleteBookmark(postId);
+		} else {
+			const existing = await getBookmark(postId);
+			const entry = entryFromButton(button);
+			if (existing) {
+				entry.note = existing.note;
+				entry.createdAt = existing.createdAt;
+			}
+			await putBookmark(entry);
+		}
+	} catch {
+		syncBookmarkButton(button, saved);
+	}
+}
+
+/* One delegated click handler for the bookmark buttons, living on
+ * the document: Load More appends cards with bookmark buttons
+ * after this runs, so a listener bound to a button would leave
+ * them dead. closest() finds the button no matter when it was
+ * rendered. */
+let bookmarkClicksInstalled = false;
+
 async function initBookmarkButtons(): Promise<void> {
+	if (!bookmarkClicksInstalled) {
+		bookmarkClicksInstalled = true;
+		document.addEventListener('click', (event) => {
+			const button = (event.target as HTMLElement).closest(
+				'[data-kk-bookmark]',
+			) as HTMLButtonElement | null;
+			if (!button) {
+				return;
+			}
+			void toggleBookmark(button);
+		});
+	}
 	const buttons = $all<HTMLButtonElement>('[data-kk-bookmark]');
 	if (buttons.length === 0) {
 		return;
@@ -1123,28 +1183,6 @@ async function initBookmarkButtons(): Promise<void> {
 			// IndexedDB unavailable (private mode, etc.): leave the button inert.
 			button.disabled = true;
 		}
-		button.addEventListener('click', async () => {
-			const saved = button.getAttribute('aria-pressed') === 'true';
-			// Optimistic: the visual state flips with the click, before
-			// the IndexedDB write. A failed write reverts it, so the
-			// button never claims a state the store does not have.
-			syncBookmarkButton(button, !saved);
-			try {
-				if (saved) {
-					await deleteBookmark(postId);
-				} else {
-					const existing = await getBookmark(postId);
-					const entry = entryFromButton(button);
-					if (existing) {
-						entry.note = existing.note;
-						entry.createdAt = existing.createdAt;
-					}
-					await putBookmark(entry);
-				}
-			} catch {
-				syncBookmarkButton(button, saved);
-			}
-		});
 	}
 }
 

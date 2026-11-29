@@ -1723,8 +1723,17 @@ function initPicker(): void {
 	if (!modal) {
 		return;
 	}
-	$all<HTMLElement>('[data-kk-weather-open]').forEach((opener) => {
-		opener.addEventListener('click', () => openPicker(opener));
+	/* Delegated from the document: a weather widget can be added
+	 * in the Customizer preview without a reload, and a
+	 * load-time binding would leave its opener dead. */
+	document.addEventListener('click', (event) => {
+		const opener = (event.target as HTMLElement).closest(
+			'[data-kk-weather-open]',
+		) as HTMLElement | null;
+		if (!opener) {
+			return;
+		}
+		openPicker(opener);
 	});
 	$all<HTMLElement>('[data-kk-weather-close]', modal).forEach((closer) => {
 		closer.addEventListener('click', closePicker);

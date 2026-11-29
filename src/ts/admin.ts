@@ -2519,14 +2519,19 @@ function initDataDeskPopupPreview(): void {
 			});
 	};
 
-	document
-		.querySelectorAll<HTMLAnchorElement>('[data-kk-data-desk-preview-link]')
-		.forEach((link) => {
-			link.addEventListener('click', (event) => {
-				event.preventDefault();
-				open(link);
-			});
-		});
+	/* Delegated from the document: the templates table can gain
+	 * rows without a reload, and a load-time binding would miss
+	 * them. */
+	document.addEventListener('click', (event) => {
+		const link = (event.target as HTMLElement).closest(
+			'[data-kk-data-desk-preview-link]',
+		) as HTMLAnchorElement | null;
+		if (!link) {
+			return;
+		}
+		event.preventDefault();
+		open(link);
+	});
 
 	popup.querySelectorAll('[data-kk-data-desk-popup-close]').forEach((el) => {
 		el.addEventListener('click', close);
@@ -2605,14 +2610,19 @@ function initSidebarSettingsPopup(): void {
 		closeButton.focus();
 	};
 
-	document
-		.querySelectorAll<HTMLAnchorElement>('[data-kk-sidebar-settings-popup]')
-		.forEach((link) => {
-			link.addEventListener('click', (event) => {
-				event.preventDefault();
-				open(link);
-			});
-		});
+	/* Delegated from the document: the sidebar list can gain
+	 * entries without a reload, and a load-time binding would
+	 * miss them. */
+	document.addEventListener('click', (event) => {
+		const link = (event.target as HTMLElement).closest(
+			'[data-kk-sidebar-settings-popup]',
+		) as HTMLAnchorElement | null;
+		if (!link) {
+			return;
+		}
+		event.preventDefault();
+		open(link);
+	});
 
 	popup.querySelectorAll('[data-kk-sidebar-popup-close]').forEach((el) => {
 		el.addEventListener('click', close);
@@ -3781,18 +3791,14 @@ function initMenuIconPickers(): void {
 		search.focus();
 	};
 
-	document
-		.querySelectorAll<HTMLButtonElement>('[data-kk-menu-icon-pick]')
-		.forEach((button) => {
-			button.addEventListener('click', () => open(button));
-		});
-
-	/* Widget icon buttons (Agenda widget header icon) are re-rendered
-	 * by the Customizer, so load-time binding would miss them: they
-	 * are wired by delegation instead, into the same open() above. */
+	/* Menu items are added dynamically (Appearance -> Menus adds a
+	 * new item without a reload) and widget icon buttons are
+	 * re-rendered by the Customizer, so load-time binding would
+	 * miss both: the open buttons are wired by document
+	 * delegation instead, into the same open() below. */
 	document.addEventListener('click', (event) => {
 		const button = (event.target as HTMLElement).closest(
-			'[data-kk-widget-icon-pick]',
+			'[data-kk-menu-icon-pick], [data-kk-widget-icon-pick]',
 		) as HTMLButtonElement | null;
 		if (!button) {
 			return;
@@ -3800,34 +3806,40 @@ function initMenuIconPickers(): void {
 		open(button);
 	});
 
-	document
-		.querySelectorAll<HTMLInputElement>('[data-kk-menu-icon-color]')
-		.forEach((picker) => {
-			picker.addEventListener('input', () => {
-				const itemId = picker.dataset.kkMenuIconColor ?? '';
-				if (itemId !== '') {
-					applyColor(itemId, picker.value);
-				}
-			});
-		});
+	/* The colour picker and its clear button live on the same
+	 * dynamically added menu items, so they are delegated too. */
+	document.addEventListener('input', (event) => {
+		const picker = (event.target as HTMLElement).closest(
+			'[data-kk-menu-icon-color]',
+		) as HTMLInputElement | null;
+		if (!picker) {
+			return;
+		}
+		const itemId = picker.dataset.kkMenuIconColor ?? '';
+		if (itemId !== '') {
+			applyColor(itemId, picker.value);
+		}
+	});
 
-	document
-		.querySelectorAll<HTMLButtonElement>('[data-kk-menu-icon-color-clear]')
-		.forEach((button) => {
-			button.addEventListener('click', () => {
-				const itemId = button.dataset.kkMenuIconColorClear ?? '';
-				if (itemId === '') {
-					return;
-				}
-				const picker = document.querySelector<HTMLInputElement>(
-					`[data-kk-menu-icon-color="${CSS.escape(itemId)}"]`,
-				);
-				if (picker) {
-					picker.value = data.defaultColor;
-				}
-				applyColor(itemId, '');
-			});
-		});
+	document.addEventListener('click', (event) => {
+		const button = (event.target as HTMLElement).closest(
+			'[data-kk-menu-icon-color-clear]',
+		) as HTMLButtonElement | null;
+		if (!button) {
+			return;
+		}
+		const itemId = button.dataset.kkMenuIconColorClear ?? '';
+		if (itemId === '') {
+			return;
+		}
+		const picker = document.querySelector<HTMLInputElement>(
+			`[data-kk-menu-icon-color="${CSS.escape(itemId)}"]`,
+		);
+		if (picker) {
+			picker.value = data.defaultColor;
+		}
+		applyColor(itemId, '');
+	});
 
 	grid.addEventListener('click', (event) => {
 		const button = (event.target as HTMLElement).closest(
