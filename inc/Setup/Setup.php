@@ -26,6 +26,8 @@ final class Setup
 
     public const LOCK_TRANSIENT = 'kk_setup_stack_lock';
 
+    public const CLEANUP_LOCK_TRANSIENT = 'kk_setup_cleanup_lock';
+
     public const ERROR_TRANSIENT = 'kk_setup_last_error';
 
     public const LOCK_TTL = 300;
@@ -48,6 +50,9 @@ final class Setup
         'activate_failed',
         'fast_search_saved',
         'fast_search_save_failed',
+        'orphans_cleaned',
+        'orphans_clean_failed',
+        'cleanup_locked',
     ];
 
     public static function pageUrl(): string
@@ -193,6 +198,8 @@ final class Setup
 
         echo '</div></section>';
 
+        self::renderOrphanedFilesCard();
+
         echo '<section class="kk-setup-card">';
         echo '<h2 class="kk-setup-card-title">' . esc_html__('Quick start', 'koperasikita') . '</h2>';
         echo '<div class="kk-setup-card-body"><div class="kk-setup-links">';
@@ -250,6 +257,55 @@ final class Setup
         }
 
         return 'php';
+    }
+
+    /**
+     * Orphaned theme files card: the combined stylesheets the theme
+     * caches under uploads/koperasikita/. Every theme build leaves
+     * the previous files behind, so this card shows how many are
+     * orphaned and how much space they take, with a cleanup action.
+     * Files the current build can still use are never listed here.
+     */
+    private static function renderOrphanedFilesCard(): void
+    {
+        $orphans = \KoperasiKita\Assets\Enqueue::orphanedCombinedCssFiles();
+        $count = count($orphans);
+        $size = array_sum(array_column($orphans, 'size'));
+
+        echo '<section class="kk-setup-card">';
+        echo '<h2 class="kk-setup-card-title">' . esc_html__('Orphaned theme files', 'koperasikita') . '</h2>';
+        echo '<div class="kk-setup-card-body">';
+        echo '<p>' . esc_html__(
+            'The theme caches one combined stylesheet per page type under uploads/koperasikita/. Each theme build leaves the previous files behind.',
+            'koperasikita'
+        ) . '</p>';
+
+        if (\KoperasiKita\Assets\Enqueue::combinedCssDir() === '') {
+            echo '<p>' . esc_html__(
+                'The uploads directory is not available, so the combined CSS cache cannot be checked.',
+                'koperasikita'
+            ) . '</p>';
+        } elseif ($count === 0) {
+            echo '<p>' . esc_html__(
+                'No orphaned files. The combined CSS cache is clean.',
+                'koperasikita'
+            ) . '</p>';
+        } else {
+            echo '<p>' . sprintf(
+                /* translators: %1$d: number of orphaned files, %2$s: their total size. */
+                esc_html__('%1$d orphaned files (%2$s). Files the current theme build can still use are kept.', 'koperasikita'),
+                $count,
+                size_format($size)
+            ) . '</p>';
+            echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+            echo '<input type="hidden" name="action" value="kk_setup_cleanup_orphans">';
+            wp_nonce_field('kk_setup_cleanup_orphans');
+            echo '<button class="button button-primary" type="submit">'
+                . esc_html__('Delete orphaned files', 'koperasikita')
+                . '</button></form>';
+        }
+
+        echo '</div></section>';
     }
 
     /**
@@ -508,6 +564,45 @@ final class Setup
     }
 
     /**
+     * Delete the orphaned combined CSS files from the Setup card.
+     * Only files Enqueue lists as orphaned are touched; a file the
+     * current build can still use is never deleted by this action.
+     */
+    public static function handleCleanupOrphans(): void
+    {
+        check_admin_referer('kk_setup_cleanup_orphans');
+
+        if (!current_user_can('install_plugins')) {
+            wp_die(esc_html__('Sorry, you are not allowed to manage the theme cache.', 'koperasikita'));
+        }
+
+        if (get_transient(self::CLEANUP_LOCK_TRANSIENT) !== false) {
+            self::redirectWithStatus('cleanup_locked');
+        }
+
+        set_transient(self::CLEANUP_LOCK_TRANSIENT, 1, self::LOCK_TTL);
+
+        try {
+            $orphans = \KoperasiKita\Assets\Enqueue::orphanedCombinedCssFiles();
+            $deleted = \KoperasiKita\Assets\Enqueue::deleteOrphanedCombinedCssFiles();
+
+            if ($deleted < count($orphans)) {
+                self::rememberError(sprintf(
+                    /* translators: %1$d: files deleted, %2$d: orphaned files found. */
+                    __('Deleted %1$d of %2$d orphaned files.', 'koperasikita'),
+                    $deleted,
+                    count($orphans)
+                ));
+                self::redirectWithStatus('orphans_clean_failed');
+            }
+        } finally {
+            delete_transient(self::CLEANUP_LOCK_TRANSIENT);
+        }
+
+        self::redirectWithStatus('orphans_cleaned');
+    }
+
+    /**
      * @return 'active'|'installed'|'missing'
      */
     public static function stackStatus(): string
@@ -751,6 +846,9 @@ final class Setup
             'activate_failed' => ['error', __('Activation failed.', 'koperasikita')],
             'fast_search_saved' => ['success', __('Fast Search settings saved.', 'koperasikita')],
             'fast_search_save_failed' => ['error', __('Fast Search settings could not be saved.', 'koperasikita')],
+            'orphans_cleaned' => ['success', __('Orphaned combined CSS files deleted.', 'koperasikita')],
+            'orphans_clean_failed' => ['error', __('The orphaned files could not be fully deleted.', 'koperasikita')],
+            'cleanup_locked' => ['error', __('Another cleanup is already running. Please wait a moment and try again.', 'koperasikita')],
             default => ['error', __('The installation could not be completed.', 'koperasikita')],
         };
     }

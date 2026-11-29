@@ -235,6 +235,20 @@ final class Enqueue
      */
     private static function splitStyleEntries(): array
     {
+        return self::splitStyleEntriesFor(is_front_page(), self::needsContentStyles(), self::needsAgendaAssets());
+    }
+
+    /**
+     * The split stylesheets for a given page shape. The site-wide
+     * toggles (markets, weather, agenda, pwa, MailPoet) are read
+     * live; only the page-dependent flags are parameters, so the
+     * combined-CSS cleanup can enumerate every stylesheet set the
+     * current code can still produce.
+     *
+     * @return array<string, string>
+     */
+    private static function splitStyleEntriesFor(bool $front, bool $content, bool $agendaAssets): array
+    {
         $entries = [
             'kk-app' => 'src/css/app.css',
             'kk-tokens' => 'src/css/tokens.css',
@@ -242,17 +256,17 @@ final class Enqueue
             'kk-header' => 'src/css/header.css',
         ];
 
-        if (is_front_page()) {
+        if ($front) {
             $entries['kk-home'] = 'src/css/home.css';
         }
 
         $entries['kk-cards'] = 'src/css/cards.css';
 
-        if (is_front_page()) {
+        if ($front) {
             $entries['kk-home-sections'] = 'src/css/home-sections.css';
         }
 
-        if (self::needsContentStyles()) {
+        if ($content) {
             $entries['kk-content'] = 'src/css/content.css';
             $entries['kk-widgets'] = 'src/css/widgets.css';
         }
@@ -262,7 +276,7 @@ final class Enqueue
         $entries['kk-variants'] = 'src/css/variants.css';
         $entries['kk-responsive'] = 'src/css/responsive.css';
 
-        if (is_front_page()) {
+        if ($front) {
             $entries['kk-newsletter'] = 'src/css/newsletter.css';
         }
 
@@ -280,7 +294,7 @@ final class Enqueue
             $entries['kk-weather'] = 'src/css/weather.css';
         }
 
-        if (Features::isEnabled('agenda') && self::needsAgendaAssets()) {
+        if (Features::isEnabled('agenda') && $agendaAssets) {
             $entries['kk-agenda'] = 'src/css/agenda.css';
         }
 
@@ -388,6 +402,21 @@ final class Enqueue
     }
 
     /**
+     * Directory holding the cached combined stylesheets, or an
+     * empty string when the uploads directory is not usable.
+     */
+    public static function combinedCssDir(): string
+    {
+        $upload = wp_get_upload_dir();
+
+        if (!empty($upload['error']) || empty($upload['basedir'])) {
+            return '';
+        }
+
+        return trailingslashit((string) $upload['basedir']) . 'koperasikita';
+    }
+
+    /**
      * URL of the cached combined stylesheet for this page, building
      * it when the sources changed. Empty string when it cannot be
      * built (missing dist files or an unwritable uploads dir).
@@ -400,14 +429,14 @@ final class Enqueue
             return '';
         }
 
-        $hash = md5(implode('|', $paths) . '|' . implode('|', array_map('filemtime', $paths)) . '|' . KK_VERSION);
-        $upload = wp_get_upload_dir();
+        $hash = self::combinedCssHash($paths);
+        $dir = self::combinedCssDir();
 
-        if (!empty($upload['error'])) {
+        if ($dir === '') {
             return '';
         }
 
-        $dir = trailingslashit((string) $upload['basedir']) . 'koperasikita';
+        $upload = wp_get_upload_dir();
         $filename = 'combined-' . $hash . '.css';
         $file = $dir . '/' . $filename;
 
@@ -422,6 +451,162 @@ final class Enqueue
         }
 
         return trailingslashit((string) $upload['baseurl']) . 'koperasikita/' . $filename;
+    }
+
+    /**
+     * The hash combinedCssUrl() names a combined file with, for a
+     * given list of built CSS paths in cascade order.
+     *
+     * @param list<string> $paths
+     */
+    private static function combinedCssHash(array $paths): string
+    {
+        return md5(implode('|', $paths) . '|' . implode('|', array_map('filemtime', $paths)) . '|' . KK_VERSION);
+    }
+
+    /**
+     * Hashes of the combined stylesheets the current code can still
+     * produce. The hash depends on the page shape (front page adds
+     * home.css, content pages add content.css, agenda pages add
+     * agenda.css), so "current" is a set, not one file. A front
+     * page is always a content page, so only six of the eight
+     * combinations are reachable.
+     *
+     * @return list<string>
+     */
+    private static function validCombinedCssHashes(): array
+    {
+        $hashes = [];
+
+        foreach ([[false, false, false], [false, false, true], [false, true, false], [false, true, true], [true, true, false], [true, true, true]] as [$front, $content, $agendaAssets]) {
+            $paths = [];
+
+            foreach (self::splitStyleEntriesFor($front, $content, $agendaAssets) as $entry) {
+                $path = ViteLoader::cssPath($entry);
+
+                if ($path === '') {
+                    $paths = [];
+                    break;
+                }
+
+                $paths[] = $path;
+            }
+
+            if ($paths === []) {
+                continue;
+            }
+
+            $hashes[] = self::combinedCssHash($paths);
+        }
+
+        return array_values(array_unique($hashes));
+    }
+
+    /**
+     * The cached combined stylesheets on disk, strictly files named
+     * combined-{32 lowercase hex}.css in the combined CSS directory.
+     * Anything else in that directory is left alone.
+     *
+     * @return list<array{file: string, name: string, size: int}>
+     */
+    public static function combinedCssFiles(): array
+    {
+        $dir = self::combinedCssDir();
+
+        if ($dir === '' || !is_dir($dir)) {
+            return [];
+        }
+
+        $found = glob($dir . '/combined-*.css');
+
+        if (!is_array($found)) {
+            return [];
+        }
+
+        $files = [];
+
+        foreach ($found as $file) {
+            $name = basename((string) $file);
+
+            if (!preg_match('/^combined-[0-9a-f]{32}\.css$/', $name)) {
+                continue;
+            }
+
+            $size = filesize((string) $file);
+
+            if ($size === false) {
+                continue;
+            }
+
+            $files[] = ['file' => (string) $file, 'name' => $name, 'size' => $size];
+        }
+
+        usort($files, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+        return $files;
+    }
+
+    /**
+     * Cached combined stylesheets no current page shape can still
+     * produce: every rebuild leaves the previous files behind, and
+     * nothing ever deleted them. A missing file is rebuilt on demand
+     * by combinedCssUrl(), so deleting a stale one is safe.
+     *
+     * @return list<array{file: string, name: string, size: int}>
+     */
+    public static function orphanedCombinedCssFiles(): array
+    {
+        $valid = self::validCombinedCssHashes();
+
+        return array_values(array_filter(
+            self::combinedCssFiles(),
+            static fn (array $file): bool => !in_array(substr($file['name'], 9, 32), $valid, true)
+        ));
+    }
+
+    /**
+     * Delete the orphaned combined stylesheets. Only files listed by
+     * orphanedCombinedCssFiles() are touched, and each one is
+     * re-checked before unlinking: its real path must still sit
+     * inside the combined CSS directory. Returns how many files were
+     * actually deleted.
+     */
+    public static function deleteOrphanedCombinedCssFiles(): int
+    {
+        $dir = self::combinedCssDir();
+
+        if ($dir === '' || !is_dir($dir)) {
+            return 0;
+        }
+
+        $realDir = realpath($dir);
+
+        if ($realDir === false) {
+            return 0;
+        }
+
+        $deleted = 0;
+
+        foreach (self::orphanedCombinedCssFiles() as $orphan) {
+            $real = realpath($orphan['file']);
+
+            if ($real === false || !str_starts_with($real, $realDir . DIRECTORY_SEPARATOR)) {
+                continue;
+            }
+
+            if (!preg_match('/^combined-[0-9a-f]{32}\.css$/', basename($real))) {
+                continue;
+            }
+
+            // A concurrent request may have rebuilt or removed the
+            // file already; a warning here would break the redirect,
+            // so the failure is reported by the return count instead.
+            if (@unlink($real)) {
+                $deleted++;
+            }
+        }
+
+        return $deleted;
     }
 
     private static function enqueueSplitStyles(): void

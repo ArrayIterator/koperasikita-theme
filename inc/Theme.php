@@ -93,6 +93,7 @@ final class Theme
         add_action('admin_post_kk_setup_install', [Setup::class, 'handleInstall']);
         add_action('admin_post_kk_setup_upload', [Setup::class, 'handleUpload']);
         add_action('admin_post_kk_setup_activate', [Setup::class, 'handleActivate']);
+        add_action('admin_post_kk_setup_cleanup_orphans', [Setup::class, 'handleCleanupOrphans']);
         add_action('admin_post_kk_fast_search_save', [Setup::class, 'handleFastSearchSave']);
         add_action('admin_post_kk_export_subscribers', [SubscribersPage::class, 'handleExport']);
         add_action('admin_init', [SubscribersPage::class, 'maybeHandleActions']);

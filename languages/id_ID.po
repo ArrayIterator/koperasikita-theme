@@ -2122,6 +2122,61 @@ msgstr "Pilih file"
 msgid "No file chosen"
 msgstr "Tidak ada file yang dipilih"
 
+#: inc/Setup/Setup.php
+
+msgid "Orphaned theme files"
+msgstr "File tema yang tidak terpakai"
+
+#: inc/Setup/Setup.php
+
+msgid "The theme caches one combined stylesheet per page type under uploads/koperasikita/. Each theme build leaves the previous files behind."
+msgstr "Tema menyimpan satu stylesheet gabungan per jenis halaman di uploads/koperasikita/. Setiap build tema meninggalkan file-file sebelumnya."
+
+#: inc/Setup/Setup.php
+
+msgid "The uploads directory is not available, so the combined CSS cache cannot be checked."
+msgstr "Direktori uploads tidak tersedia, sehingga cache CSS gabungan tidak dapat diperiksa."
+
+#: inc/Setup/Setup.php
+
+msgid "No orphaned files. The combined CSS cache is clean."
+msgstr "Tidak ada file yang tidak terpakai. Cache CSS gabungan bersih."
+
+#: inc/Setup/Setup.php
+
+msgid "%1$d orphaned files (%2$s). Files the current theme build can still use are kept."
+msgstr "%1$d file yang tidak terpakai (%2$s). File yang masih bisa dipakai oleh build tema saat ini tetap disimpan."
+
+#: inc/Setup/Setup.php
+
+msgid "Delete orphaned files"
+msgstr "Hapus file yang tidak terpakai"
+
+#: inc/Setup/Setup.php
+
+msgid "Orphaned combined CSS files deleted."
+msgstr "File CSS gabungan yang tidak terpakai telah dihapus."
+
+#: inc/Setup/Setup.php
+
+msgid "The orphaned files could not be fully deleted."
+msgstr "File yang tidak terpakai tidak dapat dihapus sepenuhnya."
+
+#: inc/Setup/Setup.php
+
+msgid "Another cleanup is already running. Please wait a moment and try again."
+msgstr "Pembersihan lain sedang berjalan. Tunggu sebentar lalu coba lagi."
+
+#: inc/Setup/Setup.php
+
+msgid "Sorry, you are not allowed to manage the theme cache."
+msgstr "Maaf, Anda tidak diizinkan mengelola cache tema."
+
+#: inc/Setup/Setup.php
+
+msgid "Deleted %1$d of %2$d orphaned files."
+msgstr "Dihapus %1$d dari %2$d file yang tidak terpakai."
+
 #: inc/Features/Fonts.php:424
 
 msgid "Google Fonts"
