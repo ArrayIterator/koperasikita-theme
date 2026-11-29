@@ -6994,3 +6994,17 @@ msgstr "Tag"
 
 msgid "Tags"
 msgstr "Tag"
+
+#: inc/Widgets/TitleWidget.php:20
+#: inc/Widgets/Blocks.php:262
+#: src/ts/widget-blocks.ts:1964
+
+msgid "KK Title"
+msgstr "KK Judul"
+
+#: inc/Widgets/TitleWidget.php:22
+#: inc/Widgets/Blocks.php:263
+#: src/ts/widget-blocks.ts:1965
+
+msgid "A standalone title for any widget area."
+msgstr "Judul mandiri untuk area widget mana pun."
