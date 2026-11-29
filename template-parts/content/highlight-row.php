@@ -15,6 +15,16 @@
 
 $categories = get_the_category();
 $thumb_url  = \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'medium' );
+$thumb_img  = '';
+if ( has_post_thumbnail() ) {
+	// WordPress standard output: srcset, sizes, width, height and
+	// loading from core; the alt is the post title.
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'medium', false, array( 'alt' => get_the_title(), 'sizes' => '80px' ) );
+} elseif ( $thumb_url ) {
+	// No featured image: the default thumbnail / placeholder is a
+	// decorative stand-in, so it keeps an empty alt.
+	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+}
 $show_category = (bool) get_theme_mod( 'kk_highlights_show_category', true );
 $show_date = (bool) get_theme_mod( 'kk_highlights_show_date', true );
 ?>
@@ -22,7 +32,7 @@ $show_date = (bool) get_theme_mod( 'kk_highlights_show_date', true );
 <li class="kk-highlight-row">
 	<?php if ( $thumb_url ) : ?>
 		<a class="kk-highlight-row-thumb" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-			<img src="<?php echo esc_url( $thumb_url ); ?>" alt="" loading="lazy">
+			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</a>
 	<?php endif; ?>
 	<div class="kk-highlight-row-body">

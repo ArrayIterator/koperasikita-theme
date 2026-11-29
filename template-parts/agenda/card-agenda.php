@@ -17,6 +17,16 @@
 
 $meta = \KoperasiKita\Features\Agenda::getMeta(get_the_ID());
 $thumb_url = \KoperasiKita\Images\FeaturedImage::url(get_the_ID(), 'medium');
+$thumb_img = '';
+if (has_post_thumbnail()) {
+	// WordPress standard output: srcset, sizes, width, height and
+	// loading from core; the alt is the agenda title.
+	$thumb_img = (string) wp_get_attachment_image(get_post_thumbnail_id(), 'medium', false, ['alt' => get_the_title(), 'sizes' => '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px']);
+} elseif ($thumb_url) {
+	// No featured image: the default thumbnail / placeholder is a
+	// decorative stand-in, so it keeps an empty alt.
+	$thumb_img = '<img src="' . esc_url($thumb_url) . '" alt=""' . (\KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? ' loading="lazy"' : '') . '>';
+}
 $eventTs = \KoperasiKita\Features\Agenda::eventTimestamp($meta['start']);
 $day = $eventTs > 0 ? wp_date('j', $eventTs) : '';
 $month = $eventTs > 0 ? wp_date('M', $eventTs) : '';
@@ -32,7 +42,7 @@ $month = $eventTs > 0 ? wp_date('M', $eventTs) : '';
 
     <?php if ($thumb_url) : ?>
         <a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-            <img src="<?php echo esc_url($thumb_url); ?>" alt=""<?php if (\KoperasiKita\Images\FeaturedImage::isLazyEnabled()) : ?> loading="lazy"<?php endif; ?>>
+            <?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </a>
     <?php endif; ?>
 

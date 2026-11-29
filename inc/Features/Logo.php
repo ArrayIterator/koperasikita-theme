@@ -298,20 +298,20 @@ final class Logo
             return '<img class="' . esc_attr($class) . '" src="' . esc_url($url) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '">';
         }
 
-        // Eager (above the fold): build the tag by hand. Passing
-        // 'loading' => false to wp_get_attachment_image does not
-        // work - it merges wp_get_loading_optimization_attributes()
-        // over the caller's attrs, so 'lazy' wins. The hand-built
-        // tag carries width/height from the attachment and no
-        // loading/srcset attributes.
+        // Eager (above the fold): ask for eager explicitly.
+        // WordPress core respects a caller-passed non-lazy
+        // loading value (wp_get_loading_optimization_attributes
+        // treats it as in viewport), and the theme's own
+        // filterImageAttributes leaves it alone, so the standard
+        // call stays eager and adds srcset/sizes.
         if ($eager) {
-            $src = wp_get_attachment_image_src($id, 'full');
+            $html = wp_get_attachment_image($id, 'full', false, [
+                'class' => $class,
+                'alt' => (string) get_bloginfo('name'),
+                'loading' => 'eager',
+            ]);
 
-            if (!is_array($src)) {
-                return '';
-            }
-
-            return '<img class="' . esc_attr($class) . '" src="' . esc_url($src[0]) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '" width="' . (int) $src[1] . '" height="' . (int) $src[2] . '">';
+            return is_string($html) ? $html : '';
         }
 
         $attr = ['class' => $class, 'alt' => (string) get_bloginfo('name')];

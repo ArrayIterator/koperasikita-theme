@@ -34,6 +34,23 @@ $rest = array_slice($posts, 1);
 $thumb = static function (int $postId, string $size = 'medium'): string {
 	return FeaturedImage::url($postId, $size);
 };
+// WordPress standard thumbnail output: srcset, sizes, width,
+// height and loading from core; the alt is the post title. No
+// featured image falls back to the default thumbnail / placeholder,
+// a decorative stand-in with an empty alt.
+$thumb_img = static function (int $postId, string $size, string $sizes): string {
+	if (has_post_thumbnail($postId)) {
+		return (string) wp_get_attachment_image(get_post_thumbnail_id($postId), $size, false, ['alt' => get_the_title($postId), 'sizes' => $sizes]);
+	}
+
+	$url = FeaturedImage::url($postId, $size);
+
+	if ($url === '') {
+		return '';
+	}
+
+	return '<img src="' . esc_url($url) . '" alt=""' . (FeaturedImage::isLazyEnabled() ? ' loading="lazy"' : '') . '>';
+};
 ?>
 
 <?php if ($layout === 'featured' || $layout === 'featured-right') : ?>
@@ -41,7 +58,7 @@ $thumb = static function (int $postId, string $size = 'medium'): string {
 		<article class="kk-term-list-featured">
 			<a class="kk-term-list-featured-link" href="<?php echo esc_url(get_permalink($featured)); ?>">
 				<span class="kk-term-list-featured-thumb">
-					<img src="<?php echo esc_url($thumb($featured->ID, 'large')); ?>" alt=""<?php if (FeaturedImage::isLazyEnabled()) : ?> loading="lazy"<?php endif; ?>>
+					<?php echo $thumb_img($featured->ID, 'large', '(max-width: 1023px) 100vw, 380px'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</span>
 				<span class="kk-term-list-featured-text">
 					<span class="kk-term-list-featured-title"><?php echo esc_html(get_the_title($featured)); ?></span>
@@ -69,7 +86,7 @@ $thumb = static function (int $postId, string $size = 'medium'): string {
 			<article class="kk-term-list-card">
 				<a class="kk-term-list-card-link" href="<?php echo esc_url(get_permalink($post)); ?>">
 					<span class="kk-term-list-card-thumb">
-						<img src="<?php echo esc_url($thumb($post->ID)); ?>" alt=""<?php if (FeaturedImage::isLazyEnabled()) : ?> loading="lazy"<?php endif; ?>>
+						<?php echo $thumb_img($post->ID, 'medium', '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 180px'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</span>
 					<span class="kk-term-list-card-title"><?php echo esc_html(get_the_title($post)); ?></span>
 					<span class="kk-term-list-date"><?php echo esc_html(get_the_date('', $post)); ?></span>
@@ -83,7 +100,7 @@ $thumb = static function (int $postId, string $size = 'medium'): string {
 			<li class="kk-term-list-row">
 				<a class="kk-term-list-row-link" href="<?php echo esc_url(get_permalink($post)); ?>">
 					<span class="kk-term-list-row-thumb">
-						<img src="<?php echo esc_url($thumb($post->ID)); ?>" alt=""<?php if (FeaturedImage::isLazyEnabled()) : ?> loading="lazy"<?php endif; ?>>
+						<?php echo $thumb_img($post->ID, 'medium', '64px'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</span>
 					<span class="kk-term-list-row-text">
 						<span class="kk-term-list-row-title"><?php echo esc_html(get_the_title($post)); ?></span>
@@ -99,7 +116,7 @@ $thumb = static function (int $postId, string $size = 'medium'): string {
 			<li class="kk-term-list-row">
 				<a class="kk-term-list-row-link" href="<?php echo esc_url(get_permalink($post)); ?>">
 					<span class="kk-term-list-row-thumb">
-						<img src="<?php echo esc_url($thumb($post->ID)); ?>" alt=""<?php if (FeaturedImage::isLazyEnabled()) : ?> loading="lazy"<?php endif; ?>>
+						<?php echo $thumb_img($post->ID, 'medium', '64px'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</span>
 					<span class="kk-term-list-row-text">
 						<span class="kk-term-list-row-title"><?php echo esc_html(get_the_title($post)); ?></span>

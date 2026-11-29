@@ -92,7 +92,7 @@ final class MultiImageControl extends WP_Customize_Control
                     }
                     ?>
                     <span class="kk-multi-image-item" data-value="<?php echo esc_attr((string) $id); ?>">
-                        <img src="<?php echo esc_url($thumb[0]); ?>" alt="" width="64" height="64">
+                        <img src="<?php echo esc_url($thumb[0]); ?>" alt="<?php echo esc_attr(get_the_title($id)); ?>" width="64" height="64">
                         <button type="button" class="kk-multi-image-remove" aria-label="<?php esc_attr_e('Remove image', 'koperasikita'); ?>">&times;</button>
                     </span>
                 <?php endforeach; ?>

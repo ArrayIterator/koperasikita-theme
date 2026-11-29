@@ -122,7 +122,11 @@ if ( ! $is_slider ) {
 					?>
 					<article class="kk-hero-slide">
 						<a class="kk-hero-slide-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-							<img src="<?php echo esc_url( \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'large' ) ); ?>" alt="" loading="lazy">
+							<?php if ( has_post_thumbnail() ) : ?>
+								<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 1200px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<?php else : ?>
+								<img src="<?php echo esc_url( \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'large' ) ); ?>" alt="" loading="lazy">
+							<?php endif; ?>
 						</a>
 						<div class="kk-hero-slide-body">
 							<?php
@@ -165,7 +169,11 @@ if ( ! $is_slider ) {
 			?>
 			<article class="kk-hero-lead<?php echo 'inside' === $lead_title_position ? ' kk-hero-lead--title-inside' : ''; ?>">
 				<a class="kk-hero-lead-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-					<img src="<?php echo esc_url( \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'large' ) ); ?>" alt="" loading="eager" fetchpriority="high">
+					<?php if ( has_post_thumbnail() ) : ?>
+						<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 740px', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php else : ?>
+						<img src="<?php echo esc_url( \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'large' ) ); ?>" alt="" loading="eager" fetchpriority="high">
+					<?php endif; ?>
 				</a>
 				<div class="kk-hero-lead-body">
 					<?php

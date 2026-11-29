@@ -228,6 +228,13 @@ final class FeaturedImage
      */
     public static function filterImageAttributes(array $attr, \WP_Post $attachment, mixed $size): array
     {
+        // An explicitly requested loading value (eager above the
+        // fold) is left alone; the toggle only governs images that
+        // did not ask for one.
+        if (isset($attr['loading']) && 'lazy' !== $attr['loading']) {
+            return $attr;
+        }
+
         if (self::isLazyEnabled()) {
             $attr['loading'] = 'lazy';
         } else {

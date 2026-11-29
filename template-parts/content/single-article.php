@@ -8,9 +8,17 @@
  */
 
 $thumb_url = \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'large' );
-$thumb_alt = get_post_meta( get_post_thumbnail_id(), '_wp_attachment_image_alt', true );
-if ( ! $thumb_alt && get_theme_mod( 'kk_images_auto_alt', true ) ) {
-	$thumb_alt = get_the_title();
+$thumb_img  = '';
+if ( has_post_thumbnail() ) {
+	// WordPress standard output: srcset, sizes, width, height and
+	// loading from core; the alt is the post title, eager above
+	// the fold (the theme's image filter leaves an explicit
+	// eager alone).
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 840px', 'loading' => 'eager' ) );
+} elseif ( $thumb_url ) {
+	// No featured image: the default thumbnail / placeholder is a
+	// decorative stand-in, so it keeps an empty alt.
+	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="eager">';
 }
 $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 ?>
@@ -79,7 +87,7 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 
 	<?php if ( $thumb_url && get_theme_mod( 'kk_single_featured', true ) ) : ?>
 		<figure class="kk-article-featured">
-			<img src="<?php echo esc_url( $thumb_url ); ?>" alt="<?php echo esc_attr( $thumb_alt ); ?>" loading="eager">
+			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</figure>
 	<?php endif; ?>
 

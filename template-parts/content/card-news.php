@@ -25,6 +25,16 @@
 
 $categories = get_the_category();
 $thumb_url  = \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'medium' );
+$thumb_img  = '';
+if ( has_post_thumbnail() ) {
+	// WordPress standard output: srcset, sizes, width, height and
+	// loading from core; the alt is the post title.
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'medium', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px' ) );
+} elseif ( $thumb_url ) {
+	// No featured image: the default thumbnail / placeholder is a
+	// decorative stand-in, so it keeps an empty alt.
+	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt=""' . ( \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? ' loading="lazy"' : '' ) . '>';
+}
 $bookmarks_enabled = \KoperasiKita\Features\Features::isEnabled( 'bookmarks' );
 
 $is_hero_card = ! empty( $args['hero_card'] );
@@ -66,13 +76,13 @@ if ( $show_title ) {
 		<?php if ( 'inside' === $title_position && $is_hero_card ) : ?>
 			<div class="kk-card-media-wrap">
 				<a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-					<img src="<?php echo esc_url( $thumb_url ); ?>" alt=""<?php if ( \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ) : ?> loading="lazy"<?php endif; ?>>
+					<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<?php echo $title_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 		<?php else : ?>
 			<a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-				<img src="<?php echo esc_url( $thumb_url ); ?>" alt=""<?php if ( \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ) : ?> loading="lazy"<?php endif; ?>>
+				<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</a>
 		<?php endif; ?>
 	<?php endif; ?>

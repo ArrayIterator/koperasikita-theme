@@ -13,6 +13,16 @@
 
 $categories = get_the_category();
 $thumb_url  = \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'medium' );
+$thumb_img  = '';
+if ( has_post_thumbnail() ) {
+	// WordPress standard output: srcset, sizes, width, height and
+	// loading from core; the alt is the post title.
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'medium', false, array( 'alt' => get_the_title(), 'sizes' => '80px' ) );
+} elseif ( $thumb_url ) {
+	// No featured image: the default thumbnail / placeholder is a
+	// decorative stand-in, so it keeps an empty alt.
+	$thumb_img = '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+}
 // The Hero card toggles (Customizer -> Homepage -> Show Title /
 // Category / Date / Excerpt) apply to these side items too - they
 // were rendering unconditionally, so toggling them did nothing
@@ -26,7 +36,7 @@ $show_excerpt = (bool) get_theme_mod( 'kk_hero_card_show_excerpt', false );
 <li class="kk-hero-side-item">
 	<?php if ( $thumb_url ) : ?>
 		<a class="kk-hero-side-thumb" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-			<img src="<?php echo esc_url( $thumb_url ); ?>" alt="" loading="lazy">
+			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</a>
 	<?php endif; ?>
 	<div class="kk-hero-side-body">
