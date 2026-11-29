@@ -121,7 +121,7 @@ if ( ! $is_slider ) {
 					setup_postdata( $post );
 					?>
 					<article class="kk-hero-slide">
-						<a class="kk-hero-slide-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+						<a class="kk-hero-slide-media" href="<?php the_permalink(); ?>" tabindex="-1">
 							<?php if ( has_post_thumbnail() ) : ?>
 								<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 1200px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php else : ?>
@@ -168,7 +168,7 @@ if ( ! $is_slider ) {
 			setup_postdata( $post );
 			?>
 			<article class="kk-hero-lead<?php echo 'inside' === $lead_title_position ? ' kk-hero-lead--title-inside' : ''; ?>">
-				<a class="kk-hero-lead-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+				<a class="kk-hero-lead-media" href="<?php the_permalink(); ?>" tabindex="-1">
 					<?php if ( has_post_thumbnail() ) : ?>
 						<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 740px', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php else : ?>

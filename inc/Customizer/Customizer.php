@@ -1035,7 +1035,7 @@ final class Customizer
         self::addSetting(
             $wpCustomize,
             'kk_load_more_text',
-            'Load more',
+            __('Load more', 'koperasikita'),
             'sanitize_text_field',
             'refresh'
         );

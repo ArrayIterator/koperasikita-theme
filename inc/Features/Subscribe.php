@@ -77,6 +77,8 @@ final class Subscribe
     /** @var array{type: string, message: string}|null Notice for this request. */
     private static ?array $notice = null;
 
+    private static int $formCount = 0;
+
     public static function register(): void
     {
         add_action('init', [self::class, 'handleSubmission'], 20);
@@ -248,7 +250,12 @@ final class Subscribe
         $html .= '<label>' . esc_html__('Leave this field empty', 'koperasikita')
             . '<input type="text" name="kk_subscribe_website" value="" tabindex="-1" autocomplete="off"></label>';
         $html .= '</div>';
-        $html .= wp_nonce_field(self::NONCE_ACTION, 'kk_subscribe_nonce', true, false);
+        // wp_nonce_field() uses the field name as the input id, so a
+        // second form on the same page would repeat the id. A
+        // per-form id keeps the markup valid; name and value are
+        // unchanged, so verification is unaffected.
+        self::$formCount++;
+        $html .= '<input type="hidden" id="kk_subscribe_nonce_' . self::$formCount . '" name="kk_subscribe_nonce" value="' . esc_attr(wp_create_nonce(self::NONCE_ACTION)) . '" />';
         $html .= '<button type="submit" name="kk_subscribe_submit" value="1" class="kk-button kk-subscribe-submit">'
             . esc_html__('Subscribe', 'koperasikita') . '</button>';
         $html .= '</form></div>';

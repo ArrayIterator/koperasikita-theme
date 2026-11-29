@@ -75,13 +75,13 @@ if ( $show_title ) {
 	<?php if ( $thumb_url ) : ?>
 		<?php if ( 'inside' === $title_position && $is_hero_card ) : ?>
 			<div class="kk-card-media-wrap">
-				<a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+				<a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1">
 					<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<?php echo $title_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 		<?php else : ?>
-			<a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+			<a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1">
 				<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</a>
 		<?php endif; ?>

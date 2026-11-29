@@ -31,7 +31,7 @@ $show_date = (bool) get_theme_mod( 'kk_highlights_show_date', true );
 
 <li class="kk-highlight-row">
 	<?php if ( $thumb_url ) : ?>
-		<a class="kk-highlight-row-thumb" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+		<a class="kk-highlight-row-thumb" href="<?php the_permalink(); ?>" tabindex="-1">
 			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</a>
 	<?php endif; ?>

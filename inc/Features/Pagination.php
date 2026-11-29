@@ -86,7 +86,7 @@ final class Pagination
     /** Load More link text (Customizer, default "Load more"). */
     public static function loadMoreText(): string
     {
-        $text = (string) get_theme_mod('kk_load_more_text', 'Load more');
+        $text = (string) get_theme_mod('kk_load_more_text', __('Load more', 'koperasikita'));
 
         return $text !== '' ? $text : __('Load more', 'koperasikita');
     }

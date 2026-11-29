@@ -35,7 +35,7 @@ $show_excerpt = (bool) get_theme_mod( 'kk_hero_card_show_excerpt', false );
 
 <li class="kk-hero-side-item">
 	<?php if ( $thumb_url ) : ?>
-		<a class="kk-hero-side-thumb" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+		<a class="kk-hero-side-thumb" href="<?php the_permalink(); ?>" tabindex="-1">
 			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</a>
 	<?php endif; ?>

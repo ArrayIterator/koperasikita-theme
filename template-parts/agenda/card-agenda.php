@@ -41,7 +41,7 @@ $month = $eventTs > 0 ? wp_date('M', $eventTs) : '';
     <?php endif; ?>
 
     <?php if ($thumb_url) : ?>
-        <a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+        <a class="kk-card-media" href="<?php the_permalink(); ?>" tabindex="-1">
             <?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </a>
     <?php endif; ?>
