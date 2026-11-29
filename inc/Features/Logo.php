@@ -249,6 +249,20 @@ final class Logo
         return self::id('mobile-dark') ?: self::id('dark');
     }
 
+    /** Mobile sticky-bar logo: the dedicated upload, falling back to the mobile logo, then the square logo. */
+    public static function mobileStickyLogoId(): int
+    {
+        return (int) get_theme_mod('kk_mobile_sticky_logo', 0)
+            ?: self::id('mobile')
+            ?: self::squareId();
+    }
+
+    /** Mobile sticky-bar dark logo: the mobile dark logo, as the mobile pair does. */
+    public static function mobileStickyLogoDarkId(): int
+    {
+        return self::mobileDarkId();
+    }
+
     /** Whether any logo variant is set. */
     public static function hasLogo(): bool
     {
@@ -264,8 +278,8 @@ final class Logo
             || 0 !== self::mobileDarkId();
     }
 
-    /** An <img> for an attachment ID (or '' when 0). */
-    public static function img(int $id, string $class): string
+    /** An <img> for an attachment ID (or '' when 0). Eager skips the lazy-loading attribute: above the fold. */
+    public static function img(int $id, string $class, bool $eager = false): string
     {
         if (0 === $id) {
             return '';
@@ -284,7 +298,25 @@ final class Logo
             return '<img class="' . esc_attr($class) . '" src="' . esc_url($url) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '">';
         }
 
-        $html = wp_get_attachment_image($id, 'full', false, ['class' => $class, 'alt' => (string) get_bloginfo('name')]);
+        // Eager (above the fold): build the tag by hand. Passing
+        // 'loading' => false to wp_get_attachment_image does not
+        // work - it merges wp_get_loading_optimization_attributes()
+        // over the caller's attrs, so 'lazy' wins. The hand-built
+        // tag carries width/height from the attachment and no
+        // loading/srcset attributes.
+        if ($eager) {
+            $src = wp_get_attachment_image_src($id, 'full');
+
+            if (!is_array($src)) {
+                return '';
+            }
+
+            return '<img class="' . esc_attr($class) . '" src="' . esc_url($src[0]) . '" alt="' . esc_attr((string) get_bloginfo('name')) . '" width="' . (int) $src[1] . '" height="' . (int) $src[2] . '">';
+        }
+
+        $attr = ['class' => $class, 'alt' => (string) get_bloginfo('name')];
+
+        $html = wp_get_attachment_image($id, 'full', false, $attr);
 
         return is_string($html) ? $html : '';
     }
@@ -295,7 +327,7 @@ final class Logo
      * wrapper carries kk-logos--has-dark when it has a dark image,
      * which is what the dark-mode CSS keys off.
      */
-    private static function pair(int $light, int $dark, string $lightClass, string $darkClass, string $wrapperClass): string
+    private static function pair(int $light, int $dark, string $lightClass, string $darkClass, string $wrapperClass, bool $eager = false): string
     {
         $invert = (bool) get_theme_mod('kk_logo_invert_dark', false);
         $hasDark = 0 !== $dark && 0 !== $light;
@@ -315,17 +347,34 @@ final class Logo
                 $class .= ' is-inverted';
             }
 
-            $html .= self::img($light, $class);
+            $html .= self::img($light, $class, $eager);
         } elseif (0 !== $dark) {
             // Dark-only: show the dark logo in both schemes.
-            $html .= self::img($dark, $lightClass);
+            $html .= self::img($dark, $lightClass, $eager);
         }
 
         if ($hasDark) {
-            $html .= self::img($dark, $darkClass);
+            $html .= self::img($dark, $darkClass, $eager);
         }
 
         $html .= '</span>';
+
+        return $html;
+    }
+
+    /** The mobile sticky-bar logo link (mobile only, CSS-gated), or '' when no logo resolves. */
+    public static function mobileStickyLogo(): string
+    {
+        $light = self::mobileStickyLogoId();
+        $dark = self::mobileStickyLogoDarkId();
+
+        if (0 === $light && 0 === $dark) {
+            return '';
+        }
+
+        $html = '<a class="kk-sticky-logo" href="' . esc_url(home_url('/')) . '" rel="home" aria-label="' . esc_attr((string) get_bloginfo('name')) . '">';
+        $html .= self::pair($light, $dark, 'custom-logo kk-sticky-logo-img kk-logo--light', 'custom-logo kk-sticky-logo-img kk-logo--dark', 'kk-sticky-logos', true);
+        $html .= '</a>';
 
         return $html;
     }

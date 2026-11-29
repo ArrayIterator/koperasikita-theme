@@ -3858,6 +3858,16 @@ msgstr "Logo Seluler"
 
 #: inc/Customizer/Customizer.php
 
+msgid "Mobile Sticky Bar Logo"
+msgstr "Logo Bar Sticky Mobile"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Logo shown in the sticky bar on mobile. Falls back to the Mobile Logo, then the Square Logo."
+msgstr "Logo yang ditampilkan di bar sticky pada perangkat seluler. Jika kosong, memakai Logo Seluler, lalu Logo Kotak."
+
+#: inc/Customizer/Customizer.php
+
 msgid "Mobile Logo Dark"
 msgstr "Logo Seluler Gelap"
 
