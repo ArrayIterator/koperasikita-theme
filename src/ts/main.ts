@@ -1768,7 +1768,7 @@ function initSubscribeForm(): void {
 
 /* Boot                                                                */
 
-document.addEventListener('DOMContentLoaded', () => {
+function boot(): void {
 	initColorScheme();
 	initMobileNav();
 	initModals();
@@ -1785,4 +1785,14 @@ document.addEventListener('DOMContentLoaded', () => {
 	initBackToTop();
 	initShare();
 	initSubscribeForm();
-});
+}
+
+/* Run only once the document is ready: the script is deferred, but a
+ * cache or loader may run it after DOMContentLoaded already fired, in
+ * which case a bare listener never runs and nothing boots. While the
+ * document is still loading, wait for it; otherwise run at once. */
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', boot);
+} else {
+	boot();
+}
