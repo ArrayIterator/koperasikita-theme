@@ -71,6 +71,7 @@ const EXCLUDED_FILES = new Set([
   'release-theme.js',
   'tsconfig.json',
   'vite.config.js',
+  'vite.config.ts',
 ]);
 
 const RELEASES_DIR = resolve(THEME_DIR, 'releases');
