@@ -11,11 +11,19 @@
 	font-size: 13px;
 }
 
+/* The row wraps instead of squeezing: on a narrow phone the clock
+ * (full date + time + seconds) and the weather slot are wider than
+ * the shell together, and without wrapping the left group shrinks
+ * under its nowrap clock, so the clock glyphs run into the weather.
+ * Wrapping puts the weather on its own line, right-aligned by its
+ * margin-left: auto; a single row is untouched (no row gap applies).
+ * The 4px row gap keeps the two-line bar tight. */
 .kk-topbar-inner {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	flex-wrap: wrap;
+	gap: 4px 12px;
 	min-height: 44px;
 }
 

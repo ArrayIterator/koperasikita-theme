@@ -544,22 +544,29 @@ html[data-color-scheme="dark"] .kk-market-header .kk-market-change-down {
  * item at a time with the news ticker's bouncing fade (the same
  * kk-ticker-in / kk-ticker-out keyframes from header.css: the new
  * item bounces up from below, the old one fades up and out). The
- * strip shares the row with the snapshot label at the right: the
- * inner row stops wrapping and the strip takes the remaining width
- * (min-width 0, so it shrinks instead of pushing the snapshot
- * off), while the snapshot stays flex-none and nowrap. Desktop
- * keeps the marquee (min-width: 768px below). */
+ * strip takes the full row and the snapshot label drops to a second
+ * line, right-aligned: sharing the row starved the strip (the long
+ * snapshot caption left it ~50px wide), so prices clipped to
+ * "Rp5." and the day change vanished. The rotating item itself
+ * clips nothing either: the name truncates with an ellipsis while
+ * the price and the change never shrink, so a long item degrades to
+ * a shorter name, never a cut price. Desktop keeps the marquee
+ * (min-width: 768px below). */
 @media (max-width: 767px) {
 	.kk-market-header-inner {
-		flex-wrap: nowrap;
+		flex-wrap: wrap;
 	}
 
 	.kk-market-header .kk-index-strip {
-		flex: 1 1 0;
+		flex: 1 1 100%;
 		min-width: 0;
 		position: relative;
 		height: 1.5em;
 		overflow: hidden;
+	}
+
+	.kk-market-header-snapshot {
+		margin-left: auto;
 	}
 
 	.kk-market-header .kk-index-item {
@@ -567,6 +574,19 @@ html[data-color-scheme="dark"] .kk-market-header .kk-market-change-down {
 		inset: 0;
 		opacity: 0;
 		visibility: hidden;
+		overflow: hidden;
+	}
+
+	.kk-market-header .kk-index-name {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.kk-market-header .kk-index-value,
+	.kk-market-header .kk-index-change {
+		flex: 0 0 auto;
 	}
 
 	.kk-market-header .kk-index-item.is-active {

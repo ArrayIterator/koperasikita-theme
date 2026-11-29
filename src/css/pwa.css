@@ -239,6 +239,34 @@ html.kk-nav-open .kk-pwa-float {
 	white-space: nowrap;
 }
 
+@media (max-width: 480px) {
+	/* The install row is wider than a phone: the description, the
+	 * install button and the dismiss button do not fit one line, so
+	 * the text takes its own line (wrapping to two) and the actions
+	 * sit on the next, right-aligned. The same row shape serves the
+	 * banner above the header and the full-width bottom bar. */
+	.kk-pwa-banner-inner,
+	.kk-pwa-float-inner {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.kk-pwa-banner-content,
+	.kk-pwa-float-content {
+		flex: 1 1 100%;
+	}
+
+	.kk-pwa-banner-text,
+	.kk-pwa-float-desc {
+		white-space: normal;
+	}
+
+	.kk-pwa-banner-actions,
+	.kk-pwa-float-actions {
+		margin-left: auto;
+	}
+}
+
 @media (min-width: 768px) {
 	/* No bottom nav on desktop: the floats sit lower, clear of the
 	 * back-to-top button (bottom: 84px). */

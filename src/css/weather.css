@@ -253,7 +253,15 @@
  * and its actions were cut off. 100dvh tracks the visible viewport,
  * so the dialog fits and the backdrop genuinely reaches the bottom
  * edge. The fixed backdrop covers the whole viewport, so no section
- * below can peek out. */
+ * below can peek out.
+ *
+ * Centring is margin: auto on the dialog inside a scrolling overlay,
+ * not align-items: center: centring a taller-than-viewport dialog
+ * with align-items clips its top past the viewport edge, where no
+ * scroll can reach it. With margin: auto the dialog centres while
+ * it fits and the overlay scrolls to its top when it does not. The
+ * dialog keeps its own max-height + overflow, so it scrolls
+ * internally too. */
 
 /* Dark mode: keep ghost-button text readable inside the picker.
  *
@@ -385,8 +393,9 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	height: 100dvh;
 	z-index: 100;
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: center;
+	overflow-y: auto;
 	padding: 16px;
 }
 
@@ -412,6 +421,7 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	max-height: calc(100vh - var(--kk-popup-inset, 2rem));
 	max-height: calc(100dvh - var(--kk-popup-inset, 2rem));
 	overflow-y: auto;
+	margin: auto;
 	background: var(--kk-paper);
 	border: 1px solid var(--kk-border);
 	border-radius: var(--kk-radius);
@@ -560,15 +570,35 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	}
 
 	.kk-weather-modal-dialog {
-		padding: 24px 16px 20px;
+		padding: 20px 16px 16px;
 	}
 
 	.kk-weather-modal-title {
 		font-size: 22px;
 	}
 
+	/* The dialog is taller than a short phone viewport, so its
+	 * actions sit below the fold until the visitor finds the inner
+	 * scroll. The coordinates stay side by side instead of
+	 * stacking: a latitude/longitude is a short number, so two
+	 * ~150px inputs fit at 390px and the fieldset loses a whole
+	 * input row of height. The tighter spacing below buys the rest.
+	 * The internal scroll stays as the safety net for the shortest
+	 * viewports and the open map. */
 	.kk-weather-coords-inputs {
-		grid-template-columns: 1fr;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.kk-weather-coords {
+		padding: 12px;
+	}
+
+	.kk-weather-field {
+		margin-bottom: 12px;
+	}
+
+	.kk-weather-geolocate {
+		margin-bottom: 12px;
 	}
 
 	.kk-weather-map {
