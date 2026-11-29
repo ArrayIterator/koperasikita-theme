@@ -1,0 +1,64 @@
+name: Release theme on tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+# Same deploy serialization as deploy.yml: a tag release and a
+# main-push deploy share one server checkout, so they must never
+# run at the same time. cancel-in-progress is false on purpose —
+# never cancel a deploy mid-flight, or the server could be left
+# half-deployed; queued runs wait and then run one after another.
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ACTIONS
+    steps:
+      - name: Deploy release over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            set -e
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+            cd "${{ secrets.OPS_DIR || vars.OPS_DIR }}"
+            # A release deploys the tagged code, not main: check out
+            # the pushed tag (detached HEAD at the tag is fine — the
+            # server only ever serves whatever is checked out).
+            git fetch --tags
+            git checkout "${{ github.ref_name }}"
+            # dist/ is gitignored, so rebuild the assets on the server.
+            if command -v bun >/dev/null 2>&1; then
+              bun install
+              bun run build
+            else
+              npm install
+              npm run build
+            fi
+            # Verify the build produced the Vite manifest.
+            test -f dist/.vite/manifest.json
+            # Post-deploy health check: the site must still serve.
+            # Retry ~30s; fail the deploy if the homepage never returns 200.
+            for i in $(seq 1 15); do
+              code=$(curl -s -o /dev/null -w "%{http_code}" https://koperasikita.pentagonal.org/ 2>/dev/null || true)
+              if [ "$code" = "200" ]; then
+                echo "Health check OK: homepage=$code"
+                break
+              fi
+              echo "Waiting for site... attempt $i/15 (homepage=$code)"
+              sleep 2
+            done
+            if [ "$code" != "200" ]; then
+              echo "Health check FAILED after ~30s (homepage=$code)"
+              exit 1
+            fi
