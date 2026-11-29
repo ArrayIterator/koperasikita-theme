@@ -324,6 +324,11 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	border: 1px solid var(--kk-border);
 	border-radius: var(--kk-radius);
 	background: var(--kk-surface);
+	/* Leaflet paints its panes at z-index 200-1000, so without a
+	 * stacking context of its own the map paints over the dialog's
+	 * sticky action row. Isolating the map keeps its panes inside
+	 * it; the action row's z-index keeps the buttons on top. */
+	isolation: isolate;
 }
 
 .kk-weather-map-coords {
@@ -528,13 +533,24 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	display: none;
 }
 
-.kk-weather-apply-coords {
-	margin-top: 12px;
+/* The two ghost buttons share one row instead of stacking: the
+ * dialog is already taller than a short phone viewport, and two
+ * full-width buttons cost a whole button row of height. */
+.kk-weather-coords-actions {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 20px;
 }
 
-.kk-weather-geolocate {
-	width: 100%;
-	margin-bottom: 20px;
+.kk-weather-coords-actions .kk-button {
+	flex: 1;
+	min-width: 0;
+}
+
+.kk-weather-coords-actions .kk-weather-apply-coords,
+.kk-weather-coords-actions .kk-weather-geolocate {
+	margin-top: 0;
+	margin-bottom: 0;
 }
 
 .kk-weather-cancel {
@@ -566,9 +582,12 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	 * on a short phone viewport (or with the map open) the dialog
 	 * scrolls internally, but Update / Reset / Cancel stay visible
 	 * instead of sitting below the fold. The background keeps the
-	 * scrolled content from showing through the row. */
+	 * scrolled content from showing through the row. The z-index
+	 * keeps the row above the map: Leaflet panes paint up to
+	 * z-index 1000, and without it the open map covers the buttons. */
 	position: sticky;
 	bottom: 0;
+	z-index: 5;
 	background: var(--kk-paper);
 }
 
@@ -593,71 +612,112 @@ html[data-color-scheme="dark"] .kk-weather-modal .kk-button-ghost {
 	}
 
 	.kk-weather-modal-dialog {
-		padding: 16px 16px 12px;
+		padding: 12px 12px 8px;
+		/* Less inset leaves more of a short viewport for the
+		 * dialog: at 520px tall it gets 496px instead of 488px. */
+		--kk-popup-inset: 1.5rem;
 	}
 
 	.kk-weather-modal-title {
 		font-size: 20px;
-		margin-bottom: 4px;
+		margin-bottom: 2px;
 	}
 
-	/* The dialog is taller than a short phone viewport, so its
-	 * actions sit below the fold until the visitor finds the inner
-	 * scroll. The coordinates stay side by side instead of
-	 * stacking: a latitude/longitude is a short number, so two
-	 * ~150px inputs fit at 390px and the fieldset loses a whole
-	 * input row of height. The tighter spacing below buys the rest.
-	 * The internal scroll stays as the safety net for the shortest
-	 * viewports and the open map, and the action row sticks to the
-	 * bottom of the dialog (see .kk-weather-modal-actions) so the
-	 * buttons are visible even then. */
+	/* The dialog has to fit a viewport as short as 520px with
+	 * every field and button visible on open, no inner scroll:
+	 * the content was 623px, so the compaction below has to find
+	 * ~140px. The coordinates stay side by side instead of
+	 * stacking, the two ghost buttons share one row, the action
+	 * buttons keep one row instead of wrapping, and the spacing
+	 * tightens throughout. The internal scroll stays as the safety
+	 * net for the shortest viewports and the open map, and the
+	 * action row sticks to the bottom of the dialog (see
+	 * .kk-weather-modal-actions) so the buttons are visible even
+	 * then. */
 	.kk-weather-current {
-		margin-bottom: 12px;
-	}
-
-	.kk-weather-coords-inputs {
-		grid-template-columns: 1fr 1fr;
-	}
-
-	/* The coordinate values are long (114.172599 is ten
-	 * characters); the narrower horizontal padding leaves more
-	 * room for the value itself. */
-	.kk-weather-coords input[type="number"] {
-		padding-left: 8px;
-		padding-right: 8px;
-	}
-
-	.kk-weather-coords {
-		padding: 10px;
-		margin-bottom: 12px;
-	}
-
-	.kk-weather-apply-coords {
-		margin-top: 8px;
+		font-size: 13px;
+		margin-bottom: 8px;
 	}
 
 	.kk-weather-field {
-		margin-bottom: 10px;
+		margin-bottom: 8px;
 	}
 
-	.kk-weather-map-toggle {
+	.kk-weather-field label,
+	.kk-weather-coords legend {
+		font-size: 13px;
+		margin-bottom: 4px;
+	}
+
+	.kk-weather-field input[type="text"],
+	.kk-weather-field input[type="search"],
+	.kk-weather-field input[type="number"] {
+		min-height: 40px;
+		padding-top: 8px;
 		padding-bottom: 8px;
 	}
 
-	.kk-weather-geolocate {
+	.kk-weather-map-toggle {
+		font-size: 13px;
+		padding-bottom: 2px;
+	}
+
+	/* Longitude values run longer than latitude (a stored
+	 * longitude is 17 characters), so the longitude column gets
+	 * the extra width; at 13px the full value fits even at 320px.
+	 * The narrower horizontal padding leaves more room for the
+	 * value itself. */
+	.kk-weather-coords-inputs {
+		grid-template-columns: 1fr 1.5fr;
+	}
+
+	.kk-weather-coords input[type="number"] {
+		padding-left: 8px;
+		padding-right: 8px;
+		font-size: 13px;
+	}
+
+	.kk-weather-coords {
+		padding: 8px;
+		margin-bottom: 8px;
+	}
+
+	/* The pin icon is decorative next to the "Use my location"
+	 * text; dropping it leaves both buttons on one line at
+	 * 13px instead of wrapping to two lines. */
+	.kk-weather-coords-actions {
+		gap: 8px;
 		margin-bottom: 10px;
+	}
+
+	.kk-weather-coords-actions .kk-button {
+		font-size: 13px;
+		padding: 10px 8px;
+	}
+
+	.kk-weather-coords-actions .kk-weather-geolocate svg {
+		display: none;
 	}
 
 	.kk-weather-map {
 		height: 14rem;
 	}
 
+	/* The reset label wraps to two lines when the buttons share
+	 * the row equally, which costs a whole button row of height.
+	 * Natural widths plus tighter padding keep all three on one
+	 * row at 390px, so the row stays 44px tall. */
 	.kk-weather-modal-actions {
 		justify-content: stretch;
-		padding-top: 12px;
+		padding-top: 8px;
+		gap: 6px;
+		flex-wrap: nowrap;
 	}
 
 	.kk-weather-modal-actions .kk-button {
-		flex: 1;
+		flex: 0 1 auto;
+		font-size: 14px;
+		padding: 10px 10px;
+		white-space: nowrap;
 	}
 }

@@ -73,15 +73,17 @@ $default      = \KoperasiKita\Features\Weather::defaultLocation();
 				</div>
 			</div>
 			<p class="kk-weather-error" data-kk-weather-coords-error role="alert" hidden></p>
+		</fieldset>
+
+		<div class="kk-weather-coords-actions">
 			<button type="button" class="kk-button kk-button-ghost kk-weather-apply-coords" data-kk-weather-apply-coords>
 				<?php esc_html_e( 'Use these coordinates', 'koperasikita' ); ?>
 			</button>
-		</fieldset>
-
-		<button type="button" class="kk-button kk-button-ghost kk-weather-geolocate" data-kk-weather-geolocate>
-			<?php echo \KoperasiKita\Icons\Icon::svg( 'location', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			<span><?php esc_html_e( 'Use my location', 'koperasikita' ); ?></span>
-		</button>
+			<button type="button" class="kk-button kk-button-ghost kk-weather-geolocate" data-kk-weather-geolocate>
+				<?php echo \KoperasiKita\Icons\Icon::svg( 'location', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span><?php esc_html_e( 'Use my location', 'koperasikita' ); ?></span>
+			</button>
+		</div>
 
 		<div class="kk-weather-modal-actions">
 			<button type="button" class="kk-weather-cancel" data-kk-weather-close>
