@@ -1359,6 +1359,10 @@ msgstr "Hasil pencarian"
 msgid "Try different keywords, or browse the latest news below."
 msgstr "Coba kata kunci lain, atau jelajahi berita terbaru di bawah."
 
+#: search.php
+msgid "Try different keywords, or use the search form above."
+msgstr "Coba kata kunci lain, atau gunakan formulir pencarian di atas."
+
 #: sidebar-news.php
 
 msgid "Sidebar"
