@@ -184,6 +184,12 @@ body.kk-variant-compact .kk-brand-mark {
 	height: 44px;
 }
 
+body.kk-variant-compact .kk-brand-mark--logo {
+	width: auto;
+	height: auto;
+	gap: 10px;
+}
+
 body.kk-variant-compact .kk-brand-mark-logo {
 	width: 44px;
 	height: 44px;

@@ -171,6 +171,10 @@ html[data-kk-scheme="system"] .kk-icon-monitor {
 
 .kk-brand-mark--logo {
 	background: transparent;
+	gap: 14px;
+	width: auto;
+	height: auto;
+	color: var(--kk-ink);
 }
 
 .kk-brand-mark-logo {
@@ -188,19 +192,14 @@ html[data-kk-scheme="system"] .kk-icon-monitor {
 	line-height: 1.1;
 }
 
-.kk-site-title a {
+/* The fallback title lives inside the mark link now, so it needs
+ * its own colour: the link's dark-mode #121212 would otherwise be
+ * inherited and the title would go near-black on a dark header. */
+.kk-brand-mark--logo .kk-site-title {
 	color: var(--kk-ink);
 }
 
-.kk-site-title a:hover {
-	color: var(--kk-green, #0B6B3A);
-}
-
-/* Default logo: the mark and the title are separate links, so hover
- * them as one unit - hovering the mark also greens the title link,
- * and hovering the title does the same. (With a custom logo the
- * title lives inside the logo link already, so it hovers with it.) */
-.kk-brand:hover .kk-site-title a {
+.kk-brand-mark--logo:hover .kk-site-title {
 	color: var(--kk-green, #0B6B3A);
 }
 
@@ -209,20 +208,22 @@ html[data-kk-scheme="system"] .kk-icon-monitor {
 	color: var(--kk-muted);
 }
 
-/* Text brand: the title and slogan stack (the lockup renders them
- * as spans inside the logo link, the fallback as paragraphs). Next
- * to a logo the title runs smaller than the standalone 32px. */
+/* Text brand: the title and slogan stack, as spans inside the
+ * logo link in both the lockup and the fallback. Next to a logo
+ * the title runs smaller than the standalone 32px. */
 .kk-brand-text .kk-site-title,
 .kk-brand-text .kk-site-tagline {
 	display: block;
 }
 
-.kk-brand .custom-logo-link .kk-site-title {
+.kk-brand .custom-logo-link .kk-site-title,
+.kk-brand .kk-brand-mark--logo .kk-site-title {
 	font-size: 1.25rem;
 	line-height: 1.2;
 }
 
-.kk-brand .custom-logo-link .kk-site-tagline {
+.kk-brand .custom-logo-link .kk-site-tagline,
+.kk-brand .kk-brand-mark--logo .kk-site-tagline {
 	font-size: 0.8125rem;
 }
 

@@ -72,20 +72,18 @@ if ( \KoperasiKita\Features\Pwa::isButtonPosition( 'above-header' ) ) {
 					?>
 					<a class="kk-brand-mark kk-brand-mark--logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 						<img class="kk-brand-mark-logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/kk-v1.0.0.svg' ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="56" height="56">
-					</a>
-					<div class="kk-brand-text">
-						<p class="kk-site-title">
-							<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php echo esc_html( \KoperasiKita\Features\Logo::titleText() ); ?></a>
-						</p>
-						<?php
-						$description = \KoperasiKita\Features\Logo::subtitleText();
-						if ( $description ) {
-							?>
-							<p class="kk-site-tagline"><?php echo esc_html( $description ); ?></p>
+						<span class="kk-brand-text">
+							<span class="kk-site-title"><?php echo esc_html( \KoperasiKita\Features\Logo::titleText() ); ?></span>
 							<?php
-						}
-						?>
-					</div>
+							$description = \KoperasiKita\Features\Logo::subtitleText();
+							if ( $description ) {
+								?>
+								<span class="kk-site-tagline"><?php echo esc_html( $description ); ?></span>
+								<?php
+							}
+							?>
+						</span>
+					</a>
 					<?php
 				}
 				?>
