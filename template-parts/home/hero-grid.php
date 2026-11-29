@@ -129,7 +129,7 @@ if ( ! $is_slider ) {
 					<article class="kk-hero-slide">
 						<a class="kk-hero-slide-media" href="<?php the_permalink(); ?>" tabindex="-1">
 							<?php if ( has_post_thumbnail() ) : ?>
-								<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 1200px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => '', 'sizes' => '(max-width: 1023px) 100vw, 1200px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php else : ?>
 								<?php echo \KoperasiKita\Images\FeaturedImage::placeholderImg( 'large', '(max-width: 1023px) 100vw, 1200px', \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php endif; ?>
@@ -176,7 +176,7 @@ if ( ! $is_slider ) {
 			<article class="kk-hero-lead<?php echo 'inside' === $lead_title_position ? ' kk-hero-lead--title-inside' : ''; ?>">
 				<a class="kk-hero-lead-media" href="<?php the_permalink(); ?>" tabindex="-1">
 					<?php if ( has_post_thumbnail() ) : ?>
-						<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 740px', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => '', 'sizes' => '(max-width: 1023px) 100vw, 740px', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php else : ?>
 						<?php echo \KoperasiKita\Images\FeaturedImage::placeholderImg( 'large', '(max-width: 1023px) 100vw, 740px', 'eager', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>

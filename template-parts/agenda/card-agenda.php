@@ -20,8 +20,9 @@ $thumb_url = \KoperasiKita\Images\FeaturedImage::url(get_the_ID(), 'medium');
 $thumb_img = '';
 if (has_post_thumbnail()) {
 	// WordPress standard output: srcset, sizes, width, height and
-	// loading from core; the alt is the agenda title.
-	$thumb_img = (string) wp_get_attachment_image(get_post_thumbnail_id(), 'medium', false, ['alt' => get_the_title(), 'sizes' => '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px']);
+	// loading from core; the alt stays empty - the card thumbnail
+	// is decorative, the title is printed as text next to it.
+	$thumb_img = (string) wp_get_attachment_image(get_post_thumbnail_id(), 'medium', false, ['alt' => '', 'sizes' => '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px']);
 } elseif ($thumb_url) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.

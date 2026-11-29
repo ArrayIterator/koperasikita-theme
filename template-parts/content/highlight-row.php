@@ -18,8 +18,9 @@ $thumb_url  = \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'medium' );
 $thumb_img  = '';
 if ( has_post_thumbnail() ) {
 	// WordPress standard output: srcset, sizes, width, height and
-	// loading from core; the alt is the post title.
-	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'medium', false, array( 'alt' => get_the_title(), 'sizes' => '80px' ) );
+	// loading from core; the alt stays empty - the card thumbnail
+	// is decorative, the title is printed as text next to it.
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'medium', false, array( 'alt' => '', 'sizes' => '80px' ) );
 } elseif ( $thumb_url ) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.

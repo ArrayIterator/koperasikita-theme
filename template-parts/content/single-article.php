@@ -11,11 +11,12 @@ $thumb_url = \KoperasiKita\Images\FeaturedImage::url( get_the_ID(), 'large' );
 $thumb_img  = '';
 if ( has_post_thumbnail() ) {
 	// WordPress standard output: srcset, sizes, width, height and
-	// loading from core; the alt is the post title, eager above
-	// the fold (the theme's image filter leaves an explicit
-	// eager alone), and the exclusion markers keep JS lazy-loaders
-	// from deferring it anyway.
-	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array_merge( array( 'alt' => get_the_title(), 'sizes' => '(max-width: 1023px) 100vw, 840px' ), \KoperasiKita\Images\FeaturedImage::noLazyAttrs() ) );
+	// loading from core; the alt is the attachment's own ALT, or
+	// the post title when Auto Resolve ALT is on (empty when off),
+	// eager above the fold (the theme's image filter leaves an
+	// explicit eager alone), and the exclusion markers keep JS
+	// lazy-loaders from deferring it anyway.
+	$thumb_img = (string) wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array_merge( array( 'alt' => \KoperasiKita\Images\FeaturedImage::alt( get_the_ID() ), 'sizes' => '(max-width: 1023px) 100vw, 840px' ), \KoperasiKita\Images\FeaturedImage::noLazyAttrs() ) );
 } elseif ( $thumb_url ) {
 	// No featured image: the default thumbnail / placeholder is a
 	// decorative stand-in, so it keeps an empty alt.

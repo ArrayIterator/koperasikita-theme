@@ -125,7 +125,7 @@ abstract class AbstractStoryWidget extends WP_Widget
                         <?php if ($settings['show_thumbnail']) : ?>
                             <span class="kk-widget-story-thumb">
                                 <?php if (has_post_thumbnail($post)) : ?>
-                                    <?php echo get_the_post_thumbnail($post, 'thumbnail', ['alt' => get_the_title($post)]); ?>
+                                    <?php echo get_the_post_thumbnail($post, 'thumbnail', ['alt' => '']); ?>
                                 <?php else : ?>
                                     <?php echo FeaturedImage::placeholderImg('thumbnail', '', FeaturedImage::isLazyEnabled() ? 'lazy' : null); ?>
                                 <?php endif; ?>

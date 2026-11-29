@@ -35,12 +35,13 @@ $thumb = static function (int $postId, string $size = 'medium'): string {
 	return FeaturedImage::url($postId, $size);
 };
 // WordPress standard thumbnail output: srcset, sizes, width,
-// height and loading from core; the alt is the post title. No
-// featured image falls back to the default thumbnail / placeholder,
-// a decorative stand-in with an empty alt.
+// height and loading from core; the alt stays empty - the list
+// thumbnail is decorative, the title is printed as text next
+// to it. No featured image falls back to the default thumbnail
+// / placeholder, a decorative stand-in with an empty alt.
 $thumb_img = static function (int $postId, string $size, string $sizes): string {
 	if (has_post_thumbnail($postId)) {
-		return (string) wp_get_attachment_image(get_post_thumbnail_id($postId), $size, false, ['alt' => get_the_title($postId), 'sizes' => $sizes]);
+		return (string) wp_get_attachment_image(get_post_thumbnail_id($postId), $size, false, ['alt' => '', 'sizes' => $sizes]);
 	}
 
 	return FeaturedImage::placeholderImg($size, $sizes, FeaturedImage::isLazyEnabled() ? 'lazy' : null);

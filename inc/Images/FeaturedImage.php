@@ -376,6 +376,29 @@ final class FeaturedImage
     }
 
     /**
+     * ALT text for a post's featured image on a single view: the
+     * attachment's own ALT when it has one; otherwise the post
+     * title when Auto Resolve ALT is on, empty when it is off.
+     * The setting only governs this title fallback - a card
+     * thumbnail never uses it, it stays decorative with an empty
+     * ALT (see the card templates).
+     */
+    public static function alt(int $postId): string
+    {
+        $alt = (string) get_post_meta(get_post_thumbnail_id($postId), '_wp_attachment_image_alt', true);
+
+        if ('' !== $alt) {
+            return $alt;
+        }
+
+        if ((bool) \KK\ThemeMod::get('kk_images_auto_alt', true)) {
+            return (string) get_the_title($postId);
+        }
+
+        return '';
+    }
+
+    /**
      * Attributes that keep an above-the-fold image out of lazy-loading.
      * Native eager loading covers the browser; the other markers cover
      * the JS lazy-loaders, which rewrite the markup regardless of the
