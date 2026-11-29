@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-28 08:42:08+00:00",
+    "translation-revision-date": "2026-11-29 09:20:56+00:00",
     "generator": "kk-make-block-json",
     "domain": "koperasikita",
     "locale_data": {
@@ -538,6 +538,51 @@
             ],
             "The card title links to this post or page.": [
                 "Judul kartu menaut ke postingan atau halaman ini."
+            ],
+            "Category": [
+                "Kategori"
+            ],
+            "Font size (px)": [
+                "Ukuran font (px)"
+            ],
+            "Italic": [
+                "Miring"
+            ],
+            "Leave empty to show posts from every category.": [
+                "Kosongkan untuk menampilkan posting dari semua kategori."
+            ],
+            "Leave empty to show posts from every tag.": [
+                "Kosongkan untuk menampilkan posting dari semua tag."
+            ],
+            "Link color": [
+                "Warna tautan"
+            ],
+            "List Column": [
+                "Kolom Daftar"
+            ],
+            "Overrides": [
+                "Penggantian"
+            ],
+            "Role color": [
+                "Warna jabatan"
+            ],
+            "Show Category": [
+                "Tampilkan kategori"
+            ],
+            "Show Clock": [
+                "Tampilkan jam"
+            ],
+            "Show Date": [
+                "Tampilkan tanggal"
+            ],
+            "Tag": [
+                "Tag"
+            ],
+            "Tags": [
+                "Tag"
+            ],
+            "Text color": [
+                "Warna teks"
             ]
         }
     }

@@ -6953,3 +6953,39 @@ msgstr "Menginstal…"
 
 msgid "Installation failed. Please try again."
 msgstr "Instalasi gagal. Silakan coba lagi."
+
+#: src/ts/widget-blocks.ts:1983
+
+msgid "Category"
+msgstr "Kategori"
+
+#: src/ts/widget-blocks.ts:1851
+
+msgid "Leave empty to show posts from every category."
+msgstr "Kosongkan untuk menampilkan posting dari semua kategori."
+
+#: src/ts/widget-blocks.ts:1859
+
+msgid "Leave empty to show posts from every tag."
+msgstr "Kosongkan untuk menampilkan posting dari semua tag."
+
+#: src/ts/widget-blocks.ts:1998
+#: src/ts/widget-blocks.ts:2041
+
+msgid "List Column"
+msgstr "Kolom Daftar"
+
+#: src/ts/widget-blocks.ts:2173
+
+msgid "Overrides"
+msgstr "Penggantian"
+
+#: src/ts/widget-blocks.ts:2026
+
+msgid "Tag"
+msgstr "Tag"
+
+#: src/ts/widget-blocks.ts:1858
+
+msgid "Tags"
+msgstr "Tag"
