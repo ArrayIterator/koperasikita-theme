@@ -1960,6 +1960,24 @@ function buildDefinitions(api: Wp): BlockDef[] {
 			],
 		},
 		{
+			slug: 'title',
+			title: __('KK Title'),
+			description: __('A standalone title for any widget area.'),
+			icon: 'heading',
+			attributes: {
+				title: { type: 'string', default: '' },
+				headerStyle: { type: 'string', default: 'no-border' },
+				marginTop: { type: 'number', default: 0 },
+				marginBottom: { type: 'number', default: 0 },
+			},
+			fields: [
+				{ key: 'title', kind: 'text', label: __('Title') },
+				headerStyleField,
+				marginTopField,
+				marginBottomField,
+			],
+		},
+		{
 			slug: 'category-list-content',
 			title: __('KK Category List Content'),
 			description: __('Posts from one category, in a Featured, Grid, List, Featured Right or List Column layout.'),

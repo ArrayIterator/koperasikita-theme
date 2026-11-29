@@ -256,6 +256,20 @@ final class Blocks
                     'linkColor' => 'link_color',
                 ],
             ],
+            'title' => [
+                'class' => TitleWidget::class,
+                'icon' => 'heading',
+                'title' => __('KK Title', 'koperasikita'),
+                'description' => __('A standalone title for any widget area.', 'koperasikita'),
+                'attributes' => [
+                    'title' => ['type' => 'string', 'default' => ''],
+                    'headerStyle' => ['type' => 'string', 'default' => 'no-border'],
+                ],
+                'map' => [
+                    'title' => 'title',
+                    'headerStyle' => 'header_style',
+                ],
+            ],
             'category-list-content' => [
                 'class' => CategoryListContentWidget::class,
                 'icon' => 'category',

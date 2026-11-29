@@ -19,6 +19,7 @@ use KoperasiKita\Widgets\QuoteWidget;
 use KoperasiKita\Widgets\RecentPostsWidget;
 use KoperasiKita\Widgets\RelatedPostsWidget;
 use KoperasiKita\Widgets\TagListContentWidget;
+use KoperasiKita\Widgets\TitleWidget;
 use KoperasiKita\Widgets\WeatherWidget;
 use KoperasiKita\Widgets\YahooFinanceWidget;
 
@@ -35,6 +36,7 @@ final class Widgets
         register_widget(PagesWidget::class);
         register_widget(NewsletterWidget::class);
         register_widget(QuoteWidget::class);
+        register_widget(TitleWidget::class);
         register_widget(CategoryListContentWidget::class);
         register_widget(TagListContentWidget::class);
         register_widget(CategorySummaryWidget::class);
