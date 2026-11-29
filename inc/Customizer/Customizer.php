@@ -1083,23 +1083,6 @@ final class Customizer
             'priority' => 25,
             'active_callback' => [self::class, 'isLoadMoreMode'],
         ]);
-        self::addSetting(
-            $wpCustomize,
-            'kk_load_more_max_pages',
-            3,
-            static fn ($value) => self::clampInt($value, 0, 10),
-            'refresh'
-        );
-        $wpCustomize->add_control('kk_load_more_max_pages', [
-            'label' => esc_html__('Load More Max Pages', 'koperasikita'),
-            'description' => esc_html__('How many times Load More may load. Each load fetches one more page. After that the link navigates to the next page instead. 0 means unlimited.', 'koperasikita'),
-            'section' => 'koperasikita_accessibility',
-            'type' => 'number',
-            'input_attrs' => ['min' => 0, 'max' => 10],
-            'priority' => 26,
-            'active_callback' => [self::class, 'isLoadMoreMode'],
-        ]);
-
         /* Title / excerpt line clamps: how many lines a post title or
          * excerpt may wrap to in cards and lists before the ellipsis
          * cuts it. Long titles that overflow on small phones (the

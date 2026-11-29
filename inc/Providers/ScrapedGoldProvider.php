@@ -43,7 +43,7 @@ final class ScrapedGoldProvider extends AbstractLiveProvider
 
     public function label(): string
     {
-        return 'Scrapping';
+        return 'Scraping';
     }
 
     public function supports(string $market): bool

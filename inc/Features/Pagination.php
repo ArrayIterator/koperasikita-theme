@@ -99,17 +99,6 @@ final class Pagination
         return in_array($style, ['icon-text', 'icon', 'text'], true) ? $style : 'icon-text';
     }
 
-    /**
-     * How many times Load More may load before the normal numbered
-     * navigation takes over. Each load fetches one more page, from
-     * wherever the reader is - the number counts requests, not
-     * pages. 0 means unlimited.
-     */
-    public static function loadMoreMaxPages(): int
-    {
-        return max(0, min(10, (int) get_theme_mod('kk_load_more_max_pages', 3)));
-    }
-
     public static function archiveLayout(): string
     {
         $layout = (string) get_theme_mod('kk_archive_layout', 'grid');
@@ -194,7 +183,6 @@ final class Pagination
             return;
         }
 
-        $load_more_max = self::loadMoreMaxPages();
         $paged = $query !== null ? (int) $query->get('paged') : (int) get_query_var('paged');
         $paged = max(1, $paged);
 
@@ -211,7 +199,6 @@ final class Pagination
             data-mode="<?php echo esc_attr($mode); ?>"
             data-page="<?php echo esc_attr((string) $paged); ?>"
             data-max-pages="<?php echo esc_attr((string) $max_pages); ?>"
-            data-load-more-max="<?php echo esc_attr((string) $load_more_max); ?>"
             data-loading-style="<?php echo esc_attr(self::loadingStyle()); ?>"
             data-loading-label="<?php esc_attr_e('Loading...', 'koperasikita'); ?>"
             data-per-page="<?php echo esc_attr((string) self::perPage($query)); ?>"

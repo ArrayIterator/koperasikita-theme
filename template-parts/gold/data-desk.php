@@ -183,7 +183,7 @@ if ($brands === []) {
 		$chartW = 640;
 		$chartH = 300;
 		$padL = 56;
-		$padR = 16;
+		$padR = 32;
 		$padT = 24;
 		$padB = 32;
 		$plotW = $chartW - $padL - $padR;

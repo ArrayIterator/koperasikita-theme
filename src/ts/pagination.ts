@@ -9,14 +9,10 @@
  * server-side query. A failed fetch leaves the link enabled so the
  * reader can retry.
  *
- * The cap counts Load More requests, not pages: each click loads
- * one more page, from wherever the reader is, so the cap is
- * reached after that many loads even when the reader started on
- * a later page. Once the cap is reached the click is left alone
- * so it navigates to the next page instead of showing a
- * pagination. When there are no more pages the button hides
- * instead of navigating to a page that does not exist, and a
- * request that answers 404 hides it too.
+ * The link always loads by AJAX while there is a next page: it
+ * never navigates away while visible. Once the last page is
+ * loaded the button hides instead of navigating to a page that
+ * does not exist, and a request that answers 404 hides it too.
  */
 
 export {};
@@ -41,11 +37,9 @@ function initPagination(): void {
 	}
 
 	let maxPages = Math.max(1, Number(loader.getAttribute('data-max-pages') ?? '1') || 1);
-	const loadMoreMaxRequests = Math.max(0, Number(loader.getAttribute('data-load-more-max') ?? '0') || 0);
 	const loadingStyle = loader.getAttribute('data-loading-style') ?? 'icon-text';
 	const loadingLabel = loader.getAttribute('data-loading-label') ?? 'Loading...';
 	let page = Math.max(1, Number(loader.getAttribute('data-page') ?? '1') || 1);
-	let requests = 0;
 	let loading = false;
 
 	const status = loader.querySelector<HTMLElement>('[data-kk-pagination-status]');
@@ -143,13 +137,6 @@ function initPagination(): void {
 		if (loading || page >= maxPages) {
 			return;
 		}
-		/* The cap counts Load More requests, not pages: each click
-		 * loads one more page, from wherever the reader is, so the
-		 * cap is reached after that many loads even when the reader
-		 * started on a later page. */
-		if (loadMoreMaxRequests > 0 && requests >= loadMoreMaxRequests) {
-			return;
-		}
 		if (!button) {
 			return;
 		}
@@ -183,7 +170,6 @@ function initPagination(): void {
 			for (const card of Array.from(cards)) {
 				grid.appendChild(card);
 			}
-			requests += 1;
 			/* The fetched page says which page it is and how many
 			 * there are: trust it over the values page one
 			 * rendered. */
@@ -224,11 +210,6 @@ function initPagination(): void {
 			if (page >= maxPages) {
 				event.preventDefault();
 				finish();
-				return;
-			}
-			/* Cap reached: do not intercept - the link navigates to
-			 * the next page. Otherwise load it by AJAX. */
-			if (loadMoreMaxRequests > 0 && requests >= loadMoreMaxRequests) {
 				return;
 			}
 			event.preventDefault();

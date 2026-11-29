@@ -166,6 +166,14 @@ function applyScheme(scheme: ColorScheme): void {
 
 function initColorScheme(): void {
 	applyScheme(getStoredScheme());
+	// A toggle in another tab of the same session updates this
+	// tab too: without this, tabs opened before the toggle keep
+	// the scheme they loaded with.
+	window.addEventListener('storage', (event) => {
+		if (event.key === SCHEME_KEY) {
+			applyScheme(getStoredScheme());
+		}
+	});
 	$all<HTMLButtonElement>('[data-kk-scheme-toggle]').forEach((toggle) => {
 		toggle.addEventListener('click', () => {
 			const current = getStoredScheme();

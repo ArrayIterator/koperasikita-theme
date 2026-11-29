@@ -111,7 +111,7 @@ if ($dateLineOverride !== '') {
 $chartW = 560;
 $chartH = 260;
 $padL = 48;
-$padR = 16;
+$padR = 32;
 $padT = 28;
 $padB = 32;
 $plotW = $chartW - $padL - $padR;
@@ -242,35 +242,43 @@ $polyline = implode(' ', array_map(static fn(array $c): string => number_format(
 				<p class="kk-data-desk-stat-value">
 					<?php echo $price !== null ? esc_html(Markets::formatPrice($price, $currency)) : '&mdash;'; ?>
 				</p>
-				<p class="kk-data-desk-stat-note"<?php echo $editable ? ' data-kk-stat-field="sell-sub"' : ''; ?>>
-					<?php if ($sellSub !== null) : ?>
-						<?php
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- replacePlaceholders escapes the literal text; the only markup is the {zone} span and the {arrow} / {delta} direction spans.
-						echo $sellSub;
-						?>
-					<?php elseif ($placeholders['percent'] === 'period' && $price !== null && $points !== [] && isset($data['week_change']) && $data['week_change'] !== null) : ?>
-						<span class="kk-market-change <?php echo (float) $data['week_change'] >= 0 ? 'kk-market-change-up' : 'kk-market-change-down'; ?>">
-							<?php
-							echo (float) $data['week_change'] >= 0 ? '&uarr; ' : '&darr; ';
-							echo esc_html(Markets::formatPrice(abs($price - (float) $points[0]['price']), $currency));
-							?>
-						</span> <?php
+				<?php
+				// The sell note's accessible name is the same text,
+				// pinned as an aria-label: the space after the
+				// direction span is leading whitespace of a text
+				// node, which some accessible-text readers drop,
+				// so the note can read as "Rp0dari". The label
+				// keeps the space in the accessible name.
+				if ($sellSub !== null) {
+					$sellNoteHtml = $sellSub;
+				} elseif ($placeholders['percent'] === 'period' && $price !== null && $points !== [] && isset($data['week_change']) && $data['week_change'] !== null) {
+					$sellNoteHtml = sprintf(
+						'<span class="kk-market-change %s">%s %s</span> %s',
+						(float) $data['week_change'] >= 0 ? 'kk-market-change-up' : 'kk-market-change-down',
+						(float) $data['week_change'] >= 0 ? '&uarr;' : '&darr;',
+						esc_html(Markets::formatPrice(abs($price - (float) $points[0]['price']), $currency)),
 						/* translators: %s: whole-period change in percent. The space after the span is the separator between the amount and this text - a literal character here, not template indentation, so the note can never lose it. */
-						printf(esc_html__('dari awal periode (%s)', 'koperasikita'), esc_html(Markets::formatChange((float) $data['week_change'])));
-						?>
-					<?php elseif (isset($data['change']) && $data['change'] !== null && isset($data['change_abs']) && $data['change_abs'] !== null) : ?>
-						<span class="kk-market-change <?php echo (float) $data['change'] >= 0 ? 'kk-market-change-up' : 'kk-market-change-down'; ?>">
-							<?php
-							echo (float) $data['change'] >= 0 ? '&uarr; ' : '&darr; ';
-							echo esc_html(Markets::formatPrice(abs((float) $data['change_abs']), $currency));
-							?>
-						</span> <?php
+						sprintf(esc_html__('dari awal periode (%s)', 'koperasikita'), esc_html(Markets::formatChange((float) $data['week_change'])))
+					);
+				} elseif (isset($data['change']) && $data['change'] !== null && isset($data['change_abs']) && $data['change_abs'] !== null) {
+					$sellNoteHtml = sprintf(
+						'<span class="kk-market-change %s">%s %s</span> %s',
+						(float) $data['change'] >= 0 ? 'kk-market-change-up' : 'kk-market-change-down',
+						(float) $data['change'] >= 0 ? '&uarr;' : '&darr;',
+						esc_html(Markets::formatPrice(abs((float) $data['change_abs']), $currency)),
 						/* translators: %s: day change in percent. The space after the span is the separator between the amount and this text - a literal character here, not template indentation, so the note can never lose it. */
-						printf(esc_html__('dari kemarin (%s)', 'koperasikita'), esc_html(Markets::formatChange((float) $data['change'])));
-						?>
-					<?php else : ?>
-						&mdash;
-					<?php endif; ?>
+						sprintf(esc_html__('dari kemarin (%s)', 'koperasikita'), esc_html(Markets::formatChange((float) $data['change'])))
+					);
+				} else {
+					$sellNoteHtml = '&mdash;';
+				}
+				$sellNoteText = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(wp_strip_all_tags($sellNoteHtml), ENT_QUOTES, 'UTF-8')));
+				?>
+				<p class="kk-data-desk-stat-note"<?php echo $editable ? ' data-kk-stat-field="sell-sub"' : ''; ?><?php echo $sellNoteText !== '' ? ' aria-label="' . esc_attr($sellNoteText) . '"' : ''; ?>>
+					<?php
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- replacePlaceholders escapes the literal text; the only markup is the {zone} span and the {arrow} / {delta} direction spans.
+					echo $sellNoteHtml;
+					?>
 				</p>
 			</div>
 			<?php endif; ?>
