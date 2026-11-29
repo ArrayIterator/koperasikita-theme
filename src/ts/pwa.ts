@@ -52,19 +52,33 @@ async function registerServiceWorker(): Promise<void> {
 	}
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+const ready = (fn: () => unknown): void => {
+	if (document.readyState === 'interactive' || document.readyState === 'complete') {
+		queueMicrotask(fn);
+		return;
+	}
+	document.addEventListener('DOMContentLoaded', () => fn(), { once: true });
+};
+
+ready(() => {
 	if (getKkData().isPwaEnabled === false) {
 		return;
 	}
-	window.addEventListener('appinstalled', () => {
-		const wrap = document.querySelector('[data-kk-pwa-button]');
-		if (wrap instanceof HTMLElement) {
-			wrap.hidden = true;
-		}
-		const button = document.querySelector('#kk-pwa-install');
-		if (button instanceof HTMLButtonElement) {
-			button.hidden = true;
-		}
-	});
+
+	window.addEventListener(
+		'appinstalled',
+		() => {
+			const wrap = document.querySelector('[data-kk-pwa-button]');
+			if (wrap instanceof HTMLElement) {
+				wrap.hidden = true;
+			}
+			const button = document.querySelector('#kk-pwa-install');
+			if (button instanceof HTMLButtonElement) {
+				button.hidden = true;
+			}
+		},
+		{ once: true }
+	);
+
 	void registerServiceWorker();
 });
