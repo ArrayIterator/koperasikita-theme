@@ -57,9 +57,10 @@ function $all<T extends Element>(selector: string, root: ParentNode = document):
  * slides vary in height (brand + price + meta + an optional Updated
  * line, wrapping by width), so the step is the first slide's height
  * plus the track gap, read from the computed style, and the viewport
- * height is the bottom edge of the second slide, so exactly two
- * slides show. Both are re-measured on resize and on window load
- * (a late webfont can change the slide height).
+ * height is the bottom edge of the last visible slide, so exactly
+ * the configured number of slides show. Both are re-measured on
+ * resize and on window load (a late webfont can change the slide
+ * height).
  */
 function initGoldSlider(slider: HTMLElement): void {
 	const track = slider.querySelector<HTMLElement>('.kk-gold-slides');
@@ -83,11 +84,9 @@ function initGoldSlider(slider: HTMLElement): void {
 	const style = slider.dataset.style ?? 'vertical-carousel';
 	const vertical = style === 'vertical-carousel';
 	const parsedPerView = Number(slider.dataset.itemsPerView ?? 1);
-	const perView = vertical
-		? 2
-		: Number.isFinite(parsedPerView)
-			? Math.max(1, Math.min(3, Math.floor(parsedPerView)))
-			: 1;
+	const perView = Number.isFinite(parsedPerView)
+		? Math.max(1, Math.min(3, Math.floor(parsedPerView)))
+		: 1;
 	const cloneCount = Math.min(perView, total);
 	const autoplay = slider.dataset.autoplay !== '0';
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,7 +109,15 @@ function initGoldSlider(slider: HTMLElement): void {
 			step = slides[0].offsetHeight + gap;
 			if (viewport !== null) {
 				viewport.style.maxHeight = 'none';
-				viewport.style.height = `${slides[0].offsetHeight + gap + slides[1].offsetHeight}px`;
+				const visible = Math.min(perView, total);
+				let height = 0;
+				for (let i = 0; i < visible; i++) {
+					height += slides[i].offsetHeight;
+					if (i > 0) {
+						height += gap;
+					}
+				}
+				viewport.style.height = `${height}px`;
 			}
 		} else {
 			step = slides[0].offsetWidth + gap;
