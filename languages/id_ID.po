@@ -3964,6 +3964,16 @@ msgstr "Tampilkan Menu Seluler"
 msgid "Icon Size"
 msgstr "Ukuran Ikon"
 
+#: inc/Customizer/Customizer.php:1413
+
+msgid "Custom Menu Icon"
+msgstr "Ikon Menu Kustom"
+
+#: inc/Customizer/Customizer.php:1414
+
+msgid "Choose the icon for the mobile menu button. Menu is the default hamburger."
+msgstr "Pilih ikon untuk tombol menu seluler. Menu adalah hamburger default."
+
 #: inc/Customizer/Customizer.php:1210
 
 msgid "Maximum Menu Count"

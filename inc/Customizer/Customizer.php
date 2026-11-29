@@ -1425,6 +1425,30 @@ final class Customizer
             'active_callback' => [self::class, 'isMobileMenuDisplayed'],
         ]);
 
+        /* Which icon the mobile menu button uses. A plain select (not
+         * the menu icon picker) is the Customizer-friendly shape,
+         * like the pagination Prev / Next icon pickers; 'menu' is the
+         * hamburger. The choices are every built-in icon name. */
+        $menu_icons = [];
+        foreach ( \KoperasiKita\Icons\Icon::names() as $icon_name ) {
+            $menu_icons[ $icon_name ] = ucwords( str_replace( '-', ' ', $icon_name ) );
+        }
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_menu_icon',
+            'menu',
+            [self::class, 'sanitizeMobileMenuIcon'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_menu_icon', [
+            'label' => esc_html__('Custom Menu Icon', 'koperasikita'),
+            'description' => esc_html__('Choose the icon for the mobile menu button. Menu is the default hamburger.', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'type' => 'select',
+            'choices' => $menu_icons,
+            'active_callback' => [self::class, 'isMobileMenuDisplayed'],
+        ]);
+
         self::addSetting(
             $wpCustomize,
             'kk_mobile_menu_max_count',
@@ -3066,6 +3090,13 @@ final class Customizer
         $allowed = ['chevrons-left', 'chevron-left', 'arrow-left', 'arrow-left-circle', 'prev', 'chevrons-right', 'chevron-right', 'arrow-right', 'arrow-right-circle', 'next'];
 
         return in_array($value, $allowed, true) ? (string) $value : 'chevrons-left';
+    }
+
+    public static function sanitizeMobileMenuIcon(mixed $value): string
+    {
+        $allowed = \KoperasiKita\Icons\Icon::names();
+
+        return in_array($value, $allowed, true) ? (string) $value : 'menu';
     }
 
     public static function sanitizeLoadMoreLoadingStyle(mixed $value): string

@@ -29,7 +29,19 @@
 <div class="kk-nav-wrap">
 	<div class="kk-shell kk-nav-inner">
 		<button type="button" class="kk-icon-button kk-menu-toggle" id="kk-menu-toggle" aria-label="<?php esc_attr_e( 'Open menu', 'koperasikita' ); ?>" aria-expanded="false" aria-controls="kk-primary-nav">
-			<?php echo \KoperasiKita\Icons\Icon::svg( 'menu', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php
+			// The menu button icon is a Customizer choice (Mobile Menu ->
+			// Custom Menu Icon); 'menu' is the hamburger, as before. The
+			// icon is sized by the Icon Size setting.
+			$menu_icon = (string) get_theme_mod( 'kk_mobile_menu_icon', 'menu' );
+			if ( ! \KoperasiKita\Icons\Icon::exists( $menu_icon ) ) {
+				$menu_icon = 'menu';
+			}
+			echo \KoperasiKita\Icons\Icon::svg(
+				$menu_icon,
+				\KoperasiKita\Customizer\Customizer::clampInt( get_theme_mod( 'kk_mobile_menu_icon_size', 18 ), 16, 32 )
+			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			?>
 		</button>
 		<?php
 		// Mobile sticky-bar logo (mobile only, CSS-gated): the
