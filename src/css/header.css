@@ -199,10 +199,6 @@ html[data-kk-scheme="system"] .kk-icon-monitor {
 	color: var(--kk-ink);
 }
 
-.kk-brand-mark--logo:hover .kk-site-title {
-	color: var(--kk-green, #0B6B3A);
-}
-
 .kk-site-tagline {
 	font-size: 14px;
 	color: var(--kk-muted);
