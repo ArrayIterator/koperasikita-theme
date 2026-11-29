@@ -8,6 +8,19 @@
 ?>
 </main><!-- #kk-main -->
 
+<?php
+// Before Footer widget area: full-width strip directly before the
+// footer, above the footer columns. Shown on every page. Renders
+// nothing when empty.
+if ( is_active_sidebar( 'kk-before-footer' ) ) :
+	?>
+	<div class="kk-shell kk-widget-area kk-widget-area--before-footer">
+		<?php dynamic_sidebar( 'kk-before-footer' ); ?>
+	</div>
+	<?php
+endif;
+?>
+
 <footer class="kk-site-footer">
 	<div class="kk-shell">
 		<?php if ( is_active_sidebar( 'kk-footer-1' ) || is_active_sidebar( 'kk-footer-2' ) || is_active_sidebar( 'kk-footer-3' ) ) : ?>

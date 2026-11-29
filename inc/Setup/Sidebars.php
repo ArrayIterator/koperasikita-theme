@@ -112,6 +112,12 @@ final class Sidebars
                 esc_html__('Home Bottom', 'koperasikita'),
                 esc_html__('Homepage, full-width strip at the bottom of the page, directly after the homepage layout. Renders on paginated front pages too.', 'koperasikita'),
             ],
+            // Before Footer: full-width strip directly before the
+            // footer, above the footer columns. Shown on every page.
+            'kk-before-footer' => [
+                esc_html__('Before Footer', 'koperasikita'),
+                esc_html__('Full-width strip directly before the footer, above the footer columns. Shown on every page.', 'koperasikita'),
+            ],
             // Footer columns: one widget area per footer column. When
             // a column's area is empty the footer falls back to its
             // built-in content (logo + site name, Footer menu,
