@@ -20,6 +20,16 @@ final class ThemeSupport
         add_theme_support('selective-refresh-widgets');
         add_theme_support('responsive-embeds');
 
+        // The post / page editor canvas gets the theme's article
+        // typography from editor.css (see the post-editor section
+        // there). Declaring support is the WP signal that the theme
+        // styles the editor; there is no add_editor_style() call -
+        // the built file name is hashed (Vite manifest), and the
+        // kk-editor bundle already reaches the iframe through the
+        // blocks' editor_style handle (Widgets\Blocks), so calling
+        // it would load the same bundle twice in the canvas.
+        add_theme_support('editor-styles');
+
         add_theme_support('custom-logo', [
             'flex-width' => true,
             'flex-height' => true,

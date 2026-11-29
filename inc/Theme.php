@@ -65,6 +65,7 @@ final class Theme
         add_action('customize_preview_init', [Enqueue::class, 'registerCustomizerPreview']);
         add_action('enqueue_block_editor_assets', [Enqueue::class, 'registerBlockEditor']);
         add_action('enqueue_block_editor_assets', [Enqueue::class, 'dequeueCanvasBundleFromOuterPage'], 20);
+        add_filter('block_editor_settings_all', [Enqueue::class, 'editorCanvasSettings']);
         add_action('wp_enqueue_scripts', [Customizer::class, 'outputPaletteOverrides'], 20);
         add_action('wp_enqueue_scripts', [Customizer::class, 'outputTypographySizeOverrides'], 20);
         add_action('wp_enqueue_scripts', [Customizer::class, 'outputClampOverrides'], 20);

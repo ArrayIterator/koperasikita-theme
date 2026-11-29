@@ -1193,4 +1193,28 @@ final class Enqueue
     {
         wp_dequeue_style('kk-editor');
     }
+
+    /**
+     * Editor canvas: the article body in the canvas reads
+     * --article-font-size, but the canvas has no <article> element
+     * for the server to set it on (ArticleFontSize sets it on the
+     * frontend article from the kk_single_font_size Customizer
+     * setting). Without this, a site whose admin picked a different
+     * article size would see the editor disagree with the frontend
+     * - the CSS fallback is only the 16px default. The block editor
+     * loads `styles` from these settings into the iframe, so the
+     * live default travels with it.
+     *
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     */
+    public static function editorCanvasSettings(array $settings): array
+    {
+        $size = \KoperasiKita\Features\ArticleFontSize::defaultSize();
+        $settings['styles'][] = [
+            'css' => sprintf('.editor-styles-wrapper{--article-font-size:%dpx}', $size),
+        ];
+
+        return $settings;
+    }
 }

@@ -35,6 +35,15 @@
    setting, and the theme default is light - so the dark palette is
    forced back to the light tokens even if the editor document
    carries a dark scheme attribute.
+
+   The post / page editor section at the bottom is the other half:
+   the theme has no theme.json and no $content_width, so without
+   it the post editor falls back to core's 650px column and core's
+   title/body sizes, and the post looks nothing like the frontend
+   single article. Those rules mirror .kk-article-title and
+   .kk-entry-content (content.css) onto the canvas title and blocks,
+   scoped to the post/page editor's root container so the widgets
+   editor keeps its own width.
    */
 
 @import './app.css';
@@ -157,4 +166,137 @@ html[data-color-scheme="system"] {
 
 .kk-widget-block-canvas .widget ul li:last-child {
 	border-bottom: 0;
+}
+
+/* Post / page editor canvas: the title and the article body match
+ * the frontend single article (single.php: .kk-article-title,
+ * .kk-entry-content in content.css). Without these the canvas
+ * falls back to core's 650px column and core's title/body sizes,
+ * so a post looks nothing like the article it becomes.
+ *
+ * Scoping: `.editor-styles-wrapper > .is-root-container` is the
+ * post/page editor's block list - a direct child of the canvas
+ * wrapper. The widgets editor nests its root container inside the
+ * widget-area wrapper, so these rules never touch widget previews
+ * (their width and type stay as the widget section above sets
+ * them). Every rule is canvas-scoped, so nothing here can restyle
+ * the outer admin page either. */
+.editor-styles-wrapper .editor-post-title__block,
+.editor-styles-wrapper .wp-block-post-title,
+.editor-styles-wrapper > .is-root-container > .wp-block:not([data-align="wide"]):not([data-align="full"]) {
+	/* The desktop article column: shell minus sidebar minus the
+	 * layout gap minus the shell's side padding (24px a side at
+	 * desktop width). A max-width, so a narrower canvas just fills
+	 * the available width, like the frontend below 1024px where the
+	 * sidebar grid collapses. The WP 7.1 core default is also 840px,
+	 * so this changes nothing visible today - it pins the width to
+	 * the theme tokens instead of relying on the core default, so
+	 * the editor follows if the shell or sidebar ever changes. The
+	 * .wp-block-post-title selector is the WP 7 title: the title
+	 * input itself carries the block classes (there is no
+	 * .editor-post-title__block wrapper anymore); the first selector
+	 * keeps older WP versions capped the same way. */
+	max-width: calc(var(--kk-shell-max, 1240px) - var(--kk-sidebar-width, 320px) - var(--kk-gap-xl, 32px) - 48px);
+}
+
+/* Post title: the .kk-article-title treatment (serif, the single
+ * title size, ink). The .wp-block-post-title selector covers the
+ * title block where the editor renders the title as a block. */
+.editor-styles-wrapper .editor-post-title__block .editor-post-title__input,
+.editor-styles-wrapper .wp-block-post-title {
+	font-family: var(--kk-serif);
+	font-size: var(--kk-single-title-size, 40px);
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--kk-ink);
+	overflow-wrap: break-word;
+}
+
+/* Article body: the .kk-entry-content treatment (16px, 1.75).
+ * --article-font-size is set on the frontend article from the
+ * kk_single_font_size Customizer setting (ArticleFontSize, default
+ * 16px); the editor canvas has no <article> element, so the live
+ * value is injected there by Enqueue::editorCanvasSettings and the
+ * fallback below is that same default. */
+.editor-styles-wrapper > .is-root-container .wp-block-paragraph {
+	font-family: var(--kk-sans);
+	font-size: var(--article-font-size, 16px);
+	line-height: 1.75;
+	color: var(--kk-ink);
+}
+
+/* Headings: the base serif treatment, with the frontend's sizes -
+ * content.css sets no explicit heading size, so the frontend reads
+ * the browser defaults against the article body size; the calc()
+ * reproduces exactly that (h2 1.5em, h3 1.17em, h4 1em). */
+.editor-styles-wrapper > .is-root-container h2.wp-block-heading,
+.editor-styles-wrapper > .is-root-container h3.wp-block-heading,
+.editor-styles-wrapper > .is-root-container h4.wp-block-heading {
+	font-family: var(--kk-serif);
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--kk-ink);
+	margin-top: 1.5em;
+}
+
+.editor-styles-wrapper > .is-root-container h2.wp-block-heading {
+	font-size: calc(var(--article-font-size, 16px) * 1.5);
+}
+
+.editor-styles-wrapper > .is-root-container h3.wp-block-heading {
+	font-size: calc(var(--article-font-size, 16px) * 1.17);
+}
+
+.editor-styles-wrapper > .is-root-container h4.wp-block-heading {
+	font-size: var(--article-font-size, 16px);
+}
+
+/* Lists, quote, code and images: the .kk-entry-content rules. */
+.editor-styles-wrapper > .is-root-container .wp-block-list {
+	list-style: revert;
+	padding-left: 24px;
+}
+
+.editor-styles-wrapper > .is-root-container .wp-block-quote {
+	border-left: 3px solid var(--kk-gold, #C9962E);
+	padding-left: 16px;
+	color: var(--kk-muted);
+	font-style: italic;
+}
+
+.editor-styles-wrapper > .is-root-container .wp-block-preformatted,
+.editor-styles-wrapper > .is-root-container .wp-block-code {
+	max-width: 100%;
+	overflow-x: auto;
+	padding: 16px;
+	border: 1px solid var(--kk-border, #E6E3DE);
+	border-radius: var(--kk-radius);
+	background: var(--kk-surface, #F7F7F5);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.editor-styles-wrapper > .is-root-container .wp-block-preformatted code,
+.editor-styles-wrapper > .is-root-container .wp-block-code code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font-size: inherit;
+	overflow-wrap: normal;
+	word-break: normal;
+}
+
+.editor-styles-wrapper > .is-root-container .wp-block-paragraph code {
+	padding: 0.15em 0.4em;
+	border-radius: var(--kk-radius);
+	background: var(--kk-surface, #F7F7F5);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: 0.875em;
+	overflow-wrap: break-word;
+	word-break: break-word;
+}
+
+.editor-styles-wrapper > .is-root-container .wp-block-image img {
+	border-radius: var(--kk-radius);
 }
