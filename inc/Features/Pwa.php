@@ -713,7 +713,7 @@ final class Pwa
      */
     private static function cacheName(): string
     {
-        $version = defined('KK_VERSION') ? (string) KK_VERSION : '1.0.3';
+        $version = defined('KK_VERSION') ? (string) KK_VERSION : '1.0.4';
 
         return 'koperasikita-' . $version;
     }
