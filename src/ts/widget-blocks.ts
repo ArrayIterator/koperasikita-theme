@@ -2134,6 +2134,7 @@ function buildDefinitions(api: Wp): BlockDef[] {
 						{ value: 'vertical-carousel', label: __('Vertical Carousel') },
 						{ value: 'horizontal-carousel', label: __('Horizontal Carousel') },
 						{ value: 'slider-horizontal', label: __('Slider Horizontal') },
+						{ value: 'card-horizontal', label: __('Card Horizontal') },
 					],
 				},
 				{

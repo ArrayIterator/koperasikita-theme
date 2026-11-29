@@ -72,6 +72,10 @@
 	--kk-gold-border: var(--kk-border);
 	--kk-gold-green: var(--kk-green);
 	--kk-gold-surface-muted: var(--kk-surface-muted, #f2f2f2);
+	/* Initials mark: dark gold on a light card (bright gold is
+	 * only 2.66:1 on white); the dark card and the dark scheme
+	 * use the bright gold instead, below. */
+	--kk-gold-mark: var(--kk-gold-dark);
 }
 
 .kk-gold-slider--dark {
@@ -81,6 +85,7 @@
 	--kk-gold-border: #1e3d2c;
 	--kk-gold-green: var(--kk-green-light);
 	--kk-gold-surface-muted: rgb(255 255 255 / 0.08);
+	--kk-gold-mark: var(--kk-gold);
 }
 
 .kk-gold-slider--light {
@@ -90,6 +95,13 @@
 	--kk-gold-border: #e6e3de;
 	--kk-gold-green: #0b6b3a;
 	--kk-gold-surface-muted: #f2f2f2;
+	--kk-gold-mark: var(--kk-gold-dark);
+}
+
+/* Auto in the dark scheme: the card is dark, so the mark is the
+ * bright gold. The forced styles above already set their own. */
+html[data-color-scheme="dark"] .kk-gold-slider:not(.kk-gold-slider--dark):not(.kk-gold-slider--light) {
+	--kk-gold-mark: var(--kk-gold);
 }
 
 .kk-gold-slider--vertical-carousel.kk-gold-slider--dark,
@@ -267,6 +279,141 @@
 
 .kk-gold-slider--slider-horizontal[data-items-per-view="3"] .kk-gold-slide {
 	flex-basis: calc((100% - 24px) / 3);
+}
+
+/* Gold card horizontal: one brand per card, sideways. The card is
+   a row: a circular initials mark, then brand + price + buyback,
+   with the change as a pill badge at the top right. One card
+   mostly visible with a peek of the next at 1 item per view; 2 or 3
+   items share the row equally, like the other horizontal styles.
+   The brand is a single line with an ellipsis: the middle column
+   has min-width 0 so it can actually shrink, and a long name
+   truncates instead of wrapping. The dots sit left and the nav
+   buttons right; the active dot stretches into a gold pill. */
+.kk-gold-slider--card-horizontal .kk-gold-slides {
+	display: flex;
+	gap: 12px;
+	transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+	will-change: transform;
+	padding: 2px 2px 8px;
+}
+
+.kk-gold-slider--card-horizontal .kk-gold-slide {
+	flex: 0 0 78%;
+	/* The card's row (nowrap brand + price + badge) has a wide
+	 * min-content; without this the slide's automatic minimum
+	 * holds it open past its basis at 3 per view and on mobile,
+	 * so the row never shares equally. */
+	min-width: 0;
+	padding: 0;
+	text-align: left;
+}
+
+.kk-gold-slider--card-horizontal[data-items-per-view="2"] .kk-gold-slide {
+	flex-basis: calc((100% - 12px) / 2);
+}
+
+.kk-gold-slider--card-horizontal[data-items-per-view="3"] .kk-gold-slide {
+	flex-basis: calc((100% - 24px) / 3);
+}
+
+.kk-gold-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px;
+	color: var(--kk-gold-ink);
+	background: var(--kk-gold-bg);
+	border: 1px solid var(--kk-gold-border);
+	border-radius: var(--kk-radius);
+}
+
+.kk-gold-slider--card-horizontal .kk-gold-slide.is-active .kk-gold-card {
+	border-color: var(--kk-gold, #c9962e);
+}
+
+.kk-gold-logo {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border: 1.5px solid var(--kk-gold-mark);
+	border-radius: 50%;
+	color: var(--kk-gold-mark);
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+.kk-gold-card-main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.kk-gold-card .kk-gold-brand {
+	margin: 0 0 2px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--kk-gold-ink);
+}
+
+.kk-gold-card .kk-gold-price {
+	margin: 0 0 4px;
+	font-size: 20px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.kk-gold-buyback {
+	margin: 0;
+	font-size: 12px;
+	color: var(--kk-gold-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.kk-gold-buyback .kk-gold-spread {
+	margin-left: 8px;
+}
+
+/* Change badge: a pill, green for up and red for down. An empty
+   badge (no day change yet) hides so the card never shows a
+   blank pill; the live refresh fills it when a change arrives. */
+.kk-gold-card .kk-market-change {
+	flex: 0 0 auto;
+	padding: 3px 8px;
+	border-radius: 999px;
+	font-size: 12px;
+}
+
+.kk-gold-card .kk-market-change:empty {
+	display: none;
+}
+
+.kk-gold-card .kk-market-change-up {
+	background: var(--kk-success);
+	color: #fff;
+}
+
+.kk-gold-card .kk-market-change-down {
+	background: var(--kk-error);
+	color: #fff;
+}
+
+.kk-gold-slider--card-horizontal .kk-widget-dots {
+	order: -1;
+	margin-right: auto;
+}
+
+.kk-gold-slider--card-horizontal .kk-widget-dot.is-active::after {
+	width: 20px;
+	border-radius: 999px;
 }
 
 /* Markets vertical slider

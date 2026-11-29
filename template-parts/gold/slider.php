@@ -3,7 +3,9 @@
  * Gold slider: one slide per priced brand, auto-scrolling.
  *
  * The widget picks the layout: vertical carousel, horizontal
- * carousel, or a full-width horizontal slider.
+ * carousel, a full-width horizontal slider, or horizontal cards
+ * (a sideways card per brand: initials mark, brand, price,
+ * buyback + spread, and a change badge).
  *
  * Expects $args['brands'] as array<string, \KoperasiKita\Providers\MarketPrice>
  * keyed by brand slug. Brands without a saved snapshot price are never
@@ -22,7 +24,7 @@ $brands = isset($args['brands']) && is_array($args['brands']) ? $args['brands'] 
 // The widget passes these sanitized already; the lists are repeated
 // here so a direct render with a bad value still falls back instead
 // of printing an unknown style class.
-$style = isset($args['style']) && in_array($args['style'], ['vertical-carousel', 'horizontal-carousel', 'slider-horizontal'], true)
+$style = isset($args['style']) && in_array($args['style'], ['vertical-carousel', 'horizontal-carousel', 'slider-horizontal', 'card-horizontal'], true)
     ? $args['style']
     : 'vertical-carousel';
 $colorStyle = isset($args['color_style']) && in_array($args['color_style'], ['auto', 'dark', 'light'], true)
@@ -56,13 +58,34 @@ if ($colorStyle === 'dark') {
 		<ul class="kk-gold-slides">
 			<?php $index = 0; ?>
 			<?php foreach ($brands as $slug => $price) : ?>
+				<?php
+				// Spread is the buyback gap as a share of the sell
+				// price; only a buyback below the sell price has one.
+				$spread = ($price->buyback !== null && $price->buyback > 0 && $price->price !== null && $price->buyback < $price->price)
+					? ($price->price - $price->buyback) / $price->price * 100
+					: null;
+				?>
 				<li class="kk-gold-slide<?php echo $index === 0 ? ' is-active' : ''; ?>" data-kk-gold-slide data-kk-symbol="<?php echo esc_attr((string) $slug); ?>"<?php echo $price->provider !== '' ? ' data-kk-provider="' . esc_attr($price->provider) . '" title="' . esc_attr(sprintf(__('Source: %s', 'koperasikita'), \KoperasiKita\Features\Gold::providerLabel($price->provider))) . '"' : ''; ?>>
-					<p class="kk-gold-brand"><?php echo esc_html($price->label); ?></p>
-					<p class="kk-gold-price" data-kk-price><?php echo esc_html(Markets::formatPrice((float) $price->price, $price->currency)); ?></p>
-					<p class="kk-gold-meta">
-						<span><?php esc_html_e('per gram', 'koperasikita'); ?></span>
-						<span class="kk-market-change<?php echo $price->change !== null ? ($price->change >= 0 ? ' kk-market-change-up' : ' kk-market-change-down') : ''; ?>" data-kk-change><?php echo $price->change !== null ? esc_html(Markets::formatChange($price->change)) : ''; ?></span>
-					</p>
+					<?php if ($style === 'card-horizontal') : ?>
+						<div class="kk-gold-card">
+							<span class="kk-gold-logo" aria-hidden="true"><?php echo esc_html(\KoperasiKita\Features\Gold::initials($price->label)); ?></span>
+							<div class="kk-gold-card-main">
+								<p class="kk-gold-brand"><?php echo esc_html($price->label); ?></p>
+								<p class="kk-gold-price" data-kk-price><?php echo esc_html(Markets::formatPrice((float) $price->price, $price->currency)); ?></p>
+								<?php if ($price->buyback !== null && $price->buyback > 0) : ?>
+									<p class="kk-gold-buyback"><?php esc_html_e('Buyback', 'koperasikita'); ?> <span data-kk-buyback><?php echo esc_html(Markets::formatPrice($price->buyback, $price->currency)); ?></span><?php if ($spread !== null) : ?><span class="kk-gold-spread"><?php esc_html_e('Spread', 'koperasikita'); ?> <span data-kk-spread><?php echo esc_html(number_format($spread, 1, ',', '.') . '%'); ?></span></span><?php endif; ?></p>
+								<?php endif; ?>
+							</div>
+							<span class="kk-market-change kk-gold-badge<?php echo $price->change !== null ? ($price->change >= 0 ? ' kk-market-change-up' : ' kk-market-change-down') : ''; ?>" data-kk-change><?php echo $price->change !== null ? esc_html(Markets::formatChange($price->change)) : ''; ?></span>
+						</div>
+					<?php else : ?>
+						<p class="kk-gold-brand"><?php echo esc_html($price->label); ?></p>
+						<p class="kk-gold-price" data-kk-price><?php echo esc_html(Markets::formatPrice((float) $price->price, $price->currency)); ?></p>
+						<p class="kk-gold-meta">
+							<span><?php esc_html_e('per gram', 'koperasikita'); ?></span>
+							<span class="kk-market-change<?php echo $price->change !== null ? ($price->change >= 0 ? ' kk-market-change-up' : ' kk-market-change-down') : ''; ?>" data-kk-change><?php echo $price->change !== null ? esc_html(Markets::formatChange($price->change)) : ''; ?></span>
+						</p>
+					<?php endif; ?>
 					<?php if ($price->updated > 0) : ?>
 						<p class="kk-gold-updated">
 							<?php

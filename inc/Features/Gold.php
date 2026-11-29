@@ -510,4 +510,27 @@ final class Gold
 
         return is_string($url) ? $url : '';
     }
+
+    /**
+     * Initials for a brand label, for the circular mark in the
+     * card style: the first letter of each of the first two words,
+     * or the first two letters of a single word. Parentheticals are
+     * dropped, so "Emasku (HRTA GOLD)" reads "EM" and "Galeri 24"
+     * reads "G2".
+     */
+    public static function initials(string $label): string
+    {
+        $label = trim((string) preg_replace('/\([^)]*\)/', '', $label));
+        $words = preg_split('/\s+/', $label, -1, PREG_SPLIT_NO_EMPTY);
+
+        if ($words === false || $words === []) {
+            return '';
+        }
+
+        if (count($words) === 1) {
+            return strtoupper(mb_substr($words[0], 0, 2));
+        }
+
+        return strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1));
+    }
 }

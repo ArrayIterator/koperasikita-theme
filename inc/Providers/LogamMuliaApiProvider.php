@@ -208,6 +208,9 @@ final class LogamMuliaApiProvider extends AbstractLiveProvider
                     'price' => $row['sell_price'],
                     'change' => null,
                     'updated' => $row['fetched_at'],
+                    // The table stores the buyback beside the sell
+                    // price, so it rides along to the widget.
+                    'buyback' => $row['buyback_price'] ?? null,
                 ];
             }
 

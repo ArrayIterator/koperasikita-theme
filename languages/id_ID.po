@@ -1098,6 +1098,11 @@ msgstr "Slider Horizontal"
 
 #: inc/Widgets/GoldWidget.php src/ts/widget-blocks.ts
 
+msgid "Card Horizontal"
+msgstr "Kartu Horizontal"
+
+#: inc/Widgets/GoldWidget.php src/ts/widget-blocks.ts
+
 msgid "Slider style"
 msgstr "Gaya Slider"
 
@@ -1642,6 +1647,16 @@ msgstr "Diperbarui %s"
 
 msgid "per gram"
 msgstr "per gram"
+
+#: template-parts/gold/slider.php
+
+msgid "Buyback"
+msgstr "Buyback"
+
+#: template-parts/gold/slider.php
+
+msgid "Spread"
+msgstr "Spread"
 
 #: template-parts/header/site-nav.php
 

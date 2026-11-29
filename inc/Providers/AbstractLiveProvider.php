@@ -370,6 +370,12 @@ abstract class AbstractLiveProvider implements MarketPriceProvider
                 : null;
             $updated = isset($entry['updated']) ? (int) $entry['updated'] : time();
 
+            // A buyback rides along when the row carries one (the gold
+            // providers record it); any other market just has none.
+            $buyback = isset($entry['buyback']) && is_numeric($entry['buyback']) && (float) $entry['buyback'] > 0
+                ? (float) $entry['buyback']
+                : null;
+
             $prices[$symbol] = new MarketPrice(
                 $market,
                 $symbol,
@@ -377,7 +383,9 @@ abstract class AbstractLiveProvider implements MarketPriceProvider
                 $price,
                 $change,
                 Markets::currency($market),
-                $updated
+                $updated,
+                '',
+                $buyback
             );
         }
 

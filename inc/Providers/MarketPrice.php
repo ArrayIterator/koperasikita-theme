@@ -14,6 +14,9 @@ namespace KoperasiKita\Providers;
  * actually supplied this price ('' when unknown, e.g. a legacy snapshot);
  * the Gold Prices admin page and the widget show it so the admin can see
  * whether the primary or the fallback provider delivered the value.
+ * `buyback` is the gold buyback price per gram, when the supplying
+ * provider records one (null when it does not - a renderer must hide
+ * the buyback line then, never print a zero or an invented value).
  */
 final class MarketPrice
 {
@@ -25,7 +28,8 @@ final class MarketPrice
         public readonly ?float $change,
         public readonly string $currency,
         public readonly int $updated,
-        public readonly string $provider = ''
+        public readonly string $provider = '',
+        public readonly ?float $buyback = null
     ) {
     }
 
@@ -45,7 +49,8 @@ final class MarketPrice
             $this->change,
             $this->currency,
             $this->updated,
-            $provider
+            $provider,
+            $this->buyback
         );
     }
 
@@ -60,12 +65,13 @@ final class MarketPrice
             $change,
             $this->currency,
             $this->updated,
-            $this->provider
+            $this->provider,
+            $this->buyback
         );
     }
 
     /**
-     * @return array{market: string, symbol: string, label: string, price: float|null, change: float|null, currency: string, updated: int, provider: string}
+     * @return array{market: string, symbol: string, label: string, price: float|null, change: float|null, currency: string, updated: int, provider: string, buyback: float|null}
      */
     public function toArray(): array
     {
@@ -78,6 +84,7 @@ final class MarketPrice
             'currency' => $this->currency,
             'updated' => $this->updated,
             'provider' => $this->provider,
+            'buyback' => $this->buyback,
         ];
     }
 }

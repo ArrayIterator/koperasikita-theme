@@ -759,6 +759,10 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
+#: inc/Widgets/GoldWidget.php src/ts/widget-blocks.ts
+msgid "Card Horizontal"
+msgstr ""
+
 #: inc/Widgets/MarketsWidget.php
 msgid "Gold, stock and crypto prices from the Markets providers. Prices are edited in Settings -> Markets."
 msgstr ""
@@ -1033,6 +1037,14 @@ msgstr ""
 
 #: template-parts/gold/slider.php
 msgid "per gram"
+msgstr ""
+
+#: template-parts/gold/slider.php
+msgid "Buyback"
+msgstr ""
+
+#: template-parts/gold/slider.php
+msgid "Spread"
 msgstr ""
 
 #: template-parts/header/site-nav.php

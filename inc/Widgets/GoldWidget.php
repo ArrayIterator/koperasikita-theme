@@ -30,7 +30,7 @@ final class GoldWidget extends WP_Widget
     private const DEFAULT_ITEMS_PER_VIEW = 1;
     private const MIN_ITEMS_PER_VIEW = 1;
     private const MAX_ITEMS_PER_VIEW = 3;
-    private const STYLES = ['vertical-carousel', 'horizontal-carousel', 'slider-horizontal'];
+    private const STYLES = ['vertical-carousel', 'horizontal-carousel', 'slider-horizontal', 'card-horizontal'];
     private const COLOR_STYLES = ['auto', 'dark', 'light'];
 
     public function __construct()
@@ -92,6 +92,7 @@ final class GoldWidget extends WP_Widget
             'vertical-carousel' => __('Vertical Carousel', 'koperasikita'),
             'horizontal-carousel' => __('Horizontal Carousel', 'koperasikita'),
             'slider-horizontal' => __('Slider Horizontal', 'koperasikita'),
+            'card-horizontal' => __('Card Horizontal', 'koperasikita'),
         ];
     }
 

@@ -87,7 +87,7 @@ final class ScrapedGoldProvider extends AbstractLiveProvider
     }
 
     /**
-     * @return array<string, array{price: float, change: float|null, updated: int}>|null
+     * @return array<string, array{price: float, change: float|null, updated: int, buyback: float|null}>|null
      */
     protected function fetch(string $market): ?array
     {
@@ -120,10 +120,15 @@ final class ScrapedGoldProvider extends AbstractLiveProvider
 
             $updated = isset($row['updated']) ? strtotime((string) $row['updated']) : false;
 
+            // The scrape publishes a buyback per brand (null for
+            // spot); it rides along so the widget can show it.
+            $buyback = $row['buyback'] ?? null;
+
             $prices[$symbol] = [
                 'price' => (float) $price,
                 'change' => null,
                 'updated' => $updated !== false ? (int) $updated : time(),
+                'buyback' => is_numeric($buyback) && (float) $buyback > 0 ? (float) $buyback : null,
             ];
         }
 

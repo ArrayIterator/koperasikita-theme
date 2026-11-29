@@ -712,7 +712,8 @@ final class Markets
                     null,
                     (string) ($row['currency'] ?? 'IDR'),
                     (int) ($row['fetched_at'] ?? 0),
-                    $providerId
+                    $providerId,
+                    isset($row['buyback_price']) && (float) $row['buyback_price'] > 0 ? (float) $row['buyback_price'] : null
                 );
             }
 

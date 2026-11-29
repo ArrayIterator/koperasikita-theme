@@ -488,6 +488,7 @@ interface LivePrice {
 	price: number;
 	change: number | null;
 	updated: number;
+	buyback?: number | null;
 }
 
 type LivePriceMap = Record<string, LivePrice>;
@@ -566,6 +567,18 @@ function formatChange(change: number): string {
 	return `${sign}${change.toFixed(2)}%`;
 }
 
+/**
+ * The buyback spread as a share of the sell price, one decimal
+ * with a comma separator, matching the server render in the
+ * gold card. Only a buyback below the sell price has one.
+ */
+function formatSpread(price: number, buyback: number): string {
+	if (price <= 0 || buyback <= 0 || buyback >= price) {
+		return '';
+	}
+	return `${(((price - buyback) / price) * 100).toFixed(1).replace('.', ',')}%`;
+}
+
 function updatePriceDom(container: HTMLElement, prices: LivePriceMap): void {
 	$all<HTMLElement>('[data-kk-symbol]', container).forEach((row) => {
 		const symbol = row.dataset.kkSymbol ?? '';
@@ -580,6 +593,18 @@ function updatePriceDom(container: HTMLElement, prices: LivePriceMap): void {
 		const priceEl = row.querySelector<HTMLElement>('[data-kk-price]');
 		if (priceEl) {
 			priceEl.textContent = formatPrice(entry.price, row.dataset.kkCurrency ?? 'IDR');
+		}
+		// The gold card's buyback line: a live entry that carries a
+		// buyback refreshes it (and the spread, recomputed from the
+		// fresh price); an entry without one leaves the
+		// server-rendered values alone instead of blanking them.
+		const buybackEl = row.querySelector<HTMLElement>('[data-kk-buyback]');
+		const spreadEl = row.querySelector<HTMLElement>('[data-kk-spread]');
+		if (buybackEl !== null && entry.buyback !== undefined && entry.buyback !== null && entry.buyback > 0) {
+			buybackEl.textContent = formatPrice(entry.buyback, row.dataset.kkCurrency ?? 'IDR');
+			if (spreadEl !== null && entry.buyback < entry.price) {
+				spreadEl.textContent = formatSpread(entry.price, entry.buyback);
+			}
 		}
 		const changeEl = row.querySelector<HTMLElement>('[data-kk-change]');
 		if (!changeEl) {
@@ -654,7 +679,7 @@ function parseClientApi(provider: string, data: unknown): LivePriceMap | null {
 			};
 		}
 	} else if (provider === 'scraped-gold') {
-		const rows = (data as { prices?: Record<string, { price?: unknown; updated?: unknown }> }).prices;
+		const rows = (data as { prices?: Record<string, { price?: unknown; buyback?: unknown; updated?: unknown }> }).prices;
 		if (typeof rows !== 'object' || rows === null) {
 			return null;
 		}
@@ -667,10 +692,12 @@ function parseClientApi(provider: string, data: unknown): LivePriceMap | null {
 				continue;
 			}
 			const updated = row.updated ? Date.parse(String(row.updated)) / 1000 : now;
+			const buyback = row.buyback;
 			out[symbol] = {
 				price,
 				change: null,
 				updated: Number.isFinite(updated) ? updated : now,
+				buyback: typeof buyback === 'number' && buyback > 0 ? buyback : null,
 			};
 		}
 	}
@@ -708,7 +735,7 @@ async function fetchLivePrices(container: HTMLElement): Promise<LivePriceMap | n
 		return null;
 	}
 	try {
-		const data = await postAjax<{ prices?: Record<string, { price?: number; change?: number | null; updated?: number }> }>(
+		const data = await postAjax<{ prices?: Record<string, { price?: number; change?: number | null; updated?: number; buyback?: number | null }> }>(
 			{ ajaxUrl: kkData.ajaxUrl, nonce: kkData.nonce },
 			'kk_markets_prices',
 			{ market },
@@ -723,6 +750,7 @@ async function fetchLivePrices(container: HTMLElement): Promise<LivePriceMap | n
 				price: row.price,
 				change: typeof row.change === 'number' ? row.change : null,
 				updated: typeof row.updated === 'number' ? row.updated : Math.floor(Date.now() / 1000),
+				buyback: typeof row.buyback === 'number' && row.buyback > 0 ? row.buyback : null,
 			};
 		}
 		return Object.keys(out).length > 0 ? out : null;
@@ -831,7 +859,7 @@ async function fetchStripPrices(endpoint: string): Promise<StripPrices | null> {
 			return null;
 		}
 		const data = (await response.json()) as {
-			markets?: Record<string, Record<string, { price?: unknown; change?: unknown; updated?: unknown }>>;
+			markets?: Record<string, Record<string, { price?: unknown; change?: unknown; updated?: unknown; buyback?: unknown }>>;
 		};
 		if (typeof data !== 'object' || data === null || typeof data.markets !== 'object' || data.markets === null) {
 			return null;
@@ -850,6 +878,7 @@ async function fetchStripPrices(endpoint: string): Promise<StripPrices | null> {
 					price: row.price,
 					change: typeof row.change === 'number' ? row.change : null,
 					updated: typeof row.updated === 'number' ? row.updated : Math.floor(Date.now() / 1000),
+					buyback: typeof row.buyback === 'number' && row.buyback > 0 ? row.buyback : null,
 				};
 			}
 			if (Object.keys(out).length > 0) {
