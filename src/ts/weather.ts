@@ -67,6 +67,12 @@ interface KkData {
 	// Weather::defaultLocation. The top bar and the weather widget
 	// start on it; without it the hardcoded Padang below applies.
 	weatherDefaultLocation?: { name: string; latitude: number; longitude: number };
+	// True inside the Customizer preview: the weather module starts
+	// from the server default there instead of the visitor's stored
+	// location, so the preview shows the setting being edited.
+	// Localised as a string ("1" in the preview, "" outside - the
+	// localisation stringifies the scalars), so both forms count.
+	isCustomizerPreview?: boolean | string;
 	// User-facing picker strings, translated server-side
 	// (wp_localize_script) and keyed by the English source text, so
 	// the status lines and labels follow the site language instead of
@@ -2195,10 +2201,22 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (data.isWeatherEnabled === false) {
 		return;
 	}
+	// In the Customizer preview the visitor's stored location would
+	// hide the Default Location setting being edited (a stored place
+	// always wins over the default), so the preview starts from the
+	// server default instead. The live site keeps the stored place:
+	// it is the visitor's own pick, and the default is only the
+	// fallback for a visitor who has not picked one. The preview is
+	// recognised two ways: the localised flag, and the changeset
+	// parameters WordPress puts on every preview URL.
+	const inPreview =
+		data.isCustomizerPreview === true ||
+		data.isCustomizerPreview === '1' ||
+		location.search.indexOf('customize_changeset_uuid=') !== -1;
 	// Read the shared location first: every surface starts on it. A
 	// widget with no shared location yet keeps its own stored place
 	// (legacy) or its server default.
-	const sharedStored = getStoredLocation(SHARED_LOCATION_KEY);
+	const sharedStored = inPreview ? null : getStoredLocation(SHARED_LOCATION_KEY);
 	topbarLocation = sharedStored ?? serverDefaultLocation();
 	$all<HTMLElement>('[data-kk-weather-widget]').forEach((widget, index) => {
 		const key =
@@ -2208,7 +2226,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		widgetKeys.set(widget, key);
 		widgetLocations.set(
 			key,
-			sharedStored ?? getStoredLocation(widgetLocationKey(key)) ?? widgetDefaultLocation(widget),
+			sharedStored ?? (inPreview ? null : getStoredLocation(widgetLocationKey(key))) ?? widgetDefaultLocation(widget),
 		);
 	});
 	upgradeGenericName({ kind: 'topbar' });

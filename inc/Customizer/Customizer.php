@@ -2380,13 +2380,43 @@ final class Customizer
             'kk_palette_border' => '--kk-border',
         ];
 
+        $values = [];
         $css = ':root{';
 
         foreach ($overrides as $id => $value) {
-            $css .= $map[$id] . ':' . sanitize_hex_color($value) . ';';
+            $values[$id] = sanitize_hex_color($value);
+            $css .= $map[$id] . ':' . $values[$id] . ';';
         }
 
         $css .= '}';
+
+        /* Dark mode remaps the palette (variants.css): the three
+         * greens converge on the Primary Light value, the golds on
+         * the Gold Light value, and the solid hover green is the
+         * Primary Dark value. A bare :root rule loses to those
+         * html[data-color-scheme] rules, so a changed dark, light
+         * or gold-light token would do nothing on the live site in
+         * dark mode - repeat them here under the dark selectors, in
+         * the same remap, so the saved choice wins there too. Only
+         * the tokens the user changed are repeated. */
+        $dark = '';
+        if (isset($values['kk_palette_primary_light'])) {
+            $dark .= '--kk-green:' . $values['kk_palette_primary_light'] . ';';
+            $dark .= '--kk-green-dark:' . $values['kk_palette_primary_light'] . ';';
+            $dark .= '--kk-green-light:' . $values['kk_palette_primary_light'] . ';';
+        }
+        if (isset($values['kk_palette_gold_light'])) {
+            $dark .= '--kk-gold:' . $values['kk_palette_gold_light'] . ';';
+            $dark .= '--kk-gold-light:' . $values['kk_palette_gold_light'] . ';';
+            $dark .= '--kk-gold-dark:' . $values['kk_palette_gold_light'] . ';';
+        }
+        if (isset($values['kk_palette_primary_dark'])) {
+            $dark .= '--kk-green-solid-dark:' . $values['kk_palette_primary_dark'] . ';';
+        }
+        if ($dark !== '') {
+            $css .= 'html[data-color-scheme="dark"]{' . $dark . '}';
+            $css .= '@media (prefers-color-scheme: dark){html[data-color-scheme="system"]{' . $dark . '}}';
+        }
 
         wp_add_inline_style('kk-app', $css);
     }
@@ -2896,6 +2926,16 @@ final class Customizer
         return MarketHeaderIndex::settings()['enabled'];
     }
 
+    /* The snapshot format only applies while the day and time it
+     * formats are shown - same shape as isClockDateShown for the
+     * clock format control. */
+    public static function isMarketHeaderDatetimeShown(): bool
+    {
+        $settings = MarketHeaderIndex::settings();
+
+        return $settings['enabled'] && $settings['snapshot_show_datetime'];
+    }
+
     /* Market Index: the strip settings live in one option
      * (kk_market_header_index) shared with the admin page, so these
      * settings are 'option' type - the only option-type settings in
@@ -3003,7 +3043,7 @@ final class Customizer
             'section' => 'koperasikita_market_header',
             'settings' => 'kk_market_header_index[snapshot_format]',
             'type' => 'text',
-            'active_callback' => [self::class, 'isMarketHeaderEnabled'],
+            'active_callback' => [self::class, 'isMarketHeaderDatetimeShown'],
         ]);
 
         $wpCustomize->add_control('kk_market_header_cycle_interval', [

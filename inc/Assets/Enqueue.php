@@ -100,6 +100,12 @@ final class Enqueue
             // hardcoded city - and so the Customizer preview shows
             // the picked place before it is published.
             'weatherDefaultLocation' => Weather::defaultLocation(),
+            // Whether this page is the Customizer preview: the
+            // weather module starts from the server default there
+            // instead of the visitor's stored location, so the
+            // Default Location setting being edited is what the
+            // preview shows.
+            'isCustomizerPreview' => is_customize_preview(),
             // The front-end weather picker's user-facing strings, keyed
             // by the English source text so weather.ts can show them in
             // the site language instead of hardcoded English.

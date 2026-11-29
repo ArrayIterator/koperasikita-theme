@@ -41,6 +41,14 @@
 	white-space: nowrap;
 }
 
+/* The preview script sets kk-clock-off on <html> the moment the
+ * "Show Live Clock" toggle changes, so the clock hides at once
+ * instead of ticking until the refresh reload lands. The server
+ * render omits the clock entirely when the toggle is off. */
+html.kk-clock-off #kk-clock {
+	display: none;
+}
+
 .kk-topbar-right {
 	display: flex;
 	align-items: center;
@@ -313,12 +321,21 @@ html[data-kk-scheme="system"] .kk-icon-monitor {
 
 	/* Centered Bar: the brand stacks (logo above, title below) and
 	 * centres as a full-width bar, instead of the horizontal
-	 * logo + title row that Centered keeps. */
+	 * logo + title row that Centered keeps. The logo and the text
+	 * live inside the brand link (the only child of .kk-brand),
+	 * so the column belongs on the link: a column on .kk-brand
+	 * alone stacks nothing. */
 	.kk-brand--pos-mobile-centered-bar {
 		flex-direction: column;
 		align-items: center;
 		text-align: center;
 		margin-inline: auto;
+	}
+
+	.kk-brand--pos-mobile-centered-bar .kk-brand-mark--logo,
+	.kk-brand--pos-mobile-centered-bar .custom-logo-link {
+		flex-direction: column;
+		gap: 14px;
 	}
 
 	.kk-masthead--hide-brand-mobile {
@@ -522,11 +539,18 @@ html.kk-nav-open .kk-primary-nav {
 	min-width: 0;
 }
 
+/* An SVG logo has no intrinsic size, so width/height auto with
+ * only max constraints collapses it to 0x0 (the square variant
+ * already fixes its size explicitly, which is why a square logo
+ * renders). A fixed height with auto width sizes an SVG by its
+ * viewBox ratio and keeps a raster logo proportional; max-width
+ * still caps a wide lockup. */
 .kk-drawer-brand-logo {
 	width: auto;
-	height: auto;
+	height: 32px;
 	max-width: 180px;
 	max-height: 32px;
+	object-fit: contain;
 }
 
 /* Square drawer logo: a fixed 32px square (an SVG has no intrinsic
@@ -846,13 +870,23 @@ html.kk-nav-open .kk-primary-nav {
 	display: block;
 }
 
-.kk-primary-menu a:hover,
+/* The current page keeps the brand green, so the active mark stays
+ * distinct from a hover. Link hovers take the darker green, like
+ * every other link hover (base.css a:hover): the Primary Dark
+ * palette token colours the nav hover, not just buttons. The hover
+ * rule stays after the current-page rule (same specificity), so
+ * hovering the current page still shows the hover shade. */
 .kk-primary-menu .current-menu-item > a,
 .kk-primary-menu .current-menu-ancestor > a {
 	color: var(--kk-green, #0B6B3A);
 	/* Dark gold for the underline: bright gold on white is only
 	 * 2.66:1 (fails WCAG 3:1 for a UI indicator); dark gold is
 	 * 4.9:1, so the active-page mark stays visible. */
+	box-shadow: inset 0 -2px 0 var(--kk-gold-dark, #8A6D1B);
+}
+
+.kk-primary-menu a:hover {
+	color: var(--kk-green-dark, #07522C);
 	box-shadow: inset 0 -2px 0 var(--kk-gold-dark, #8A6D1B);
 }
 
@@ -946,7 +980,9 @@ html.kk-nav-open .kk-primary-nav {
 }
 
 .kk-ticker-item a:hover {
-	color: var(--kk-green, #0B6B3A);
+	/* The darker green, like every other link hover: the Primary
+	 * Dark palette token colours the ticker hover too. */
+	color: var(--kk-green-dark, #07522C);
 }
 
 .kk-ticker-item.is-active {

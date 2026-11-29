@@ -285,6 +285,33 @@ function bindAgendaEnabled(): void {
 }
 
 /*
+ * The clock toggle hides the clock in the preview the moment it is
+ * switched off, without waiting for the refresh reload. The server
+ * still owns the real behaviour (top-bar.php omits the clock when
+ * the toggle is off, and the toggle's refresh transport reloads the
+ * preview so the server render takes over); this class is the instant
+ * feedback in between, and it also covers a preview reload that
+ * arrives before the changeset autosave has persisted the new value.
+ * The class is only ever set by this preview script, so it can never
+ * appear on the live site.
+ */
+function applyClockEnabled(next: SettingValue): void {
+	const enabled = next === true || next === '1' || next === 'on' || next === 1;
+	document.documentElement.classList.toggle('kk-clock-off', !enabled);
+}
+
+function bindClockEnabled(): void {
+	if (typeof wp === 'undefined' || !wp.customize) {
+		return;
+	}
+	wp.customize('kk_clock_enabled', (value) => {
+		/* Apply the pane's current value on load, then follow changes. */
+		applyClockEnabled(value.get());
+		value.bind((next) => applyClockEnabled(next));
+	});
+}
+
+/*
  * Footer copyright preview. The copyright element carries the token values
  * (data-kk-footer-tokens, JSON) and the default line (data-kk-footer-default)
  * as data attributes, so the preview can replace {tokens} in the incoming
@@ -352,6 +379,7 @@ function initCustomizerPreview(): void {
 	bindSetting('kk_logo_invert_dark', applyLogoInvert);
 	bindSetting('kk_style_variant', applyStyleVariant);
 	bindAgendaEnabled();
+	bindClockEnabled();
 
 	bindSetting('kk_footer_text', applyFooterText);
 	bindSetting('kk_footer_alignment', applyFooterAlignment);

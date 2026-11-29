@@ -1252,8 +1252,11 @@ html[data-color-scheme="dark"] .kk-gold-data-desk--auto .kk-data-desk-table--car
 	--dd-bg: #1b1b1a;
 	--dd-ink: #f2f2f0;
 	--dd-muted: rgb(242 242 240 / 0.7);
-	--dd-kicker: #f6d365;
-	--dd-line: #f6d365;
+	/* The kicker and the chart line are the Gold Light token: the
+	 * pale gold reads on a dark panel, so the palette picker
+	 * recolours the chart instead of a hardcoded hex. */
+	--dd-kicker: var(--kk-gold-light, #f6d365);
+	--dd-line: var(--kk-gold-light, #f6d365);
 	--dd-axis: rgb(255 255 255 / 0.3);
 	--dd-divider: rgb(255 255 255 / 0.14);
 	--dd-border: transparent;
@@ -1299,8 +1302,9 @@ html[data-color-scheme="dark"] .kk-data-desk-panel--auto,
 	--dd-bg: #1b1b1a;
 	--dd-ink: #f2f2f0;
 	--dd-muted: rgb(242 242 240 / 0.7);
-	--dd-kicker: #f6d365;
-	--dd-line: #f6d365;
+	/* Same Gold Light kicker/line as the explicit dark panel. */
+	--dd-kicker: var(--kk-gold-light, #f6d365);
+	--dd-line: var(--kk-gold-light, #f6d365);
 	--dd-axis: rgb(255 255 255 / 0.3);
 	--dd-divider: rgb(255 255 255 / 0.14);
 	--dd-border: transparent;

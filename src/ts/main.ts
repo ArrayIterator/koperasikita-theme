@@ -829,11 +829,13 @@ function initClock(): void {
 
 	/* The month name follows the visitor locale, like the time's
 	 * AM/PM marker, but the order stays day-month-year so a tick
-	 * never reorders the server-rendered date. */
+	 * never reorders the server-rendered date. The numeric format
+	 * is digits on both sides (like the server's d/m/Y), not the
+	 * spelled-out month with slashes around it. */
 	const formatDate = (now: Date): string => {
 		const parts = new Intl.DateTimeFormat(undefined, {
-			day: 'numeric',
-			month: dateFormat === 'short' ? 'short' : 'long',
+			day: dateFormat === 'numeric' ? '2-digit' : 'numeric',
+			month: dateFormat === 'numeric' ? '2-digit' : dateFormat === 'short' ? 'short' : 'long',
 			year: 'numeric',
 			...(timeZone ? { timeZone } : {}),
 		}).formatToParts(now);
