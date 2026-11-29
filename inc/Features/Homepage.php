@@ -28,38 +28,48 @@ final class Homepage
         $blocks = [];
 
         for ($slot = 1; $slot <= 3; $slot++) {
-            if (!(bool) get_theme_mod('kk_homepage_category_' . $slot . '_enabled', true)) {
-                continue;
-            }
+            $enabled = (bool) get_theme_mod('kk_homepage_category_' . $slot . '_enabled', true);
 
             $term_id = (int) get_theme_mod('kk_homepage_category_' . $slot, 0);
             $term = $term_id > 0 ? get_term($term_id, 'category') : null;
 
-            if ($term instanceof \WP_Term && !isset($chosen[$term->term_id])) {
-                $chosen[$term->term_id] = $term;
-                $blocks[] = ['term' => $term, 'slot' => $slot];
+            $resolved = null;
 
+            if ($term instanceof \WP_Term && !isset($chosen[$term->term_id])) {
+                $resolved = $term;
+            } else {
+                // Automatic: the most-posted category not already used -
+                // also the fallback when a slot's pick is invalid or was
+                // already picked by an earlier slot.
+                if ($automatic === null) {
+                    $automatic = get_categories([
+                        'orderby' => 'count',
+                        'order' => 'DESC',
+                        'number' => 10,
+                        'hide_empty' => true,
+                    ]);
+                }
+
+                foreach ($automatic as $candidate) {
+                    if (!isset($chosen[$candidate->term_id])) {
+                        $resolved = $candidate;
+                        break;
+                    }
+                }
+            }
+
+            if (!$resolved instanceof \WP_Term) {
                 continue;
             }
 
-            // Automatic: the most-posted category not already used -
-            // also the fallback when a slot's pick is invalid or was
-            // already picked by an earlier slot.
-            if ($automatic === null) {
-                $automatic = get_categories([
-                    'orderby' => 'count',
-                    'order' => 'DESC',
-                    'number' => 10,
-                    'hide_empty' => true,
-                ]);
-            }
+            // A disabled slot still claims its category, so a later
+            // slot's automatic pick never resurfaces the category the
+            // editor just switched off - the block hides instead of
+            // moving down a slot.
+            $chosen[$resolved->term_id] = $resolved;
 
-            foreach ($automatic as $candidate) {
-                if (!isset($chosen[$candidate->term_id])) {
-                    $chosen[$candidate->term_id] = $candidate;
-                    $blocks[] = ['term' => $candidate, 'slot' => $slot];
-                    break;
-                }
+            if ($enabled) {
+                $blocks[] = ['term' => $resolved, 'slot' => $slot];
             }
         }
 

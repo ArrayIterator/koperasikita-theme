@@ -115,7 +115,9 @@ html[data-color-scheme="dark"] .kk-card-media img {
 }
 
 html[data-color-scheme="dark"] .kk-brand-mark.is-inverted,
-html[data-color-scheme="dark"] .custom-logo.is-inverted {
+html[data-color-scheme="dark"] .custom-logo.is-inverted,
+html[data-color-scheme="dark"] .kk-pwa-banner-icon.is-inverted,
+html[data-color-scheme="dark"] .kk-pwa-float-icon.is-inverted {
 	filter: invert(1);
 }
 
@@ -190,7 +192,9 @@ html[data-color-scheme="dark"] .kk-logo--dark {
 	}
 
 	html[data-color-scheme="system"] .kk-brand-mark.is-inverted,
-	html[data-color-scheme="system"] .custom-logo.is-inverted {
+	html[data-color-scheme="system"] .custom-logo.is-inverted,
+	html[data-color-scheme="system"] .kk-pwa-banner-icon.is-inverted,
+	html[data-color-scheme="system"] .kk-pwa-float-icon.is-inverted {
 		filter: invert(1);
 	}
 

@@ -243,7 +243,9 @@ function applyLogoInvert(next: SettingValue): void {
 	const inverted = next === true || next === '1' || next === 'on';
 	// The theme's own logo (K) is colourful and reads on light and dark,
 	// so it is never inverted - only a user-uploaded custom logo is.
-	document.querySelectorAll('.custom-logo, .kk-brand-mark:not(.kk-brand-mark--logo)').forEach((logo) => {
+	// The app icon in the PWA banner/float has no dark variant, so it
+	// follows the same setting.
+	document.querySelectorAll('.custom-logo, .kk-brand-mark:not(.kk-brand-mark--logo), .kk-pwa-banner-icon, .kk-pwa-float-icon').forEach((logo) => {
 		logo.classList.toggle('is-inverted', inverted);
 	});
 }

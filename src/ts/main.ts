@@ -46,6 +46,16 @@ type ColorScheme = 'system' | 'light' | 'dark';
 const SCHEME_KEY = 'kk-color-scheme';
 const LAYOUT_KEY = 'kk-layout';
 const ARCHIVE_LAYOUT_KEY = 'kk-archive-layout';
+
+/* The Customizer preview iframe always carries the changeset UUID in
+ * its URL; the live site never does. In the preview the Customizer
+ * setting is what the editor is testing, so it wins over the
+ * visitor's stored choice (layout, archive layout, colour scheme) -
+ * otherwise a stored choice from an earlier toggle click hides the
+ * setting the editor just picked. */
+function isCustomizePreview(): boolean {
+	return new URLSearchParams(window.location.search).has('customize_changeset_uuid');
+}
 const DB_NAME = 'koperasikita';
 const DB_VERSION = 1;
 const STORE_NAME = 'kk-bookmarks';
@@ -83,6 +93,16 @@ function $all<T extends Element>(selector: string, root: ParentNode = document):
 const SCHEME_MEDIA = window.matchMedia('(prefers-color-scheme: dark)');
 
 function getStoredScheme(): ColorScheme {
+	// In the Customizer preview the Customizer's default scheme is
+	// what the editor is testing, so it wins over the visitor's
+	// stored choice (which otherwise hides the setting entirely).
+	if (isCustomizePreview()) {
+		const preview = document.documentElement.getAttribute('data-kk-default-scheme');
+		if (preview === 'light' || preview === 'dark' || preview === 'system') {
+			return preview;
+		}
+		return 'light';
+	}
 	const stored = window.localStorage.getItem(SCHEME_KEY);
 	if (stored === 'light' || stored === 'dark' || stored === 'system') {
 		return stored;
@@ -626,10 +646,18 @@ function initSliders(): void {
 					return;
 				}
 				const max = slider.scrollWidth - slider.clientWidth;
-				if (slider.scrollLeft + step() >= max - 1) {
+				if (max <= 0) {
+					return;
+				}
+				/* Loop back only once the end is reached: when the
+				 * remaining scroll is shorter than one step, a full
+				 * step would overshoot the end and the old check
+				 * looped straight back to the start, so the slider
+				 * never moved at all. Scroll to the end instead. */
+				if (slider.scrollLeft >= max - 1) {
 					slider.scrollTo({ left: 0, behavior: 'smooth' });
 				} else {
-					slider.scrollBy({ left: step(), behavior: 'smooth' });
+					slider.scrollTo({ left: Math.min(slider.scrollLeft + step(), max), behavior: 'smooth' });
 				}
 			};
 			const timer = window.setInterval(advance, autoMs);
@@ -934,10 +962,15 @@ function initLayoutSwitcher(): void {
 	 * the server rendered the Customizer default (e.g. the cookie
 	 * was set after the HTML was cached). The cookie is the source
 	 * the server reads; localStorage is kept for backwards
-	 * compatibility with the earlier switcher. */
-	const saved = stored === 'grid' || stored === 'list' || stored === 'newsletter'
-		? stored
-		: readLayoutCookie();
+	 * compatibility with the earlier switcher. In the Customizer
+	 * preview the server already rendered the setting, so the
+	 * stored choice stays out of the way. */
+	let saved: 'grid' | 'list' | 'newsletter' | null = null;
+	if (!isCustomizePreview()) {
+		saved = stored === 'grid' || stored === 'list' || stored === 'newsletter'
+			? stored
+			: readLayoutCookie();
+	}
 	if (saved !== null) {
 		applyLayout(saved);
 	}
@@ -1004,10 +1037,15 @@ function initArchiveLayoutSwitcher(): void {
 	 * the server rendered the Customizer default (e.g. the cookie
 	 * was set after the HTML was cached). The cookie is the source
 	 * the server reads; localStorage is kept for backwards
-	 * compatibility with the earlier switcher. */
-	const saved = stored === 'grid' || stored === 'list'
-		? stored
-		: readArchiveLayoutCookie();
+	 * compatibility with the earlier switcher. In the Customizer
+	 * preview the server already rendered the setting, so the
+	 * stored choice stays out of the way. */
+	let saved: 'grid' | 'list' | null = null;
+	if (!isCustomizePreview()) {
+		saved = stored === 'grid' || stored === 'list'
+			? stored
+			: readArchiveLayoutCookie();
+	}
 	if (saved !== null) {
 		applyLayout(saved);
 	}
@@ -1099,7 +1137,10 @@ async function deleteBookmark(postId: number): Promise<void> {
 
 function syncBookmarkButton(button: HTMLButtonElement, saved: boolean): void {
 	button.setAttribute('aria-pressed', saved ? 'true' : 'false');
-	button.setAttribute('aria-label', saved ? 'Remove bookmark' : 'Save bookmark');
+	// The aria-labels are rendered translated on the button itself, so
+	// the accessible name matches the site language instead of flipping
+	// to English once the IndexedDB state syncs.
+	button.setAttribute('aria-label', saved ? (button.dataset.labelRemove ?? 'Remove bookmark') : (button.dataset.labelSave ?? 'Save bookmark'));
 	const label = button.querySelector('.kk-bookmark-label');
 	if (label) {
 		// The labels are rendered translated on the button itself, so

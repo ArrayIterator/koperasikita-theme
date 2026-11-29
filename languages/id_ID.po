@@ -1548,6 +1548,11 @@ msgstr "Simpan"
 msgid "Save bookmark"
 msgstr "Simpan bookmark"
 
+#: template-parts/content/card-news.php
+
+msgid "Remove bookmark"
+msgstr "Hapus bookmark"
+
 #: template-parts/content/layout-switcher.php
 
 msgid "Layout"
@@ -3249,6 +3254,16 @@ msgstr "Baris kecil di atas judul berita terbaru. Kosongkan untuk menyembunyikan
 
 #: inc/Customizer/Customizer.php
 
+msgid "Latest News: Show Category"
+msgstr "Berita Terbaru: Tampilkan kategori"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Latest News: Show Date"
+msgstr "Berita Terbaru: Tampilkan tanggal"
+
+#: inc/Customizer/Customizer.php
+
 msgid "Show Highlights (Sorotan)"
 msgstr "Tampilkan Sorotan"
 
@@ -3674,6 +3689,11 @@ msgstr "Blok Kategori %d: Aktifkan Slider Daftar"
 msgid "Article List Thumbnail Size (px)"
 msgstr "Ukuran Thumbnail Daftar Artikel (px)"
 
+#: inc/Customizer/Customizer.php
+
+msgid "80 to 200 px."
+msgstr "80 sampai 200 px."
+
 msgid "Numbered Pagination"
 msgstr "Pagination Bernomor"
 
@@ -4037,6 +4057,11 @@ msgstr "Tampilkan Judul Menu"
 
 msgid "Menu Title Size"
 msgstr "Ukuran Judul Menu"
+
+#: inc/Customizer/Customizer.php
+
+msgid "10 to 16 px."
+msgstr "10 sampai 16 px."
 
 #: inc/Customizer/Customizer.php:71
 

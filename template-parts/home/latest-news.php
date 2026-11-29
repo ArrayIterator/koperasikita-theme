@@ -23,10 +23,13 @@ $paged = max( 1, $paged );
 /* The visitor's saved layout wins over the Customizer default:
  * the switcher stores the choice in a `kk_layout` cookie (and in
  * localStorage), and the server reads the cookie so the list renders
- * in the right layout on first paint - no flash, no JS dependency. */
+ * in the right layout on first paint - no flash, no JS dependency.
+ * In the Customizer preview the setting wins instead: the cookie is
+ * the visitor's stored choice from an earlier toggle click, and
+ * letting it win would hide the setting the editor just picked. */
 $layout       = get_theme_mod( 'kk_homepage_layout', 'grid' );
 $layout       = in_array( $layout, array( 'grid', 'list', 'newsletter' ), true ) ? $layout : 'grid';
-if ( isset( $_COOKIE['kk_layout'] ) ) {
+if ( ! is_customize_preview() && isset( $_COOKIE['kk_layout'] ) ) {
 	$saved = sanitize_key( wp_unslash( $_COOKIE['kk_layout'] ) );
 	if ( in_array( $saved, array( 'grid', 'list', 'newsletter' ), true ) ) {
 		$layout = $saved;
@@ -81,7 +84,7 @@ $latest_eyebrow = trim( $latest_eyebrow );
 		<?php
 		while ( $latest->have_posts() ) :
 			$latest->the_post();
-			get_template_part( 'template-parts/content/card-news' );
+			get_template_part( 'template-parts/content/card-news', null, array( 'latest_card' => true ) );
 		endwhile;
 		?>
 		<?php get_template_part( 'template-parts/home/newsletter-subscribe', null, array( 'hidden' => true ) ); ?>

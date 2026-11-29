@@ -180,6 +180,14 @@ msgid "Excerpt Size"
 msgstr ""
 
 #: inc/Customizer/Customizer.php
+msgid "80 to 200 px."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "10 to 16 px."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
 msgid "Hero Posts"
 msgstr ""
 
@@ -985,6 +993,10 @@ msgstr ""
 
 #: template-parts/content/card-news.php
 msgid "Save bookmark"
+msgstr ""
+
+#: template-parts/content/card-news.php
+msgid "Remove bookmark"
 msgstr ""
 
 #: template-parts/content/layout-switcher.php
@@ -2208,6 +2220,14 @@ msgstr ""
 
 #: inc/Customizer/Customizer.php
 msgid "The small line above the latest-news title. Leave it empty to hide it."
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "Latest News: Show Category"
+msgstr ""
+
+#: inc/Customizer/Customizer.php
+msgid "Latest News: Show Date"
 msgstr ""
 
 #: inc/Customizer/Customizer.php

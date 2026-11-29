@@ -354,6 +354,14 @@ html.kk-agenda-off .kk-agenda-widget {
 	display: none;
 }
 
+/* Same preview state, for the nav menus: agenda menu items carry the
+ * kk-menu-agenda class (see Agenda::tagMenuItems), so the preview
+ * hides them while the toggle is off and unsaved. On the live site
+ * the server removes them outright (see Agenda::filterMenuItems). */
+html.kk-agenda-off .kk-menu-agenda {
+	display: none;
+}
+
 .kk-agenda-widget-card {
 	/* Scheme-aware colours, as variables so dark mode and the forced
 	 * variants (variants.css) only override the palette, never the

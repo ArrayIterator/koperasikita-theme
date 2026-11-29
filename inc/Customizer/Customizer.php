@@ -771,6 +771,24 @@ final class Customizer
             ],
         ]);
 
+        /* Latest-news cards: which parts show. The cards share the
+         * news-card template with the archives, so these toggles only
+         * apply to the Latest News section (the template gets a
+         * latest_card flag); archive and search cards keep their
+         * default parts. */
+        $latest_toggles = [
+            'kk_latest_show_category' => ['Latest News: Show Category', true],
+            'kk_latest_show_date' => ['Latest News: Show Date', true],
+        ];
+        foreach ($latest_toggles as $id => [$label, $default]) {
+            self::addSetting($wpCustomize, $id, $default, [self::class, 'sanitizeBool'], 'refresh');
+            $wpCustomize->add_control($id, [
+                'label' => esc_html__($label, 'koperasikita'),
+                'section' => 'koperasikita_homepage',
+                'type' => 'checkbox',
+            ]);
+        }
+
         // Comment count on news cards: off by default, so a card never
         // shows a bare "0 comments" line. Turn it on when the site has
         // real discussion to show.
@@ -1476,6 +1494,7 @@ final class Customizer
         );
         $wpCustomize->add_control('kk_mobile_menu_title_size', [
             'label' => esc_html__('Menu Title Size', 'koperasikita'),
+            'description' => esc_html__('10 to 16 px.', 'koperasikita'),
             'section' => 'koperasikita_mobile_menu',
             'type' => 'number',
             'input_attrs' => ['min' => 10, 'max' => 16],
@@ -1561,6 +1580,7 @@ final class Customizer
         );
         $wpCustomize->add_control('kk_list_thumbnail_size', [
             'label' => esc_html__('Article List Thumbnail Size (px)', 'koperasikita'),
+            'description' => esc_html__('80 to 200 px.', 'koperasikita'),
             'section' => 'koperasikita_accessibility',
             'type' => 'number',
             'input_attrs' => ['min' => 80, 'max' => 200],

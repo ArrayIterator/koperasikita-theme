@@ -66,12 +66,6 @@ get_header();
 				}
 				?>
 
-				<?php
-				if ($kk_location_enabled && $kk_location_position === 'before-article') {
-					get_template_part('template-parts/agenda/agenda-location');
-				}
-				?>
-
 				<div class="kk-article-content">
 					<?php the_content(); ?>
 				</div>

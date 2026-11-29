@@ -122,8 +122,11 @@ final class Pagination
          * the switcher stores the choice in a `kk_archive_layout`
          * cookie (and in localStorage), and the server reads the cookie
          * so the archive renders in the right layout on first paint -
-         * no flash, no JS dependency. */
-        if (isset($_COOKIE['kk_archive_layout'])) {
+         * no flash, no JS dependency. In the Customizer preview the
+         * setting wins instead: the cookie is the visitor's stored
+         * choice from an earlier toggle click, and letting it win
+         * would hide the setting the editor just picked. */
+        if (!is_customize_preview() && isset($_COOKIE['kk_archive_layout'])) {
             $saved = sanitize_key(wp_unslash($_COOKIE['kk_archive_layout']));
             if (in_array($saved, ['grid', 'list'], true)) {
                 $layout = $saved;

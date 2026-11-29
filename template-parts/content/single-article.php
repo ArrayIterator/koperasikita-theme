@@ -77,6 +77,8 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 				data-post-thumbnail="<?php echo esc_url( $thumb_url ); ?>"
 				data-label-bookmark="<?php echo esc_attr__( 'Bookmark', 'koperasikita' ); ?>"
 				data-label-bookmarked="<?php echo esc_attr__( 'Bookmarked', 'koperasikita' ); ?>"
+				data-label-save="<?php echo esc_attr__( 'Save bookmark', 'koperasikita' ); ?>"
+				data-label-remove="<?php echo esc_attr__( 'Remove bookmark', 'koperasikita' ); ?>"
 				aria-pressed="false"
 				aria-label="<?php esc_attr_e( 'Save bookmark', 'koperasikita' ); ?>"
 			>

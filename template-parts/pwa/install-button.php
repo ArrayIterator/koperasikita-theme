@@ -25,13 +25,17 @@ $hidden_attr = is_customize_preview() ? '' : ' hidden';
 $button_text = \KoperasiKita\Features\Pwa::buttonText();
 $button_desc = \KoperasiKita\Features\Pwa::buttonDescription();
 $sw_url = \KoperasiKita\Features\Pwa::serviceWorkerUrl();
+// The app icon has no dark variant, so the Invert Logo setting is its
+// only dark-mode adaptation - the class flips it via the invert rules
+// in variants.css.
+$invert_class = (bool) get_theme_mod( 'kk_logo_invert_dark', false ) ? ' is-inverted' : '';
 ?>
 
 <?php if ( 'above-header' === $style ) : ?>
 	<aside class="kk-pwa-banner" data-kk-pwa-button data-kk-pwa-button-style="above-header"<?php echo $hidden_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<div class="kk-shell kk-pwa-banner-inner">
 			<div class="kk-pwa-banner-content">
-				<img class="kk-pwa-banner-icon" src="<?php echo esc_url( \KoperasiKita\Features\Pwa::bannerIconUrl() ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="28" height="28" loading="lazy" decoding="async">
+				<img class="kk-pwa-banner-icon<?php echo esc_attr( $invert_class ); ?>" src="<?php echo esc_url( \KoperasiKita\Features\Pwa::bannerIconUrl() ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="28" height="28" loading="lazy" decoding="async">
 				<span class="kk-pwa-banner-text"><?php echo esc_html( $button_desc ); ?></span>
 			</div>
 			<div class="kk-pwa-banner-actions">
@@ -57,7 +61,7 @@ $sw_url = \KoperasiKita\Features\Pwa::serviceWorkerUrl();
 		<?php if ( 'float-bottom' === $style ) : ?>
 			<div class="kk-shell kk-pwa-float-inner">
 				<div class="kk-pwa-float-content">
-					<img class="kk-pwa-float-icon" src="<?php echo esc_url( \KoperasiKita\Features\Pwa::bannerIconUrl() ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="24" height="24" loading="lazy" decoding="async">
+					<img class="kk-pwa-float-icon<?php echo esc_attr( $invert_class ); ?>" src="<?php echo esc_url( \KoperasiKita\Features\Pwa::bannerIconUrl() ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="24" height="24" loading="lazy" decoding="async">
 					<span class="kk-pwa-float-desc"><?php echo esc_html( $button_desc ); ?></span>
 				</div>
 				<div class="kk-pwa-float-actions">

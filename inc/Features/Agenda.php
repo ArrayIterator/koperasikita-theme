@@ -117,6 +117,48 @@ final class Agenda
         return in_array($position, self::locationPositions(), true) ? $position : 'below-info';
     }
 
+    /**
+     * "Before Article" location: after the text-size control, before
+     * the article text. The control is prepended to the content by
+     * the ArticleFontSize filter (priority 11), so this filter runs
+     * at 12 and inserts the location right after the control markup.
+     * Rendering it in single-agenda.php would put it before the
+     * control, which is the "below thumbnail" spot, not this one.
+     */
+    public static function insertLocationBeforeArticle(string $content): string
+    {
+        if (!self::locationEnabled() || self::locationPosition() !== 'before-article') {
+            return $content;
+        }
+
+        if (trim($content) === '' || is_admin() || is_feed() || doing_filter('get_the_excerpt')) {
+            return $content;
+        }
+
+        if (!is_singular(self::POST_TYPE) || !in_the_loop() || !is_main_query()) {
+            return $content;
+        }
+
+        ob_start();
+        get_template_part('template-parts/agenda/agenda-location');
+        $location = (string) ob_get_clean();
+
+        if (trim($location) === '') {
+            return $content;
+        }
+
+        $control = ArticleFontSize::renderControl(ArticleFontSize::currentSize());
+        $at = $control !== '' ? strpos($content, $control) : false;
+
+        if ($at === false) {
+            return $location . $content;
+        }
+
+        $after = $at + strlen($control);
+
+        return substr($content, 0, $after) . $location . substr($content, $after);
+    }
+
     /** Whether the agenda excerpt is shown on list cards. */
     public static function showExcerpt(): bool
     {
@@ -173,6 +215,15 @@ final class Agenda
         // With the feature off, the archive and single pages redirect
         // home instead of rendering (see maybeRedirectWhenDisabled).
         add_action('template_redirect', [self::class, 'maybeRedirectWhenDisabled']);
+        // Menu items that point at the agenda: tagged so the preview
+        // can hide them while the toggle is off and unsaved, and
+        // removed outright once the feature is off (see below).
+        add_filter('nav_menu_css_class', [self::class, 'tagMenuItems'], 10, 2);
+        add_filter('wp_nav_menu_objects', [self::class, 'filterMenuItems']);
+        // "Before Article" location: after the text-size control, so it
+        // is inserted by a content filter (see insertLocationBeforeArticle),
+        // not rendered in single-agenda.php.
+        add_filter('the_content', [self::class, 'insertLocationBeforeArticle'], 12);
     }
 
     /**
@@ -193,6 +244,81 @@ final class Agenda
 
         wp_redirect(home_url('/'), 302);
         exit;
+    }
+
+    /**
+     * Tag menu items that point at the agenda (archive link, single
+     * agenda item, or custom link to the archive) so the preview can
+     * hide them while the toggle is off and unsaved.
+     *
+     * @param array<int, string> $classes
+     * @return array<int, string>
+     */
+    public static function tagMenuItems(array $classes, \WP_Post $item): array
+    {
+        if (self::isAgendaMenuItem($item)) {
+            $classes[] = 'kk-menu-agenda';
+        }
+
+        return $classes;
+    }
+
+    /**
+     * With the feature off, agenda menu items go nowhere useful (the
+     * archive and single pages 302 home), so they are removed from
+     * every menu. The preview keeps them in the markup and hides them
+     * with the kk-agenda-off class instead, so an unsaved toggle-off
+     * still hides them before the changeset is saved.
+     *
+     * @param array<int, \WP_Post> $items
+     * @return array<int, \WP_Post>
+     */
+    public static function filterMenuItems(array $items): array
+    {
+        if (self::isEnabled()) {
+            return $items;
+        }
+
+        $removed = [];
+        $kept = [];
+
+        foreach ($items as $item) {
+            if (self::isAgendaMenuItem($item)) {
+                $removed[(int) $item->ID] = true;
+                continue;
+            }
+
+            $kept[] = $item;
+        }
+
+        // Children of a removed item lose their parent; drop them too
+        // instead of leaving them orphaned at the top level.
+        $changed = true;
+
+        while ($changed) {
+            $changed = false;
+
+            foreach ($kept as $key => $item) {
+                if (isset($removed[(int) ($item->menu_item_parent ?? 0)])) {
+                    $removed[(int) $item->ID] = true;
+                    unset($kept[$key]);
+                    $changed = true;
+                }
+            }
+        }
+
+        return array_values($kept);
+    }
+
+    private static function isAgendaMenuItem(\WP_Post $item): bool
+    {
+        if (($item->object ?? '') === self::POST_TYPE) {
+            return true;
+        }
+
+        $archive = get_post_type_archive_link(self::POST_TYPE);
+
+        return $archive !== '' && ($item->url ?? '') === $archive;
     }
 
     public static function registerPostType(): void

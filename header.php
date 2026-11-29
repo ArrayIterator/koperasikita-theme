@@ -21,6 +21,13 @@
 		try {
 			var stored = window.localStorage.getItem('kk-color-scheme');
 			var fallback = document.documentElement.getAttribute('data-kk-default-scheme') || 'light';
+			<?php if (is_customize_preview()) : ?>
+				/* In the Customizer preview the Customizer's default
+				 * scheme is what the editor is testing, so it wins
+				 * over the visitor's stored choice (which otherwise
+				 * hides the setting entirely). */
+				stored = fallback;
+			<?php endif; ?>
 			if (stored !== 'dark' && stored !== 'light' && stored !== 'system') {
 				stored = fallback;
 			}
