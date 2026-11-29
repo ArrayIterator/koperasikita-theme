@@ -14,6 +14,7 @@ use KoperasiKita\Setup\Setup;
  *
  *   Koperasi Kita
  *   |- Setup            (the Stack installer / status page)
+ *   |- Recommended Plugins (analytics, SEO and cache, one-click install)
  *   |- Sidebar Settings (sticky sidebars)
  *   |- Gold Prices      (Logam Mulia sync status + history)
  *   |- Market Index (the market strip below the header)
@@ -83,6 +84,15 @@ final class AdminMenu
             'manage_options',
             self::MENU_SLUG,
             [Setup::class, 'render']
+        );
+
+        add_submenu_page(
+            self::MENU_SLUG,
+            esc_html__('Recommended Plugins', 'koperasikita'),
+            esc_html__('Recommended Plugins', 'koperasikita'),
+            'manage_options',
+            RecommendedPlugins::PAGE_SLUG,
+            [RecommendedPlugins::class, 'render']
         );
 
         /* Sidebar Settings has no submenu entry: it is managed

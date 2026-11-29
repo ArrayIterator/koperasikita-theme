@@ -6731,3 +6731,168 @@ msgstr "Jam"
 
 msgid "Minute"
 msgstr "Menit"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Recommended Plugins"
+msgstr "Plugin yang Direkomendasikan"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Analytics, SEO and caching plugins, installed in one click."
+msgstr "Plugin analitik, SEO, dan cache, terinstal dalam sekali klik."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Analytics"
+msgstr "Analitik"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "See how readers find and use the site."
+msgstr "Lihat bagaimana pembaca menemukan dan memakai situs."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "SEO"
+msgstr "SEO"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Help search engines understand the articles on this site."
+msgstr "Bantu mesin pencari memahami artikel di situs."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Cache"
+msgstr "Cache"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Serve pages faster by caching them."
+msgstr "Sajikan halaman lebih cepat dengan menyimpannya di cache."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Google Analytics, Search Console, AdSense and PageSpeed data inside the WordPress dashboard."
+msgstr "Data Google Analytics, Search Console, AdSense, dan PageSpeed di dalam dasbor WordPress."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "SEO titles, meta descriptions, sitemaps and schema."
+msgstr "Judul SEO, deskripsi meta, peta situs, dan schema."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "SEO titles, meta descriptions, sitemaps and readability checks."
+msgstr "Judul SEO, deskripsi meta, peta situs, dan pemeriksaan keterbacaan."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "SEO titles, meta descriptions, sitemaps and social previews."
+msgstr "Judul SEO, deskripsi meta, peta situs, dan pratinjau sosial."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "SEO titles, meta descriptions, sitemaps and content analysis."
+msgstr "Judul SEO, deskripsi meta, peta situs, dan analisis konten."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Page cache, object cache and image optimisation for LiteSpeed servers."
+msgstr "Cache halaman, cache objek, dan optimasi gambar untuk server LiteSpeed."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Page cache, minify and CDN integration."
+msgstr "Cache halaman, minify, dan integrasi CDN."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Static page cache from the WordPress team."
+msgstr "Cache halaman statis dari tim WordPress."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Recommended"
+msgstr "Direkomendasikan"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Recommended for this server"
+msgstr "Direkomendasikan untuk server ini"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "An SEO plugin is already active, so installing another one is not needed."
+msgstr "Sudah ada plugin SEO yang aktif, jadi tidak perlu menginstal yang lain."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "This server runs LiteSpeed, so LiteSpeed Cache is the recommended cache plugin."
+msgstr "Server ini memakai LiteSpeed, jadi LiteSpeed Cache adalah plugin cache yang direkomendasikan."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "This server does not run LiteSpeed, so LiteSpeed Cache is listed for completeness but is not the first choice here."
+msgstr "Server ini tidak memakai LiteSpeed, jadi LiteSpeed Cache hanya dicantumkan sebagai pelengkap dan bukan pilihan utama di sini."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Activate"
+msgstr "Aktifkan"
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "%s installed. Activate it below to enable it."
+msgstr "%s terinstal. Aktifkan di bawah untuk mengaktifkannya."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Plugin installed. Activate it below to enable it."
+msgstr "Plugin terinstal. Aktifkan di bawah untuk mengaktifkannya."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "%s is now active."
+msgstr "%s kini aktif."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Plugin is now active."
+msgstr "Plugin kini aktif."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "%s is already active."
+msgstr "%s sudah aktif."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Plugin is already active."
+msgstr "Plugin sudah aktif."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Another plugin installation is already running. Please wait a moment and try again."
+msgstr "Instalasi plugin lain sedang berjalan. Tunggu sebentar lalu coba lagi."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "That plugin is not on the recommended list."
+msgstr "Plugin itu tidak ada di daftar rekomendasi."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Direct filesystem access is not available. Upload the plugin from the Plugins screen instead."
+msgstr "Akses filesystem langsung tidak tersedia. Unggah plugin dari layar Plugins."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "Could not reach WordPress.org. Check the connection and try again."
+msgstr "Tidak dapat menghubungi WordPress.org. Periksa koneksi lalu coba lagi."
+
+#: inc/Admin/RecommendedPlugins.php
+
+msgid "WordPress.org did not return a download for this plugin."
+msgstr "WordPress.org tidak memberikan tautan unduhan untuk plugin ini."

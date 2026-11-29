@@ -766,6 +766,17 @@ final class Enqueue
             }
         }
 
+        /* Recommended Plugins page: same card chrome as Setup, so it
+         * needs setup.css. No admin script: the page is plain
+         * install / activate forms, no JS of its own. */
+        if ($hookSuffix === AdminMenu::submenuHookSuffix(\KoperasiKita\Admin\RecommendedPlugins::PAGE_SLUG)) {
+            $setupCss = ViteLoader::css('src/css/setup.css');
+
+            if ($setupCss !== '') {
+                wp_enqueue_style('kk-setup', $setupCss, [], KK_VERSION);
+            }
+        }
+
         /* Menus page: the menu item icon picker (MenuIcons) needs both
          * the admin stylesheet (field + popup) and the admin script
          * (popup, search, grid), plus the icon lists for the grid. */

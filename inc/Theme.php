@@ -6,6 +6,7 @@ namespace KoperasiKita;
 
 use KoperasiKita\Admin\AdminMenu;
 use KoperasiKita\Admin\GoldPricesPage;
+use KoperasiKita\Admin\RecommendedPlugins;
 use KoperasiKita\Admin\SidebarSettings;
 use KoperasiKita\Admin\SubscribersPage;
 use KoperasiKita\Api\Api;
@@ -94,6 +95,8 @@ final class Theme
         add_action('admin_post_kk_setup_upload', [Setup::class, 'handleUpload']);
         add_action('admin_post_kk_setup_activate', [Setup::class, 'handleActivate']);
         add_action('admin_post_kk_setup_cleanup_orphans', [Setup::class, 'handleCleanupOrphans']);
+        add_action('admin_post_kk_rec_plugins_install', [RecommendedPlugins::class, 'handleInstall']);
+        add_action('admin_post_kk_rec_plugins_activate', [RecommendedPlugins::class, 'handleActivate']);
         add_action('admin_post_kk_fast_search_save', [Setup::class, 'handleFastSearchSave']);
         add_action('admin_post_kk_export_subscribers', [SubscribersPage::class, 'handleExport']);
         add_action('admin_init', [SubscribersPage::class, 'maybeHandleActions']);

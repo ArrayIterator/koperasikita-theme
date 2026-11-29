@@ -393,6 +393,66 @@
 	margin-top: 8px;
 }
 
+/* Recommended Plugins: one row per plugin, name + description
+ * left, status pill and action right. The action is a plain WP
+ * button; nothing here restyles it. */
+
+.kk-rec-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kk-rec-plugin {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid #e5e5e5;
+}
+
+.kk-rec-plugin:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.kk-rec-plugin-info {
+	flex: 1;
+	min-width: 0;
+}
+
+.kk-rec-plugin-name {
+	display: block;
+	font-weight: 600;
+}
+
+.kk-rec-plugin-desc {
+	display: block;
+	font-size: 14px;
+	color: #666;
+}
+
+.kk-rec-badge {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 2px 8px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.5;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #1a1a1a;
+	background: #f6d365;
+	border-radius: 999px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+.kk-rec-form {
+	flex-shrink: 0;
+	margin: 0;
+}
+
 /* Footnote. */
 
 .kk-setup-footnote {
@@ -444,6 +504,25 @@
 	}
 
 	.kk-setup-card--stack .kk-setup-form .button {
+		width: 100%;
+	}
+
+	/* Plugin rows wrap instead of clipping: the info drops to its
+	 * own line and the action spans the full width below it. */
+	.kk-rec-plugin {
+		flex-wrap: wrap;
+		row-gap: 8px;
+	}
+
+	.kk-rec-plugin-info {
+		flex: 1 1 100%;
+	}
+
+	.kk-rec-form {
+		flex: 1 1 100%;
+	}
+
+	.kk-rec-plugin .button {
 		width: 100%;
 	}
 }
