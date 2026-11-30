@@ -1222,6 +1222,56 @@ async function toggleBookmark(button: HTMLButtonElement): Promise<void> {
  * rendered. */
 let bookmarkClicksInstalled = false;
 
+/* Sync one bookmark button's pressed state from IndexedDB: a saved
+ * post shows the bookmarked state, anything else the unbookmarked
+ * one. IndexedDB unavailable (private mode, etc.) leaves the
+ * button inert instead of claiming a state the store cannot back. */
+async function syncBookmarkButtonState(button: HTMLButtonElement): Promise<void> {
+	const postId = Number(button.dataset.postId ?? 0);
+	if (!postId) {
+		return;
+	}
+	try {
+		const existing = await getBookmark(postId);
+		syncBookmarkButton(button, Boolean(existing));
+	} catch {
+		button.disabled = true;
+	}
+}
+
+/* A MutationObserver for bookmark buttons added after boot: Load More
+ * appends cards with bookmark buttons, so a one-time loop over the
+ * buttons present at boot leaves them showing the unbookmarked state
+ * even for posts the reader already saved - and the delegated click
+ * then toggles from that wrong state. The observer only syncs the
+ * buttons that were just added, never the whole page. */
+let bookmarkObserverInstalled = false;
+
+function installBookmarkObserver(): void {
+	if (bookmarkObserverInstalled) {
+		return;
+	}
+	bookmarkObserverInstalled = true;
+	const observer = new MutationObserver((mutations) => {
+		for (const mutation of mutations) {
+			for (const node of Array.from(mutation.addedNodes)) {
+				if (!(node instanceof Element)) {
+					continue;
+				}
+				const buttons: HTMLButtonElement[] = [];
+				if (node.matches('[data-kk-bookmark]')) {
+					buttons.push(node as HTMLButtonElement);
+				}
+				buttons.push(...$all<HTMLButtonElement>('[data-kk-bookmark]', node));
+				for (const button of buttons) {
+					void syncBookmarkButtonState(button);
+				}
+			}
+		}
+	});
+	observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
 async function initBookmarkButtons(): Promise<void> {
 	if (!bookmarkClicksInstalled) {
 		bookmarkClicksInstalled = true;
@@ -1235,22 +1285,12 @@ async function initBookmarkButtons(): Promise<void> {
 			void toggleBookmark(button);
 		});
 	}
+	/* Installed even when no button exists yet: Load More can add
+	 * the first ones later. */
+	installBookmarkObserver();
 	const buttons = $all<HTMLButtonElement>('[data-kk-bookmark]');
-	if (buttons.length === 0) {
-		return;
-	}
 	for (const button of buttons) {
-		const postId = Number(button.dataset.postId ?? 0);
-		if (!postId) {
-			continue;
-		}
-		try {
-			const existing = await getBookmark(postId);
-			syncBookmarkButton(button, Boolean(existing));
-		} catch {
-			// IndexedDB unavailable (private mode, etc.): leave the button inert.
-			button.disabled = true;
-		}
+		await syncBookmarkButtonState(button);
 	}
 }
 
