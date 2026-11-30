@@ -494,6 +494,9 @@ function initTermMultiSelect(container: HTMLElement): void {
 		if (ids.length === 0) {
 			search.placeholder = 'Search terms...';
 		}
+		// The remove button held focus until the chip was removed, so
+		// refocus the search to keep the user inside the picker.
+		search.focus();
 	};
 
 	box.addEventListener('click', () => {
@@ -527,6 +530,22 @@ function initTermMultiSelect(container: HTMLElement): void {
 		}
 		search.focus();
 	});
+
+	// A mousedown would focus the remove button, and removing the focused
+	// button drops focus to the body, so keep focus in the search instead.
+	// pointerdown fires first and covers the same ground for mouse, touch
+	// and pen input.
+	const keepSearchFocused = (event: Event): void => {
+		if (
+			(event.target as HTMLElement).closest<HTMLElement>(
+				'.kk-term-multiselect-remove',
+			)
+		) {
+			event.preventDefault();
+		}
+	};
+	chips.addEventListener('pointerdown', keepSearchFocused);
+	chips.addEventListener('mousedown', keepSearchFocused);
 
 	chips.addEventListener('click', (event) => {
 		const remove = (event.target as HTMLElement).closest<HTMLElement>(
