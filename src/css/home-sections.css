@@ -390,16 +390,14 @@
 	margin-top: 56px;
 }
 
-/* Grid cards: thumbnails are back (the clean text-only treatment hid
- * them) and the excerpt goes - the card is thumb + category + title.
- * The list layout keeps its excerpt: there the excerpt is the point.
- * (The old rules hid the media here and forced list cards to block
- * because the thumb column was empty - both go away with the media.)
- * Hero grid cards are the exception: their excerpt is governed by
- * the Show Excerpt toggle, so this rule must not hide it - when the
- * toggle is on the excerpt renders and must show. */
+/* Grid cards show their excerpt like the list rows do - the card is
+ * thumb + category + title + excerpt, clamped to 2 lines by the
+ * .kk-home .kk-card-excerpt rule below. Only the category blocks
+ * and the newsletter layout keep their excerpts hidden here.
+ * Hero cards are not in these containers, so their excerpt (governed
+ * by the Show Excerpt toggle) is unaffected by this rule. */
 .kk-home .kk-category-block-items .kk-card-excerpt,
-.kk-home .kk-latest-items:not(.kk-layout-list) .kk-card-excerpt {
+.kk-home .kk-latest-items.kk-layout-newsletter .kk-card-excerpt {
 	display: none;
 }
 
