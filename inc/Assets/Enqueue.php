@@ -881,8 +881,15 @@ final class Enqueue
             // previews (the real panel / table markup), so it needs
             // the outer preview bundle - the same widget styles the
             // editor canvas uses, with the base rules scoped to the
-            // preview containers instead of bare on the page.
-            self::enqueueEditorStyles();
+            // preview containers instead of bare on the page. The
+            // Gold Prices page has no preview markup, and the bundle
+            // imports gold-markets.css whose .kk-gold-card flex rule
+            // collides with this page's admin card of the same name,
+            // squeezing the History tab into narrow columns - so it
+            // loads on the Templates page only, never on Gold.
+            if ($isDataDeskTemplates) {
+                self::enqueueEditorStyles();
+            }
 
             $js = ViteLoader::js('src/ts/admin.ts');
 

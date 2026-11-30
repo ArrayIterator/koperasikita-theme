@@ -319,20 +319,29 @@ $polyline = implode(' ', array_map(static fn(array $c): string => number_format(
 				<p class="kk-data-desk-stat-value">
 					<?php echo isset($data['week_change']) && $data['week_change'] !== null ? esc_html(Markets::formatChange((float) $data['week_change'])) : '&mdash;'; ?>
 				</p>
-				<p class="kk-data-desk-stat-note"<?php echo $editable ? ' data-kk-stat-field="performance-sub"' : ''; ?>>
-					<?php if ($performanceSub !== null) : ?>
-						<?php
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- replacePlaceholders escapes the literal text; the only markup is the {zone} span and the {arrow} / {delta} direction spans.
-						echo $performanceSub;
-						?>
-					<?php elseif (isset($data['streak']) && (int) $data['streak'] > 0) : ?>
-						<?php
-						/* translators: %d: consecutive up days. (Plain __() - the theme's po2mo has no plural support.) */
-						printf(esc_html__('%d hari beruntun di zona hijau', 'koperasikita'), (int) $data['streak']);
-						?>
-					<?php else : ?>
-						&mdash;
-					<?php endif; ?>
+				<?php
+				// The performance note's accessible name is the same text,
+				// pinned as an aria-label: the space after the {zone} span
+				// is leading whitespace of a text node, which some
+				// accessible-text readers drop, so the note can read as
+				// "zona hijau(+2,5%)" - the same as the sell note's
+				// "Rp0dari". The label keeps the space in the
+				// accessible name.
+				if ($performanceSub !== null) {
+					$performanceNoteHtml = $performanceSub;
+				} elseif (isset($data['streak']) && (int) $data['streak'] > 0) {
+					/* translators: %d: consecutive up days. (Plain __() - the theme's po2mo has no plural support.) */
+					$performanceNoteHtml = sprintf(esc_html__('%d hari beruntun di zona hijau', 'koperasikita'), (int) $data['streak']);
+				} else {
+					$performanceNoteHtml = '&mdash;';
+				}
+				$performanceNoteText = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(wp_strip_all_tags($performanceNoteHtml), ENT_QUOTES, 'UTF-8')));
+				?>
+				<p class="kk-data-desk-stat-note"<?php echo $editable ? ' data-kk-stat-field="performance-sub"' : ''; ?><?php echo $performanceNoteText !== '' ? ' aria-label="' . esc_attr($performanceNoteText) . '"' : ''; ?>>
+					<?php
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- replacePlaceholders escapes the literal text; the only markup is the {zone} span and the {arrow} / {delta} direction spans.
+					echo $performanceNoteHtml;
+					?>
 				</p>
 			</div>
 			<?php endif; ?>

@@ -4001,7 +4001,7 @@ msgstr "Alamat"
 #: template-parts/agenda/popup-pick-location.php
 
 msgid "Cancel"
-msgstr "Batalkan"
+msgstr "Batal"
 
 #: inc/Admin/AgendaLocationsSettings.php
 

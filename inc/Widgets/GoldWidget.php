@@ -66,6 +66,14 @@ final class GoldWidget extends WP_Widget
 
         $prices = Gold::brandPrices($brands);
 
+        // Forced dark / light: the colour lives on the widget shell,
+        // not the slider inside it - the shell is the card (see
+        // gold-markets.css). Without this the slider's own box drew a
+        // second 1px hairline + 16px padding inside the shell's.
+        if ($colorStyle === 'dark' || $colorStyle === 'light') {
+            $args['before_widget'] = preg_replace('/class="([^"]*)"/', 'class="$1 kk-gold-widget--' . $colorStyle . '"', (string) ($args['before_widget'] ?? ''), 1) ?? $args['before_widget'];
+        }
+
         echo WidgetSpacing::apply(WidgetHeader::beforeWidget($args, WidgetHeader::style($instance), $title), WidgetSpacing::margins($instance));
 
         WidgetHeader::render($args, $title, WidgetHeader::style($instance));

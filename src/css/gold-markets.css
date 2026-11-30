@@ -98,21 +98,53 @@
 	--kk-gold-mark: var(--kk-gold-dark);
 }
 
+/* Forced dark / light: the WIDGET SHELL is the card, not the slider
+ * inside it. The shell carries the forced colours (same values as
+ * the slider's own --dark / --light vars, which the slider inherits
+ * from here) plus the box - one 1px hairline, 16px padding. The
+ * doubled class pins the box over the shell rule in content.css
+ * whatever the cascade order. */
+.kk-gold-widget.kk-gold-widget--dark {
+	--kk-gold-bg: #0e241a;
+	--kk-gold-ink: #f2f2f0;
+	--kk-gold-muted: #9aa39c;
+	--kk-gold-border: #1e3d2c;
+	--kk-gold-green: var(--kk-green-light);
+	--kk-gold-surface-muted: rgb(255 255 255 / 0.08);
+	--kk-gold-mark: var(--kk-gold);
+	background: var(--kk-gold-bg);
+	border-color: var(--kk-gold-border);
+	color: var(--kk-gold-ink);
+}
+
+.kk-gold-widget.kk-gold-widget--light {
+	--kk-gold-bg: #ffffff;
+	--kk-gold-ink: #1b1b1b;
+	--kk-gold-muted: #5b6470;
+	--kk-gold-border: #e6e3de;
+	--kk-gold-green: #0b6b3a;
+	--kk-gold-surface-muted: #f2f2f2;
+	--kk-gold-mark: var(--kk-gold-dark);
+	background: var(--kk-gold-bg);
+	border-color: var(--kk-gold-border);
+	color: var(--kk-gold-ink);
+}
+
 /* Auto in the dark scheme: the card is dark, so the mark is the
  * bright gold. The forced styles above already set their own. */
 html[data-color-scheme="dark"] .kk-gold-slider:not(.kk-gold-slider--dark):not(.kk-gold-slider--light) {
 	--kk-gold-mark: var(--kk-gold);
 }
 
+/* The slider is not a card: the widget shell above carries the box.
+ * These keep only the text colour; the old padding / background /
+ * border here drew a second 1px hairline + 16px padding inside the
+ * shell's. */
 .kk-gold-slider--vertical-carousel.kk-gold-slider--dark,
 .kk-gold-slider--vertical-carousel.kk-gold-slider--light,
 .kk-gold-slider--slider-horizontal.kk-gold-slider--dark,
 .kk-gold-slider--slider-horizontal.kk-gold-slider--light {
-	padding: 16px;
 	color: var(--kk-gold-ink);
-	background: var(--kk-gold-bg);
-	border: 1px solid var(--kk-gold-border);
-	border-radius: var(--kk-radius);
 }
 
 /* Brand, nav and dots follow the slider vars so a forced card
