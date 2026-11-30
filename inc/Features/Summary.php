@@ -50,7 +50,10 @@ final class Summary
             ]
         );
 
-        add_action('add_meta_boxes_post', [self::class, 'registerMetaBox']);
+        // The editor UI is the sidebar panel (editor-summary.ts),
+        // not a meta box: the panel writes the same meta through
+        // the editor data store (REST). The save_post fallback
+        // below stays for any form POST that sends the field.
         add_action('save_post_post', [self::class, 'saveMetaBox'], 10, 2);
         add_action('admin_post_kk_post_settings_save', [self::class, 'savePostSettings']);
     }
@@ -123,32 +126,6 @@ final class Summary
         }
 
         echo '<p class="kk-article-summary">' . esc_html($summary) . '</p>';
-    }
-
-    public static function registerMetaBox(): void
-    {
-        add_meta_box(
-            'kk-summary',
-            __('Summary', 'koperasikita'),
-            [self::class, 'renderMetaBox'],
-            'post',
-            'normal',
-            'default'
-        );
-    }
-
-    public static function renderMetaBox(\WP_Post $post): void
-    {
-        wp_nonce_field('kk_summary_meta_box', 'kk_summary_meta_nonce');
-
-        $value = (string) get_post_meta($post->ID, self::META_KEY, true);
-        $maxLength = self::maxLength();
-        ?>
-        <p>
-            <label for="kk-summary-field"><?php esc_html_e('A short plain-text summary shown on the article. Leave it empty to use the excerpt instead.', 'koperasikita'); ?></label>
-        </p>
-        <textarea id="kk-summary-field" name="kk_summary" rows="3" maxlength="<?php echo esc_attr((string) $maxLength); ?>" style="width: 100%;"><?php echo esc_textarea($value); ?></textarea>
-        <?php
     }
 
     public static function saveMetaBox(int $postId, \WP_Post $post): void

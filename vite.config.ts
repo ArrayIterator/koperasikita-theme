@@ -86,6 +86,7 @@ export default defineConfig({
         'pwa-css': 'src/css/pwa.css',
         'setup-css': 'src/css/setup.css',
         'widget-blocks': 'src/ts/widget-blocks.ts',
+        'editor-summary': 'src/ts/editor-summary.ts',
         'widget-blocks-css': 'src/css/widget-blocks.css',
         'widgets-css': 'src/css/widgets.css',
         'editor-css': 'src/css/editor.css',

@@ -10,6 +10,7 @@ use KoperasiKita\Features\Features;
 use KoperasiKita\Features\Fonts;
 use KoperasiKita\Features\Pwa;
 use KoperasiKita\Features\Subscribe;
+use KoperasiKita\Features\Summary;
 use KoperasiKita\Features\Weather;
 use KoperasiKita\Setup\Setup;
 
@@ -185,7 +186,7 @@ final class Enqueue
         self::$moduleScriptFilterAdded = true;
 
         add_filter('script_loader_tag', static function (string $tag, string $handle): string {
-            if (in_array($handle, ['kk-main', 'kk-gold-markets', 'kk-weather', 'kk-agenda', 'kk-article-font-size', 'kk-pagination', 'kk-pwa', 'kk-admin', 'kk-customizer-preview', 'kk-customizer-controls', 'kk-widget-blocks'], true) && !str_contains($tag, 'type="module"')) {
+            if (in_array($handle, ['kk-main', 'kk-gold-markets', 'kk-weather', 'kk-agenda', 'kk-article-font-size', 'kk-pagination', 'kk-pwa', 'kk-admin', 'kk-customizer-preview', 'kk-customizer-controls', 'kk-widget-blocks', 'kk-editor-summary'], true) && !str_contains($tag, 'type="module"')) {
                 // Load these entries as modules. Vite's default 'es'
                 // output splits any module shared by two entries
                 // (src/ts/api.ts is imported by weather, admin and
@@ -1184,6 +1185,34 @@ final class Enqueue
 
         if ($editor !== '') {
             wp_enqueue_style('kk-editor-outer', $editor, ['kk-widgets-editor'], KK_VERSION);
+        }
+
+        // The Summary sidebar panel (editor-summary.ts): the
+        // per-post Summary in the Post settings sidebar, next to
+        // Excerpt. Post editor only, master toggle on.
+        if (Summary::isEnabled()) {
+            $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+            $isPostEditor = $screen instanceof \WP_Screen
+                && $screen->post_type === 'post'
+                && in_array($screen->base, ['post', 'post-new'], true);
+
+            if ($isPostEditor) {
+                $summaryJs = ViteLoader::js('src/ts/editor-summary.ts');
+
+                if ($summaryJs !== '') {
+                    wp_enqueue_script(
+                        'kk-editor-summary',
+                        $summaryJs,
+                        ['wp-plugins', 'wp-edit-post', 'wp-components', 'wp-element', 'wp-core-data', 'wp-i18n'],
+                        KK_VERSION,
+                        true
+                    );
+                    wp_localize_script('kk-editor-summary', 'kkSummarySidebar', [
+                        'maxLength' => Summary::maxLength(),
+                    ]);
+                    wp_set_script_translations('kk-editor-summary', 'koperasikita', get_template_directory() . '/languages');
+                }
+            }
         }
     }
 
