@@ -55,15 +55,21 @@ html[data-color-scheme="dark"] {
  * with near-black text. The logo mark variant is excluded: it is
  * transparent by design (it carries the logo image + title). The ghost
  * button is excluded too: its background is transparent, so white text
- * on the dark paper would be invisible. The saved bookmark stays out
- * of this group: its icon is solid white on green in both modes (see
- * cards.css), and its background is out of this fix's scope. */
+ * on the dark paper would be invisible. The saved CARD bookmark stays
+ * out of this group: its icon is solid white on the dark circle in
+ * both modes (see cards.css). The saved ARTICLE bookmark is a
+ * standalone button with text, so it joins the group below; the skip
+ * link and the agenda pick-location primary button are solid green
+ * surfaces too (white on the lightened green is only 3.20:1). */
 html[data-color-scheme="dark"] .kk-brand-mark:not(.kk-brand-mark--logo),
 html[data-color-scheme="dark"] .kk-button:not(.kk-button-ghost),
 html[data-color-scheme="dark"] .kk-pagination .page-numbers.current,
 html[data-color-scheme="dark"] .kk-layout-button.is-active,
 html[data-color-scheme="dark"] .kk-back-to-top,
-html[data-color-scheme="dark"] .search-submit {
+html[data-color-scheme="dark"] .search-submit,
+html[data-color-scheme="dark"] .kk-skip-link,
+html[data-color-scheme="dark"] .kk-bookmark-button-article[aria-pressed="true"],
+html[data-color-scheme="dark"] .kk-agenda-pick-location-actions .button-primary {
 	background: var(--kk-green-solid);
 	border-color: var(--kk-green-solid);
 	color: #fff;
@@ -88,6 +94,21 @@ html[data-color-scheme="dark"] .kk-ticker-label {
 html[data-color-scheme="dark"] .kk-ticker-label--green {
 	background: var(--kk-green-solid);
 	color: #fff;
+}
+
+/* The near-black label colour above leaks into the dark / red /
+ * outline ribbons: its html[data-color-scheme="dark"]
+ * .kk-ticker-label selector beats their plain class rules, so the
+ * dark ribbon gets near-black text on a near-black ribbon (1.00:1),
+ * red 2.90:1 and the outline 1.09:1. Restore each ribbon's own text
+ * colour here. */
+html[data-color-scheme="dark"] .kk-ticker-label--dark,
+html[data-color-scheme="dark"] .kk-ticker-label--red {
+	color: #fff;
+}
+
+html[data-color-scheme="dark"] .kk-ticker-label--outline {
+	color: var(--kk-ink);
 }
 
 /* Elevated homepage cards need a hairline in dark mode: the soft
@@ -156,7 +177,10 @@ html[data-color-scheme="dark"] .kk-logo--dark {
 	html[data-color-scheme="system"] .kk-pagination .page-numbers.current,
 	html[data-color-scheme="system"] .kk-layout-button.is-active,
 	html[data-color-scheme="system"] .kk-back-to-top,
-	html[data-color-scheme="system"] .search-submit {
+	html[data-color-scheme="system"] .search-submit,
+	html[data-color-scheme="system"] .kk-skip-link,
+	html[data-color-scheme="system"] .kk-bookmark-button-article[aria-pressed="true"],
+	html[data-color-scheme="system"] .kk-agenda-pick-location-actions .button-primary {
 		background: var(--kk-green-solid);
 		border-color: var(--kk-green-solid);
 		color: #fff;
@@ -177,6 +201,17 @@ html[data-color-scheme="dark"] .kk-logo--dark {
 	html[data-color-scheme="system"] .kk-ticker-label--green {
 		background: var(--kk-green-solid);
 		color: #fff;
+	}
+
+	/* Same leak as the dark block: the near-black label colour
+	 * beats the dark / red / outline ribbons' own text colours. */
+	html[data-color-scheme="system"] .kk-ticker-label--dark,
+	html[data-color-scheme="system"] .kk-ticker-label--red {
+		color: #fff;
+	}
+
+	html[data-color-scheme="system"] .kk-ticker-label--outline {
+		color: var(--kk-ink);
 	}
 
 	html[data-color-scheme="system"] .kk-home .kk-card {
