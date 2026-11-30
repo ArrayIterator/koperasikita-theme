@@ -251,6 +251,22 @@ final class AgendaLocationsSettings
     }
 
     /**
+     * The bulk action the list table submitted: the table renders
+     * the action in two dropdowns (top `action`, bottom `action2`)
+     * and the unused one submits as -1, so read whichever one
+     * actually carries the choice.
+     */
+    private static function bulkAction(): string
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- bulk delete uses the table nonce.
+        $top = isset($_GET['action']) && is_string($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- bulk delete uses the table nonce.
+        $bottom = isset($_GET['action2']) && is_string($_GET['action2']) ? sanitize_key(wp_unslash($_GET['action2'])) : '';
+
+        return $top !== '' && $top !== '-1' ? $top : $bottom;
+    }
+
+    /**
      * Handle the save / single delete / bulk delete submissions.
      * Successful writes redirect (PRG); a failed save returns the
      * error plus the submitted values so the form re-opens with them.
@@ -344,7 +360,7 @@ final class AgendaLocationsSettings
         // Bulk delete from the list table: action=delete + location[]
         // + the bulk-locations nonce the table itself renders.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- bulk delete uses the table nonce.
-        if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['location']) && is_array($_GET['location'])) {
+        if (self::bulkAction() === 'delete' && isset($_GET['location']) && is_array($_GET['location'])) {
             if (!current_user_can('manage_options')) {
                 wp_die(esc_html__('You do not have permission to access this page.', 'koperasikita'));
             }
