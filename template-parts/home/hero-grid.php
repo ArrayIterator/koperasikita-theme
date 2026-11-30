@@ -123,15 +123,35 @@ if ( ! $is_slider ) {
 				<?php
 				// The lead is the first slide; the rest follow in order.
 				array_unshift( $hero_posts, $lead );
-				foreach ( $hero_posts as $post ) :
+				foreach ( $hero_posts as $slide_index => $post ) :
 					setup_postdata( $post );
+					// The first slide is above the fold (the LCP
+					// element), so its image fetches first and stays
+					// out of the lazy-loaders; the rest stay lazy.
+					$is_first_slide = 0 === $slide_index;
 					?>
 					<article class="kk-hero-slide">
 						<a class="kk-hero-slide-media" href="<?php the_permalink(); ?>" tabindex="-1">
 							<?php if ( has_post_thumbnail() ) : ?>
-								<?php echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, array( 'alt' => '', 'sizes' => '(max-width: 1023px) 100vw, 1200px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php
+								if ( $is_first_slide ) {
+									\KoperasiKita\Images\FeaturedImage::beginHero();
+								}
+								echo wp_get_attachment_image( get_post_thumbnail_id(), 'large', false, $is_first_slide ? array_merge( array( 'alt' => '', 'sizes' => '(max-width: 1023px) 100vw, 1200px' ), \KoperasiKita\Images\FeaturedImage::noLazyAttrs() ) : array( 'alt' => '', 'sizes' => '(max-width: 1023px) 100vw, 1200px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								if ( $is_first_slide ) {
+									\KoperasiKita\Images\FeaturedImage::endHero();
+								}
+								?>
 							<?php else : ?>
-								<?php echo \KoperasiKita\Images\FeaturedImage::placeholderImg( 'large', '(max-width: 1023px) 100vw, 1200px', \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php
+								if ( $is_first_slide ) {
+									\KoperasiKita\Images\FeaturedImage::beginHero();
+								}
+								echo \KoperasiKita\Images\FeaturedImage::placeholderImg( 'large', '(max-width: 1023px) 100vw, 1200px', $is_first_slide ? 'eager' : ( \KoperasiKita\Images\FeaturedImage::isLazyEnabled() ? 'lazy' : null ), $is_first_slide, $is_first_slide ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								if ( $is_first_slide ) {
+									\KoperasiKita\Images\FeaturedImage::endHero();
+								}
+								?>
 							<?php endif; ?>
 						</a>
 						<div class="kk-hero-slide-body">
