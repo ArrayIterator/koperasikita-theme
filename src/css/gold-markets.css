@@ -379,6 +379,12 @@ html[data-color-scheme="dark"] .kk-gold-slider:not(.kk-gold-slider--dark):not(.k
 	letter-spacing: 0.02em;
 }
 
+.kk-gold-logo img {
+	width: 36px;
+	height: 36px;
+	object-fit: contain;
+}
+
 .kk-gold-card-main {
 	flex: 1 1 auto;
 	min-width: 0;

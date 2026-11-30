@@ -67,8 +67,10 @@ if ($colorStyle === 'dark') {
 				?>
 				<li class="kk-gold-slide<?php echo $index === 0 ? ' is-active' : ''; ?>" data-kk-gold-slide data-kk-symbol="<?php echo esc_attr((string) $slug); ?>"<?php echo $price->provider !== '' ? ' data-kk-provider="' . esc_attr($price->provider) . '" title="' . esc_attr(sprintf(__('Source: %s', 'koperasikita'), \KoperasiKita\Features\Gold::providerLabel($price->provider))) . '"' : ''; ?>>
 					<?php if ($style === 'card-horizontal') : ?>
+						<?php // The brand logo file, when one exists: the circle shows the logo image, and falls back to the initials mark. ?>
+						<?php $logo_url = \KoperasiKita\Features\Gold::logo($slug); ?>
 						<div class="kk-gold-card">
-							<span class="kk-gold-logo" aria-hidden="true"><?php echo esc_html(\KoperasiKita\Features\Gold::initials($price->label)); ?></span>
+							<span class="kk-gold-logo" aria-hidden="true"><?php if ($logo_url !== '') : ?><img src="<?php echo esc_url($logo_url); ?>" alt="" width="36" height="36"><?php else : ?><?php echo esc_html(\KoperasiKita\Features\Gold::initials($price->label)); ?><?php endif; ?></span>
 							<div class="kk-gold-card-main">
 								<p class="kk-gold-brand"><?php echo esc_html($price->label); ?></p>
 								<p class="kk-gold-price" data-kk-price><?php echo esc_html(Markets::formatPrice((float) $price->price, $price->currency)); ?></p>
