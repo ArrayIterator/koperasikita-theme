@@ -53,6 +53,19 @@ final class Gold
      */
     private const LIVE_PROVIDER_ORDER = ['logam-mulia-api', 'scraped-gold', 'xaus'];
 
+    /**
+     * Brand logo filenames that do not match their slug: the Galeri 24
+     * file has no hyphen (galeri24.svg) and the Hartadinata brand's
+     * file is named after its product line (emasku.svg). Every other
+     * brand's file is '{slug}.svg'.
+     *
+     * @var array<string, string>
+     */
+    private const LOGO_FILES = [
+        'galeri-24' => 'galeri24.svg',
+        'hartadinata' => 'emasku.svg',
+    ];
+
     /** @return array<string, string> Brand slug => display name. */
     public static function brands(): array
     {
@@ -500,7 +513,8 @@ final class Gold
     public static function logo(string $slug): string
     {
         $slug = sanitize_key($slug);
-        $relative = 'assets/img/brands/' . $slug . '.svg';
+        $file = self::LOGO_FILES[$slug] ?? $slug . '.svg';
+        $relative = 'assets/img/brands/' . $file;
 
         if (!is_readable(get_theme_file_path($relative))) {
             return '';
