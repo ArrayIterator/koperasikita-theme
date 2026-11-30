@@ -7073,3 +7073,248 @@ msgstr "KK Judul"
 
 msgid "A standalone title for any widget area."
 msgstr "Judul mandiri untuk area widget mana pun."
+
+#: inc/Features/Summary.php
+
+msgid "A short plain-text summary shown on the article. Leave it empty to use the excerpt instead."
+msgstr "Ringkasan teks polos singkat yang ditampilkan di artikel. Kosongkan untuk memakai kutipan (excerpt)."
+
+#: inc/Features/Summary.php
+
+msgid "Enable Post User Summary / Opini"
+msgstr "Aktifkan Ringkasan Post / Opini"
+
+#: inc/Features/Summary.php
+
+msgid "Summary max length"
+msgstr "Panjang maksimal ringkasan"
+
+#: inc/Features/Summary.php
+
+msgid "Post Setting"
+msgstr "Pengaturan Post"
+
+#: inc/Features/Summary.php
+
+msgid "The summary shown on single posts."
+msgstr "Ringkasan yang ditampilkan di single post."
+
+#: inc/Features/Summary.php
+
+msgid "characters"
+msgstr "karakter"
+
+#: inc/Features/Summary.php
+
+msgid "Post settings saved."
+msgstr "Pengaturan post tersimpan."
+
+#: inc/Features/AuthorBox.php
+
+msgid "Profession"
+msgstr "Profesi"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Shown under your name in the author box, e.g. your job title or organisation role."
+msgstr "Ditampilkan di bawah nama Anda di kotak penulis, misalnya jabatan atau peran Anda di organisasi."
+
+#: inc/Features/AuthorBox.php
+
+msgid "User Settings"
+msgstr "Pengaturan Pengguna"
+
+#: inc/Features/AuthorBox.php
+
+msgid "How the author shows on single posts."
+msgstr "Cara penulis ditampilkan di single post."
+
+#: inc/Features/AuthorBox.php
+
+msgid "Show bio"
+msgstr "Tampilkan bio"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Bio position"
+msgstr "Posisi bio"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Below title"
+msgstr "Di bawah judul"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Below meta"
+msgstr "Di bawah meta"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Below feature image"
+msgstr "Di bawah gambar utama"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Below article"
+msgstr "Di bawah artikel"
+
+#: inc/Features/AuthorBox.php
+
+msgid "Show profesi"
+msgstr "Tampilkan profesi"
+
+#: inc/Features/AuthorBox.php
+
+msgid "User settings saved."
+msgstr "Pengaturan pengguna tersimpan."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Unknown user."
+msgstr "Pengguna tidak dikenal."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "This user cannot use a custom avatar."
+msgstr "Pengguna ini tidak dapat memakai avatar khusus."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "No image was uploaded."
+msgstr "Tidak ada gambar yang diunggah."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "The avatar could not be saved."
+msgstr "Avatar tidak dapat disimpan."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Custom avatar for %s"
+msgstr "Avatar khusus untuk %s"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Custom Avatars"
+msgstr "Avatar Khusus"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Upload a custom avatar for an author. The image is cropped to a 256x256 square and saved as WebP in the browser before upload, so the stored file stays small."
+msgstr "Unggah avatar khusus untuk penulis. Gambar dipotong menjadi persegi 256x256 dan disimpan sebagai WebP di browser sebelum diunggah, agar file yang tersimpan tetap kecil."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Enable custom avatars"
+msgstr "Aktifkan avatar khusus"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "User"
+msgstr "Pengguna"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "No custom avatar yet. Without one, WordPress shows its built-in avatar."
+msgstr "Belum ada avatar khusus. Tanpa avatar khusus, WordPress menampilkan avatar bawaannya."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Upload avatar"
+msgstr "Unggah avatar"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Remove avatar"
+msgstr "Hapus avatar"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "The image is cropped to a square and resized to 256x256 before upload."
+msgstr "Gambar dipotong menjadi persegi dan diubah ukurannya menjadi 256x256 sebelum diunggah."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Custom avatar settings saved."
+msgstr "Pengaturan avatar khusus tersimpan."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Choose which roles may use a custom avatar. Users with other roles keep the WordPress built-in avatar."
+msgstr "Pilih peran mana yang boleh memakai avatar khusus. Pengguna dengan peran lain tetap memakai avatar bawaan WordPress."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Advanced Settings"
+msgstr "Pengaturan Lanjutan"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Avatar role settings saved."
+msgstr "Pengaturan peran avatar tersimpan."
+
+#: inc/Assets/Enqueue.php
+
+msgid "Uploading..."
+msgstr "Mengunggah..."
+
+#: inc/Assets/Enqueue.php
+
+msgid "Avatar saved."
+msgstr "Avatar tersimpan."
+
+#: inc/Assets/Enqueue.php
+
+msgid "Avatar removed."
+msgstr "Avatar dihapus."
+
+#: inc/Assets/Enqueue.php
+
+msgid "The avatar could not be uploaded. Please try again."
+msgstr "Avatar tidak dapat diunggah. Silakan coba lagi."
+
+#: inc/Assets/Enqueue.php
+
+msgid "The image could not be processed. Please try another image."
+msgstr "Gambar tidak dapat diproses. Silakan coba gambar lain."
+
+#: inc/Assets/Enqueue.php
+
+msgid "Choose an image first."
+msgstr "Pilih gambar dulu."
+
+#: inc/Assets/Enqueue.php
+
+msgid "Choose a user first."
+msgstr "Pilih pengguna dulu."
+
+#: inc/Customizer/Customizer.php
+
+msgid "Author Box Position"
+msgstr "Posisi Kotak Penulis"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Above title"
+msgstr "Di atas judul"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Below title after author bio"
+msgstr "Di bawah judul setelah bio penulis"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Above feature image"
+msgstr "Di atas gambar utama"
+
+#: inc/Customizer/Customizer.php
+
+msgid "After article"
+msgstr "Setelah artikel"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Summary Position"
+msgstr "Posisi Ringkasan"
