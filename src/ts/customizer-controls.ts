@@ -395,6 +395,44 @@ function initTermMultiSelect(container: HTMLElement): void {
 		setHighlighted(visibleOptions()[0] ?? null);
 	};
 
+	/* The most recent server results (the browse page on open, or
+	 * the last search's matches). The server round-trip is slow
+	 * enough that typing otherwise leaves the full browse list on
+	 * screen until it answers, so the dropdown looks unfiltered. */
+	let lastResults: TermResult[] = [];
+
+	/* Case-insensitive substring match on the term name, the same
+	 * match the server search does. The trailing " (count)" is
+	 * display-only and never part of the match. */
+	const matchesQuery = (result: TermResult, query: string): boolean => {
+		const needle = query.trim().toLowerCase();
+		if (needle === '') {
+			return true;
+		}
+		const name = result.text.replace(/\s*\(\d+\)$/, '').toLowerCase();
+		return name.includes(needle);
+	};
+
+	/* Narrow the dropdown from the already-loaded results, on the
+	 * keystroke itself, while the debounced server fetch is still
+	 * in flight; the server answer then replaces this with the
+	 * authoritative matches (it can hold terms beyond the cached
+	 * page). No cached match yet: leave the list alone instead of
+	 * flashing "no match" for terms the server may still find. */
+	const filterClientSide = (query: string): void => {
+		if (query.trim() === '') {
+			renderOptions(lastResults);
+			return;
+		}
+		const filtered = lastResults.filter((result) =>
+			matchesQuery(result, query),
+		);
+		if (filtered.length === 0) {
+			return;
+		}
+		renderOptions(filtered);
+	};
+
 	const fetchResults = async (query: string): Promise<void> => {
 		abort?.abort();
 		abort = new AbortController();
@@ -408,6 +446,7 @@ function initTermMultiSelect(container: HTMLElement): void {
 		if (search.value.trim() !== query.trim()) {
 			return;
 		}
+		lastResults = results;
 		renderOptions(results);
 	};
 
@@ -470,6 +509,7 @@ function initTermMultiSelect(container: HTMLElement): void {
 		void fetchResults(query);
 	}, 250);
 	search.addEventListener('input', () => {
+		filterClientSide(search.value);
 		debouncedFetch(search.value);
 	});
 
