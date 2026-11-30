@@ -7076,6 +7076,21 @@ msgstr "Judul mandiri untuk area widget mana pun."
 msgid "A short plain-text summary shown on the article. Leave it empty to use the excerpt instead."
 msgstr "Ringkasan teks polos singkat yang ditampilkan di artikel. Kosongkan untuk memakai kutipan (excerpt)."
 
+#: src/ts/editor-summary.ts
+
+msgid "Author Summary"
+msgstr "Ringkasan Penulis"
+
+#: src/ts/editor-summary.ts
+
+msgid "Write a summary (optional)"
+msgstr "Tulis ringkasan (opsional)"
+
+#: src/ts/editor-summary.ts
+
+msgid "%1$d / %2$d characters"
+msgstr "%1$d / %2$d karakter"
+
 #: inc/Features/Summary.php
 
 msgid "Enable Post User Summary / Opini"
