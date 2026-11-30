@@ -45,5 +45,8 @@ final class Features
         FeaturedImage::register();
         ArticleFontSize::register();
         FastSearch::register();
+        Summary::register();
+        AuthorBox::register();
+        CustomAvatar::register();
     }
 }

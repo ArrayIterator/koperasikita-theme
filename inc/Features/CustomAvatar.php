@@ -1,0 +1,426 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KoperasiKita\Features;
+
+use KoperasiKita\Api\Ajax;
+use KoperasiKita\Api\ApiException;
+use KoperasiKita\Api\Response;
+use KoperasiKita\Setup\Setup;
+
+/**
+ * Custom author avatars, managed from the Koperasi Kita Setup page.
+ *
+ * An admin picks a user (only users whose role is in the allowlist)
+ * and uploads an image; the browser crops it to a 256x256 square
+ * and saves it as WebP before it ever reaches the server, so the
+ * stored file stays small. The avatar is stored per user (user meta
+ * holding the attachment ID) and served through the pre_get_avatar
+ * filter, so every get_avatar() call for that user returns it.
+ *
+ * When a user has no custom avatar - or custom avatars are off, or
+ * the user's role is not allowed - the filter returns nothing and
+ * WordPress serves its built-in avatar exactly as before (Gravatar
+ * when the user has one, else the site's default avatar). A custom
+ * avatar never replaces that fallback; it only overrides it when
+ * one is actually set.
+ *
+ * The role allowlist lives in the Advanced Settings section of the
+ * Setup page: administrator, author, editor and contributor may use
+ * custom avatars by default; subscriber may not.
+ */
+final class CustomAvatar
+{
+    public const OPTION_ENABLED = 'kk_custom_avatar_enabled';
+
+    public const OPTION_ROLES = 'kk_custom_avatar_roles';
+
+    public const META_AVATAR = 'kk_custom_avatar';
+
+    /** The cropped avatar is always this square, in pixels. */
+    public const SIZE = 256;
+
+    /** @var array<int, string> */
+    public const DEFAULT_ROLES = ['administrator', 'author', 'editor', 'contributor'];
+
+    public static function register(): void
+    {
+        add_filter('pre_get_avatar', [self::class, 'filterAvatar'], 10, 3);
+        Ajax::add('kk_save_custom_avatar', [self::class, 'ajaxSave'], false, 'install_plugins');
+        Ajax::add('kk_remove_custom_avatar', [self::class, 'ajaxRemove'], false, 'install_plugins');
+        add_action('admin_post_kk_custom_avatar_settings', [self::class, 'saveSettings']);
+        add_action('admin_post_kk_custom_avatar_roles', [self::class, 'saveRoles']);
+    }
+
+    public static function isEnabled(): bool
+    {
+        return (bool) get_option(self::OPTION_ENABLED, false);
+    }
+
+    /** @return array<int, string> */
+    public static function allowedRoles(): array
+    {
+        $stored = get_option(self::OPTION_ROLES, false);
+
+        if ($stored === false) {
+            return self::DEFAULT_ROLES;
+        }
+
+        if (!is_array($stored)) {
+            return self::DEFAULT_ROLES;
+        }
+
+        return array_values(array_filter(array_map('sanitize_key', $stored)));
+    }
+
+    /** Whether this user may have a custom avatar at all. */
+    public static function userAllowed(int $userId): bool
+    {
+        $user = get_userdata($userId);
+
+        if (!$user) {
+            return false;
+        }
+
+        $allowed = self::allowedRoles();
+
+        foreach ((array) $user->roles as $role) {
+            if (in_array($role, $allowed, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The custom avatar URL for a user, or '' when none is set. */
+    public static function avatarUrl(int $userId): string
+    {
+        $attachmentId = (int) get_user_meta($userId, self::META_AVATAR, true);
+
+        if ($attachmentId <= 0) {
+            return '';
+        }
+
+        $url = wp_get_attachment_image_url($attachmentId, 'full');
+
+        return is_string($url) ? $url : '';
+    }
+
+    /** @return array<int, \WP_User> Users whose role may use a custom avatar. */
+    public static function allowedUsers(): array
+    {
+        $roles = self::allowedRoles();
+
+        if ($roles === []) {
+            return [];
+        }
+
+        $query = new \WP_User_Query([
+            'role__in' => $roles,
+            'orderby' => 'display_name',
+            'order' => 'ASC',
+            'number' => 200,
+        ]);
+
+        return $query->get_results();
+    }
+
+    /**
+     * Serve the custom avatar for a user, or return the filter's
+     * input untouched so WordPress falls back to its built-in
+     * avatar (Gravatar, else the site default). The override only
+     * applies when custom avatars are on, the user may use one,
+     * and one is actually set.
+     *
+     * @param string|null $avatar The incoming avatar HTML (null here).
+     * @param mixed $idOrEmail User id, object, or email.
+     * @param array<string, mixed> $args Avatar arguments.
+     */
+    public static function filterAvatar($avatar, $idOrEmail, array $args)
+    {
+        if (!self::isEnabled()) {
+            return $avatar;
+        }
+
+        $userId = self::resolveUserId($idOrEmail);
+
+        if ($userId <= 0 || !self::userAllowed($userId)) {
+            return $avatar;
+        }
+
+        $url = self::avatarUrl($userId);
+
+        if ($url === '') {
+            return $avatar;
+        }
+
+        $size = isset($args['size']) ? max(1, (int) $args['size']) : 96;
+        $size = min($size, self::SIZE);
+
+        return sprintf(
+            '<img alt="" src="%s" class="avatar avatar-%d photo" height="%d" width="%d" />',
+            esc_url($url),
+            $size,
+            $size,
+            $size
+        );
+    }
+
+    /**
+     * Resolve a user id from whatever get_avatar() was handed: an
+     * id, a user object, an email address, a comment, or a post.
+     */
+    private static function resolveUserId(mixed $idOrEmail): int
+    {
+        if (is_int($idOrEmail)) {
+            return $idOrEmail;
+        }
+
+        if ($idOrEmail instanceof \WP_User) {
+            return (int) $idOrEmail->ID;
+        }
+
+        if ($idOrEmail instanceof \WP_Comment) {
+            return (int) $idOrEmail->user_id;
+        }
+
+        if ($idOrEmail instanceof \WP_Post) {
+            return (int) $idOrEmail->post_author;
+        }
+
+        if (is_string($idOrEmail) && $idOrEmail !== '') {
+            $user = get_user_by('email', $idOrEmail);
+
+            return $user ? (int) $user->ID : 0;
+        }
+
+        return 0;
+    }
+
+    /**
+     * Save the cropped avatar upload: the JS already cropped the
+     * image to a 256x256 square and encoded it as WebP (PNG when
+     * the browser cannot encode WebP), so this only validates,
+     * stores the file as an attachment, and links it to the user.
+     *
+     * @return array<string, mixed>
+     */
+    public static function ajaxSave(): array
+    {
+        $userId = isset($_POST['user_id']) ? (int) $_POST['user_id'] : 0;
+        $user = get_userdata($userId);
+
+        if (!$user) {
+            throw new ApiException(Response::ERR_INVALID_REQUEST, __('Unknown user.', 'koperasikita'), 400);
+        }
+
+        if (!self::userAllowed($userId)) {
+            throw new ApiException(Response::ERR_FORBIDDEN, __('This user cannot use a custom avatar.', 'koperasikita'), 403);
+        }
+
+        if (!isset($_FILES['kk_avatar']) || !is_array($_FILES['kk_avatar']) || (int) $_FILES['kk_avatar']['error'] !== UPLOAD_ERR_OK) {
+            throw new ApiException(Response::ERR_INVALID_REQUEST, __('No image was uploaded.', 'koperasikita'), 400);
+        }
+
+        // wp_handle_upload lives in wp-admin/includes/file.php,
+        // which the AJAX endpoint does not load by itself.
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+
+        // The crop already produced a small square image; only image
+        // files are accepted, and the form field is not checked
+        // because the upload comes from the AJAX endpoint, not a
+        // posted form.
+        $moved = \wp_handle_upload($_FILES['kk_avatar'], [
+            'test_form' => false,
+            'mimes' => [
+                'webp' => 'image/webp',
+                'png' => 'image/png',
+                'jpg|jpeg' => 'image/jpeg',
+                'gif' => 'image/gif',
+            ],
+        ]);
+
+        if (isset($moved['error'])) {
+            throw new ApiException(Response::ERR_INVALID_REQUEST, (string) $moved['error'], 400);
+        }
+
+        $attachmentId = wp_insert_attachment([
+            'post_mime_type' => (string) $moved['type'],
+            'post_title' => sprintf(
+                /* translators: %s: User display name. */
+                __('Custom avatar for %s', 'koperasikita'),
+                $user->display_name
+            ),
+            'post_content' => '',
+            'post_status' => 'inherit',
+            'post_author' => get_current_user_id(),
+        ], (string) $moved['file']);
+
+        if (is_wp_error($attachmentId) || $attachmentId <= 0) {
+            throw new ApiException(Response::ERR_INTERNAL, __('The avatar could not be saved.', 'koperasikita'), 500);
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+
+        $metadata = wp_generate_attachment_metadata((int) $attachmentId, (string) $moved['file']);
+        wp_update_attachment_metadata((int) $attachmentId, $metadata);
+
+        update_user_meta($userId, self::META_AVATAR, (int) $attachmentId);
+
+        return [
+            'avatarUrl' => self::avatarUrl($userId),
+            'attachmentId' => (int) $attachmentId,
+        ];
+    }
+
+    /** Remove a user's custom avatar (the attachment itself stays). */
+    public static function ajaxRemove(): array
+    {
+        $userId = isset($_POST['user_id']) ? (int) $_POST['user_id'] : 0;
+
+        if (!get_userdata($userId)) {
+            throw new ApiException(Response::ERR_INVALID_REQUEST, __('Unknown user.', 'koperasikita'), 400);
+        }
+
+        delete_user_meta($userId, self::META_AVATAR);
+
+        return ['removed' => true];
+    }
+
+    /** Save the "Enable custom avatars" toggle from the Setup page. */
+    public static function saveSettings(): void
+    {
+        if (!current_user_can('install_plugins')) {
+            wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'koperasikita'));
+        }
+
+        check_admin_referer('kk_custom_avatar_settings');
+
+        $enabled = isset($_POST['kk_custom_avatar_enabled']) && $_POST['kk_custom_avatar_enabled'] === '1';
+        update_option(self::OPTION_ENABLED, $enabled);
+
+        wp_safe_redirect(add_query_arg([
+            'tab' => 'user-settings',
+            'kk_setup_status' => 'avatar_settings_saved',
+        ], Setup::pageUrl()));
+        exit;
+    }
+
+    /** Save the role allowlist from the Advanced Settings section. */
+    public static function saveRoles(): void
+    {
+        if (!current_user_can('install_plugins')) {
+            wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'koperasikita'));
+        }
+
+        check_admin_referer('kk_custom_avatar_roles');
+
+        $roles = isset($_POST['kk_custom_avatar_roles']) && is_array($_POST['kk_custom_avatar_roles'])
+            ? array_values(array_filter(array_map('sanitize_key', wp_unslash($_POST['kk_custom_avatar_roles']))))
+            : [];
+
+        // Only roles that exist on this site can be allowed.
+        $roles = array_values(array_intersect($roles, array_keys(get_editable_roles())));
+        update_option(self::OPTION_ROLES, $roles);
+
+        wp_safe_redirect(add_query_arg([
+            'tab' => 'user-settings',
+            'kk_setup_status' => 'avatar_roles_saved',
+        ], Setup::pageUrl()));
+        exit;
+    }
+
+    /**
+     * The Custom Avatars card on the User Settings tab: the enable
+     * toggle, then (when enabled) the per-user avatar manager -
+     * pick a user, upload a cropped image, or remove the current
+     * one. The crop itself runs in the browser (admin.ts).
+     */
+    public static function renderSetupCard(): void
+    {
+        $enabled = self::isEnabled();
+
+        echo '<section class="kk-setup-card" id="kk-custom-avatars">';
+        echo '<h2 class="kk-setup-card-title">' . esc_html__('Custom Avatars', 'koperasikita') . '</h2>';
+        echo '<div class="kk-setup-card-body">';
+        echo '<p>' . esc_html__('Upload a custom avatar for an author. The image is cropped to a 256x256 square and saved as WebP in the browser before upload, so the stored file stays small.', 'koperasikita') . '</p>';
+
+        echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="kk_custom_avatar_settings">';
+        wp_nonce_field('kk_custom_avatar_settings');
+        echo '<label><input type="checkbox" name="kk_custom_avatar_enabled" value="1"' . checked($enabled, true, false) . '> ' . esc_html__('Enable custom avatars', 'koperasikita') . '</label>';
+        echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
+        echo '</form>';
+
+        if ($enabled) {
+            self::renderAvatarManager();
+        }
+
+        echo '</div></section>';
+    }
+
+    private static function renderAvatarManager(): void
+    {
+        $users = self::allowedUsers();
+        $map = [];
+
+        foreach ($users as $user) {
+            $map[(string) $user->ID] = self::avatarUrl((int) $user->ID);
+        }
+
+        $firstUrl = $users !== [] ? self::avatarUrl((int) $users[0]->ID) : '';
+
+        echo '<div data-kk-custom-avatar data-kk-avatars="' . esc_attr((string) wp_json_encode($map)) . '">';
+        echo '<p><label for="kk-avatar-user">' . esc_html__('User', 'koperasikita') . '</label><br>';
+        echo '<select id="kk-avatar-user" data-kk-avatar-user>';
+
+        foreach ($users as $user) {
+            $roles = array_map(static fn(string $role): string => translate_user_role($role), (array) $user->roles);
+            echo '<option value="' . esc_attr((string) $user->ID) . '">' . esc_html($user->display_name . ' (' . implode(', ', $roles) . ')') . '</option>';
+        }
+
+        echo '</select></p>';
+        echo '<p class="kk-avatar-preview-wrap">';
+        echo '<img data-kk-avatar-preview src="' . esc_url($firstUrl) . '" alt="" width="128" height="128"' . ($firstUrl === '' ? ' hidden' : '') . '>';
+        echo '<span data-kk-avatar-none' . ($firstUrl !== '' ? ' hidden' : '') . '>' . esc_html__('No custom avatar yet. Without one, WordPress shows its built-in avatar.', 'koperasikita') . '</span>';
+        echo '</p>';
+        echo '<p>';
+        echo '<input class="kk-setup-file" type="file" data-kk-avatar-file accept="image/*">';
+        echo '<button type="button" class="button button-primary" data-kk-avatar-upload>' . esc_html__('Upload avatar', 'koperasikita') . '</button> ';
+        echo '<button type="button" class="button" data-kk-avatar-remove>' . esc_html__('Remove avatar', 'koperasikita') . '</button>';
+        echo '</p>';
+        echo '<p class="description">' . esc_html__('The image is cropped to a square and resized to 256x256 before upload.', 'koperasikita') . '</p>';
+        echo '<p data-kk-avatar-status aria-live="polite"></p>';
+        echo '</div>';
+    }
+
+    /**
+     * The Advanced Settings section on the User Settings tab: which
+     * roles may use a custom avatar. Defaults to administrator,
+     * author, editor and contributor; subscriber is off by default.
+     */
+    public static function renderAdvancedRolesCard(): void
+    {
+        $allowed = self::allowedRoles();
+        $roles = get_editable_roles();
+
+        echo '<section class="kk-setup-card" id="kk-advanced-settings">';
+        echo '<h2 class="kk-setup-card-title">' . esc_html__('Advanced Settings', 'koperasikita') . '</h2>';
+        echo '<div class="kk-setup-card-body">';
+        echo '<p>' . esc_html__('Choose which roles may use a custom avatar. Users with other roles keep the WordPress built-in avatar.', 'koperasikita') . '</p>';
+        echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="kk_custom_avatar_roles">';
+        wp_nonce_field('kk_custom_avatar_roles');
+
+        foreach ($roles as $slug => $role) {
+            $checked = in_array($slug, $allowed, true);
+            echo '<p><label><input type="checkbox" name="kk_custom_avatar_roles[]" value="' . esc_attr($slug) . '"' . checked($checked, true, false) . '> ' . esc_html(translate_user_role($role['name'])) . '</label></p>';
+        }
+
+        echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
+        echo '</form>';
+        echo '</div></section>';
+    }
+}

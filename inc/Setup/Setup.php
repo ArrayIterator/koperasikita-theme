@@ -53,6 +53,10 @@ final class Setup
         'orphans_cleaned',
         'orphans_clean_failed',
         'cleanup_locked',
+        'user_settings_saved',
+        'avatar_settings_saved',
+        'post_settings_saved',
+        'avatar_roles_saved',
     ];
 
     public static function pageUrl(): string
@@ -103,6 +107,13 @@ final class Setup
         $status = in_array($status, self::STATUS_KEYS, true) ? $status : '';
         $detail = get_transient(self::ERROR_TRANSIENT);
 
+        // The page is tabbed: Setup (the theme's requirements and
+        // integrations) and User Settings (how authors show on
+        // single posts, plus their custom avatars).
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tab is display-only.
+        $tab = isset($_GET['tab']) ? sanitize_key((string) wp_unslash($_GET['tab'])) : 'setup';
+        $tab = in_array($tab, ['setup', 'user-settings'], true) ? $tab : 'setup';
+
         if ($detail !== false) {
             delete_transient(self::ERROR_TRANSIENT);
         }
@@ -124,6 +135,21 @@ final class Setup
                 . esc_html($message)
                 . ($detail !== false && $detail !== '' ? ' ' . esc_html((string) $detail) : '')
                 . '</p></div>';
+        }
+
+        echo '<h2 class="nav-tab-wrapper">';
+        echo '<a href="' . esc_url(admin_url('admin.php?page=' . self::PAGE_SLUG)) . '" class="nav-tab' . ($tab === 'setup' ? ' nav-tab-active' : '') . '">' . esc_html__('Setup', 'koperasikita') . '</a>';
+        echo '<a href="' . esc_url(add_query_arg('tab', 'user-settings', admin_url('admin.php?page=' . self::PAGE_SLUG))) . '" class="nav-tab' . ($tab === 'user-settings' ? ' nav-tab-active' : '') . '">' . esc_html__('User Settings', 'koperasikita') . '</a>';
+        echo '</h2>';
+
+        if ($tab === 'user-settings') {
+            self::renderUserSettingsTab();
+            echo '<p class="kk-setup-footnote">' . esc_html__('Koperasi Kita theme', 'koperasikita')
+                . ' ' . esc_html(KK_VERSION) . '</p>';
+            self::renderSidebarPopup();
+            echo '</div>';
+
+            return;
         }
 
         echo '<section class="kk-setup-card">';
@@ -266,6 +292,19 @@ final class Setup
      * orphaned and how much space they take, with a cleanup action.
      * Files the current build can still use are never listed here.
      */
+    /**
+     * The User Settings tab: how authors show on single posts (bio,
+     * position, profesi), their custom avatars, and the Advanced
+     * Settings role allowlist for those avatars.
+     */
+    private static function renderUserSettingsTab(): void
+    {
+        \KoperasiKita\Features\AuthorBox::renderUserSettingsCard();
+        \KoperasiKita\Features\CustomAvatar::renderSetupCard();
+        \KoperasiKita\Features\Summary::renderPostSettingsCard();
+        \KoperasiKita\Features\CustomAvatar::renderAdvancedRolesCard();
+    }
+
     private static function renderOrphanedFilesCard(): void
     {
         $orphans = \KoperasiKita\Assets\Enqueue::orphanedCombinedCssFiles();
@@ -849,6 +888,10 @@ final class Setup
             'orphans_cleaned' => ['success', __('Orphaned combined CSS files deleted.', 'koperasikita')],
             'orphans_clean_failed' => ['error', __('The orphaned files could not be fully deleted.', 'koperasikita')],
             'cleanup_locked' => ['error', __('Another cleanup is already running. Please wait a moment and try again.', 'koperasikita')],
+            'user_settings_saved' => ['success', __('User settings saved.', 'koperasikita')],
+            'avatar_settings_saved' => ['success', __('Custom avatar settings saved.', 'koperasikita')],
+            'avatar_roles_saved' => ['success', __('Avatar role settings saved.', 'koperasikita')],
+            'post_settings_saved' => ['success', __('Post settings saved.', 'koperasikita')],
             default => ['error', __('The installation could not be completed.', 'koperasikita')],
         };
     }

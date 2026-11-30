@@ -87,6 +87,13 @@ interface AdminStrings {
 	install: string;
 	installFailed: string;
 	seoSatisfied: string;
+	avatarUploading: string;
+	avatarSaved: string;
+	avatarRemoved: string;
+	avatarUploadFailed: string;
+	avatarCropFailed: string;
+	avatarNoFile: string;
+	avatarNoUser: string;
 }
 
 interface AdminData {
@@ -204,6 +211,13 @@ const FALLBACK_STRINGS: AdminStrings = {
 	install: 'Install',
 	installFailed: 'Installation failed. Please try again.',
 	seoSatisfied: 'An SEO plugin is already active, so installing another one is not needed.',
+	avatarUploading: 'Uploading...',
+	avatarSaved: 'Avatar saved.',
+	avatarRemoved: 'Avatar removed.',
+	avatarUploadFailed: 'The avatar could not be uploaded. Please try again.',
+	avatarCropFailed: 'The image could not be processed. Please try another image.',
+	avatarNoFile: 'Choose an image first.',
+	avatarNoUser: 'Choose a user first.',
 };
 
 function adminData(): AdminData | null {
@@ -273,6 +287,13 @@ function adminStrings(): AdminStrings {
 		install: strings?.install ?? FALLBACK_STRINGS.install,
 		installFailed: strings?.installFailed ?? FALLBACK_STRINGS.installFailed,
 		seoSatisfied: strings?.seoSatisfied ?? FALLBACK_STRINGS.seoSatisfied,
+		avatarUploading: strings?.avatarUploading ?? FALLBACK_STRINGS.avatarUploading,
+		avatarSaved: strings?.avatarSaved ?? FALLBACK_STRINGS.avatarSaved,
+		avatarRemoved: strings?.avatarRemoved ?? FALLBACK_STRINGS.avatarRemoved,
+		avatarUploadFailed: strings?.avatarUploadFailed ?? FALLBACK_STRINGS.avatarUploadFailed,
+		avatarCropFailed: strings?.avatarCropFailed ?? FALLBACK_STRINGS.avatarCropFailed,
+		avatarNoFile: strings?.avatarNoFile ?? FALLBACK_STRINGS.avatarNoFile,
+		avatarNoUser: strings?.avatarNoUser ?? FALLBACK_STRINGS.avatarNoUser,
 	};
 }
 
@@ -611,6 +632,7 @@ function initAdmin(): void {
 		initDataDeskPopupPreview,
 		initSidebarSettingsPopup,
 		initSetupFileUpload,
+		initCustomAvatars,
 		initRecommendedPlugins,
 	];
 
@@ -2562,6 +2584,206 @@ function initSetupFileUpload(): void {
 	input.addEventListener('change', () => {
 		const file = input.files?.[0];
 		name.textContent = file ? file.name : emptyText;
+	});
+}
+
+/**
+ * Custom avatars on the User Settings tab.
+ *
+ * The admin picks a user, chooses an image, and the browser crops it
+ * to a 256x256 square and encodes it as WebP (PNG when the browser
+ * cannot encode WebP) before it is uploaded, so the stored file is
+ * small. The cropped file goes to kk_save_custom_avatar; removing
+ * clears the user's custom avatar and the WordPress built-in avatar
+ * returns. The preview follows the selected user.
+ */
+function initCustomAvatars(): void {
+	const root = document.querySelector<HTMLElement>('[data-kk-custom-avatar]');
+
+	if (!root) {
+		return;
+	}
+
+	const data = adminData();
+
+	if (!data) {
+		return;
+	}
+
+	const strings = adminStrings();
+	const select = root.querySelector<HTMLSelectElement>('select[data-kk-avatar-user]');
+	const preview = root.querySelector<HTMLImageElement>('[data-kk-avatar-preview]');
+	const none = root.querySelector<HTMLElement>('[data-kk-avatar-none]');
+	const fileInput = root.querySelector<HTMLInputElement>('input[data-kk-avatar-file]');
+	const uploadBtn = root.querySelector<HTMLButtonElement>('[data-kk-avatar-upload]');
+	const removeBtn = root.querySelector<HTMLButtonElement>('[data-kk-avatar-remove]');
+	const status = root.querySelector<HTMLElement>('[data-kk-avatar-status]');
+
+	if (!select || !preview || !none || !fileInput || !uploadBtn || !removeBtn || !status) {
+		return;
+	}
+
+	const avatars = JSON.parse(root.dataset.kkAvatars ?? '{}') as Record<string, string>;
+
+	const showPreview = (url: string): void => {
+		if (url === '') {
+			preview.hidden = true;
+			preview.removeAttribute('src');
+			none.hidden = false;
+			return;
+		}
+
+		preview.src = url;
+		preview.hidden = false;
+		none.hidden = true;
+	};
+
+	select.addEventListener('change', () => {
+		showPreview(avatars[select.value] ?? '');
+		status.textContent = '';
+	});
+
+	/* Center-crop the image to a square, resize to 256x256, and
+	 * encode as WebP. Browsers that cannot encode WebP answer the
+	 * toBlob call with null, so those fall back to PNG. */
+	const cropToAvatar = (file: File, userId: string): Promise<File> => {
+		return new Promise((resolve, reject) => {
+			const url = URL.createObjectURL(file);
+			const img = new Image();
+
+			img.onload = () => {
+				URL.revokeObjectURL(url);
+
+				const side = Math.min(img.naturalWidth, img.naturalHeight);
+				const canvas = document.createElement('canvas');
+				canvas.width = 256;
+				canvas.height = 256;
+
+				const ctx = canvas.getContext('2d');
+
+				if (!ctx) {
+					reject(new Error(strings.avatarCropFailed));
+					return;
+				}
+
+				ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+
+				canvas.toBlob((blob) => {
+					if (blob) {
+						resolve(new File([blob], `avatar-${userId}.webp`, { type: 'image/webp' }));
+						return;
+					}
+
+					canvas.toBlob((png) => {
+						if (!png) {
+							reject(new Error(strings.avatarCropFailed));
+							return;
+						}
+
+						resolve(new File([png], `avatar-${userId}.png`, { type: 'image/png' }));
+					}, 'image/png');
+				}, 'image/webp', 0.85);
+			};
+
+			img.onerror = () => {
+				URL.revokeObjectURL(url);
+				reject(new Error(strings.avatarCropFailed));
+			};
+
+			img.src = url;
+		});
+	};
+
+	const postForm = async (form: FormData): Promise<Record<string, unknown>> => {
+		const response = await fetch(data.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			body: form,
+		});
+		const json = (await response.json().catch(() => null)) as {
+			success?: boolean;
+			data?: Record<string, unknown>;
+			error?: { message?: string };
+		} | null;
+
+		if (!response.ok || !json?.success || !json.data) {
+			throw new Error(json?.error?.message ?? strings.avatarUploadFailed);
+		}
+
+		return json.data;
+	};
+
+	uploadBtn.addEventListener('click', () => {
+		void (async () => {
+			const file = fileInput.files?.[0];
+
+			if (!file) {
+				status.textContent = strings.avatarNoFile;
+				return;
+			}
+
+			if (select.value === '') {
+				status.textContent = strings.avatarNoUser;
+				return;
+			}
+
+			status.textContent = strings.avatarUploading;
+			uploadBtn.disabled = true;
+
+			try {
+				const cropped = await cropToAvatar(file, select.value);
+				const form = new FormData();
+				form.append('action', 'kk_save_custom_avatar');
+				form.append('nonce', data.nonce);
+				form.append('user_id', select.value);
+				form.append('kk_avatar', cropped);
+
+				const result = await postForm(form);
+				const avatarUrl = typeof result.avatarUrl === 'string' ? result.avatarUrl : '';
+
+				if (avatarUrl === '') {
+					throw new Error(strings.avatarUploadFailed);
+				}
+
+				avatars[select.value] = avatarUrl;
+				showPreview(avatarUrl);
+				status.textContent = strings.avatarSaved;
+				fileInput.value = '';
+			} catch (error) {
+				status.textContent = error instanceof Error ? error.message : strings.avatarUploadFailed;
+			} finally {
+				uploadBtn.disabled = false;
+			}
+		})();
+	});
+
+	removeBtn.addEventListener('click', () => {
+		void (async () => {
+			if (select.value === '') {
+				status.textContent = strings.avatarNoUser;
+				return;
+			}
+
+			status.textContent = strings.avatarUploading;
+			removeBtn.disabled = true;
+
+			try {
+				const form = new FormData();
+				form.append('action', 'kk_remove_custom_avatar');
+				form.append('nonce', data.nonce);
+				form.append('user_id', select.value);
+
+				await postForm(form);
+
+				avatars[select.value] = '';
+				showPreview('');
+				status.textContent = strings.avatarRemoved;
+			} catch (error) {
+				status.textContent = error instanceof Error ? error.message : strings.avatarUploadFailed;
+			} finally {
+				removeBtn.disabled = false;
+			}
+		})();
 	});
 }
 

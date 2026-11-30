@@ -1509,6 +1509,7 @@ final class Customizer
         $checkboxes = [
             'kk_single_featured' => ['koperasikita_single', 'Show Featured Image', true, 10],
             'kk_single_author_box' => ['koperasikita_single', 'Show Author Box', true, 10],
+            'kk_single_show_job_title' => ['koperasikita_single', 'Show Profesi', true, 10, [self::class, 'isAuthorBoxEnabled']],
             'kk_single_related' => ['koperasikita_single', 'Show Related News', true, 10],
             'kk_single_reading_time' => ['koperasikita_single', 'Show Reading Time', true, 10],
             'kk_single_show_share' => ['koperasikita_single', 'Show Share Buttons', true, 10],
@@ -1619,6 +1620,54 @@ final class Customizer
             'type' => 'number',
             'input_attrs' => ['min' => 1, 'max' => 6],
             'active_callback' => [self::class, 'isSingleRelated'],
+        ]);
+
+        /* Author box position: the same box, below the title, below
+         * the meta, below the feature image, or below the article
+         * (the historic spot). Only shows while the box itself is
+         * on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_single_author_box_position',
+            'below-article',
+            [self::class, 'sanitizeAuthorBoxPosition'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_single_author_box_position', [
+            'label' => esc_html__('Author Box Position', 'koperasikita'),
+            'section' => 'koperasikita_single',
+            'type' => 'select',
+            'choices' => [
+                'below-title' => esc_html__('Below title', 'koperasikita'),
+                'below-meta' => esc_html__('Below meta', 'koperasikita'),
+                'below-feature-image' => esc_html__('Below feature image', 'koperasikita'),
+                'below-article' => esc_html__('Below article', 'koperasikita'),
+            ],
+            'active_callback' => [self::class, 'isAuthorBoxEnabled'],
+        ]);
+
+        /* Summary position: where the standfirst sits on single
+         * posts. Only shows while the master toggle in the Advanced
+         * settings is on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_summary_position',
+            'below-title',
+            [self::class, 'sanitizeSummaryPosition'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_summary_position', [
+            'label' => esc_html__('Summary Position', 'koperasikita'),
+            'section' => 'koperasikita_single',
+            'type' => 'select',
+            'choices' => [
+                'above-title' => esc_html__('Above title', 'koperasikita'),
+                'below-title' => esc_html__('Below title', 'koperasikita'),
+                'below-title-after-bio' => esc_html__('Below title after author bio', 'koperasikita'),
+                'above-feature-image' => esc_html__('Above feature image', 'koperasikita'),
+                'after-article' => esc_html__('After article', 'koperasikita'),
+            ],
+            'active_callback' => [self::class, 'isSummaryEnabled'],
         ]);
 
         // Header: breaking-news title and source, top bar, live clock,
@@ -2823,6 +2872,18 @@ final class Customizer
     /* Feature-toggle active_callbacks: a feature's settings only
      * show while its master toggle is on. WordPress calls these with
      * the control; the return decides visibility. */
+    public static function isAuthorBoxEnabled(): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_single_author_box', true);
+    }
+
+    /* The summary master toggle lives in the Advanced settings, so
+     * this reads the option, not a theme mod. */
+    public static function isSummaryEnabled(): bool
+    {
+        return \KoperasiKita\Features\Summary::isEnabled();
+    }
+
     public static function isTickerEnabled(): bool
     {
         return (bool) \KK\ThemeMod::get('kk_ticker_enabled', true);
@@ -3144,6 +3205,16 @@ final class Customizer
     public static function sanitizeHeroSliderStyle(mixed $value): string
     {
         return in_array($value, ['classic', 'inner'], true) ? (string) $value : 'classic';
+    }
+
+    public static function sanitizeAuthorBoxPosition(mixed $value): string
+    {
+        return in_array($value, ['below-title', 'below-meta', 'below-feature-image', 'below-article'], true) ? (string) $value : 'below-article';
+    }
+
+    public static function sanitizeSummaryPosition(mixed $value): string
+    {
+        return in_array($value, ['above-title', 'below-title', 'below-title-after-bio', 'above-feature-image', 'after-article'], true) ? (string) $value : 'below-title';
     }
 
     public static function sanitizeHeroLeadTitlePosition(mixed $value): string

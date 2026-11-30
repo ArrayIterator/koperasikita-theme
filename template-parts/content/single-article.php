@@ -35,7 +35,26 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 			<?php
 		}
 		?>
+		<?php
+		// The summary above the title: after the category eyebrow,
+		// before the headline.
+		\KoperasiKita\Features\Summary::renderFor( 'above-title' );
+		?>
 		<?php the_title( '<h1 class="kk-article-title">', '</h1>' ); ?>
+		<?php
+		// The summary below the title: before the meta, and before
+		// the bio when the bio is also below the title.
+		\KoperasiKita\Features\Summary::renderFor( 'below-title' );
+
+		// The author box below the title; the other positions
+		// render further down or in single.php.
+		\KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-title' );
+
+		// The summary below the title after the author bio: title,
+		// bio, summary when the bio is also below the title, and
+		// right below the title area when it is not.
+		\KoperasiKita\Features\Summary::renderFor( 'below-title-after-bio' );
+		?>
 		<p class="kk-article-meta">
 			<span class="kk-article-author">
 				<?php
@@ -89,11 +108,29 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 		<?php endif; ?>
 	</header>
 
+	<?php
+	// The summary above the feature image: after the meta, before
+	// the image. Single posts only - feeds, archives and cards
+	// never see it.
+	\KoperasiKita\Features\Summary::renderFor( 'above-feature-image' );
+
+	// The author box below the meta: after the summary when one
+	// shows, so the order is title, meta, summary, bio, image.
+	\KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-meta' );
+	?>
+
 	<?php if ( $thumb_url && \KK\ThemeMod::get( 'kk_single_featured', true ) ) : ?>
 		<figure class="kk-article-featured">
 			<?php echo $thumb_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</figure>
 	<?php endif; ?>
+
+	<?php
+	// The author box below the feature image. This slot is a code
+	// location, not an image: it renders even when the post has no
+	// featured image.
+	\KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-feature-image' );
+	?>
 
 	<div class="kk-entry-content">
 		<?php the_content(); ?>
@@ -133,5 +170,12 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 		</footer>
 		<?php
 	}
+	?>
+
+	<?php
+	// The summary after the article: a closing standfirst at the
+	// bottom. When the author box is also below the article, the
+	// order is content, summary, author box.
+	\KoperasiKita\Features\Summary::renderFor( 'after-article' );
 	?>
 </article>

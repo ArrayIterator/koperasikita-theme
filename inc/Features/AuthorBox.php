@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KoperasiKita\Features;
+
+/**
+ * The author box: a centered card - avatar on top, then the name,
+ * profession (jabatan) and bio, with a "More from X" button below.
+ * One shared render helper serves all four positions: below the
+ * title, below the meta, below the feature image, or below the
+ * article (the historic spot). The box itself is the same markup
+ * either way; only its placement changes.
+ *
+ * The display settings live in the User Settings tab of the Koperasi
+ * Kita Setup page and mirror the Customizer toggles for the same
+ * theme mods, so both UIs stay in sync: Show bio is
+ * kk_single_author_box, the position is
+ * kk_single_author_box_position, and Show profesi is
+ * kk_single_show_job_title.
+ */
+final class AuthorBox
+{
+    public const META_JOB_TITLE = 'kk_job_title';
+
+    public static function register(): void
+    {
+        add_action('show_user_profile', [self::class, 'renderJobTitleField']);
+        add_action('edit_user_profile', [self::class, 'renderJobTitleField']);
+        add_action('personal_options_update', [self::class, 'saveJobTitleField']);
+        add_action('edit_user_profile_update', [self::class, 'saveJobTitleField']);
+        add_action('admin_post_kk_user_settings_save', [self::class, 'saveUserSettings']);
+    }
+
+    /** Master toggle: the author box shows at all. */
+    public static function isEnabled(): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_single_author_box', true);
+    }
+
+    /**
+     * Where the box sits: below-title (after the h1), below-meta
+     * (after the meta, and after the summary when one shows),
+     * below-feature-image (after the image block, even when the post
+     * has no featured image - the slot is a code location, not an
+     * image), or below-article (after the article, the historic
+     * spot). Anything else falls back to below-article.
+     */
+    public static function position(): string
+    {
+        $position = (string) \KK\ThemeMod::get('kk_single_author_box_position', 'below-article');
+
+        return in_array($position, ['below-title', 'below-meta', 'below-feature-image', 'below-article'], true)
+            ? $position
+            : 'below-article';
+    }
+
+    /** Whether the profession (jabatan) line shows under the name. */
+    public static function showJobTitle(): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_single_show_job_title', true);
+    }
+
+    /**
+     * The author's profession (jabatan), from their profile. Empty
+     * when never set - the box hides the line instead of showing a
+     * blank one.
+     */
+    public static function jobTitle(int $authorId): string
+    {
+        if ($authorId <= 0) {
+            return '';
+        }
+
+        return (string) get_user_meta($authorId, self::META_JOB_TITLE, true);
+    }
+
+    /**
+     * The historic visibility rule, kept: the box only renders when
+     * the author has a bio or published posts.
+     */
+    public static function shouldShow(int $authorId): bool
+    {
+        if ($authorId <= 0) {
+            return false;
+        }
+
+        $bio = (string) get_the_author_meta('description', $authorId);
+
+        return $bio !== '' || count_user_posts($authorId, 'post') > 0;
+    }
+
+    /**
+     * Render the box when it belongs at this position: master toggle
+     * on, this position selected, and the author has something to
+     * show. Otherwise render nothing.
+     */
+    public static function renderFor(int $authorId, string $position): void
+    {
+        if (!self::isEnabled() || self::position() !== $position || !self::shouldShow($authorId)) {
+            return;
+        }
+
+        self::render($authorId);
+    }
+
+    public static function render(int $authorId): void
+    {
+        $bio = (string) get_the_author_meta('description', $authorId);
+        $jobTitle = self::showJobTitle() ? self::jobTitle($authorId) : '';
+        ?>
+        <aside class="kk-author-box" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
+            <div class="kk-author-avatar"><?php echo get_avatar($authorId, 80); ?></div>
+            <p class="kk-author-name"><?php echo esc_html(get_the_author_meta('display_name', $authorId)); ?></p>
+            <?php if ($jobTitle !== '') : ?>
+                <p class="kk-author-job-title"><?php echo esc_html($jobTitle); ?></p>
+            <?php endif; ?>
+            <?php if ($bio !== '') : ?>
+                <p class="kk-author-bio"><?php echo esc_html($bio); ?></p>
+            <?php endif; ?>
+            <p class="kk-author-link">
+                <a class="kk-button kk-button-ghost" href="<?php echo esc_url(get_author_posts_url($authorId)); ?>">
+                    <?php
+                    /* translators: %s: Author display name. */
+                    printf(esc_html__('More from %s', 'koperasikita'), esc_html(get_the_author_meta('display_name', $authorId)));
+                    ?>
+                </a>
+            </p>
+        </aside>
+        <?php
+    }
+
+    /**
+     * The profession (jabatan) field on the user profile screen:
+     * one line under the name in the author box, e.g. the author's
+     * job title or organisation role.
+     */
+    public static function renderJobTitleField(\WP_User $user): void
+    {
+        $value = (string) get_user_meta($user->ID, self::META_JOB_TITLE, true);
+        ?>
+        <h2><?php esc_html_e('Koperasi Kita', 'koperasikita'); ?></h2>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th><label for="kk-job-title"><?php esc_html_e('Profession', 'koperasikita'); ?></label></th>
+                <td>
+                    <input type="text" name="kk_job_title" id="kk-job-title" value="<?php echo esc_attr($value); ?>" class="regular-text" />
+                    <p class="description"><?php esc_html_e('Shown under your name in the author box, e.g. your job title or organisation role.', 'koperasikita'); ?></p>
+                </td>
+            </tr>
+        </table>
+        <?php
+    }
+
+    public static function saveJobTitleField(int $userId): void
+    {
+        if (!current_user_can('edit_user', $userId)) {
+            return;
+        }
+
+        if (!isset($_POST['kk_job_title'])) {
+            return;
+        }
+
+        $value = sanitize_text_field(wp_unslash((string) $_POST['kk_job_title']));
+
+        if ($value === '') {
+            delete_user_meta($userId, self::META_JOB_TITLE);
+
+            return;
+        }
+
+        update_user_meta($userId, self::META_JOB_TITLE, $value);
+    }
+
+    /**
+     * The User Settings card on the User Settings tab: the author
+     * display choices. These write the same theme mods the
+     * Customizer manages, so both UIs stay in sync - the Customizer
+     * toggle for Show bio and this one are the same setting.
+     */
+    public static function renderUserSettingsCard(): void
+    {
+        $showBio = self::isEnabled();
+        $position = self::position();
+        $showJobTitle = self::showJobTitle();
+
+        echo '<section class="kk-setup-card" id="kk-user-settings">';
+        echo '<h2 class="kk-setup-card-title">' . esc_html__('User Settings', 'koperasikita') . '</h2>';
+        echo '<div class="kk-setup-card-body">';
+        echo '<p>' . esc_html__('How the author shows on single posts.', 'koperasikita') . '</p>';
+        echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="kk_user_settings_save">';
+        wp_nonce_field('kk_user_settings_save');
+        echo '<p><label><input type="checkbox" name="kk_single_author_box" value="1"' . checked($showBio, true, false) . '> ' . esc_html__('Show bio', 'koperasikita') . '</label></p>';
+        echo '<p><label for="kk-author-box-position">' . esc_html__('Bio position', 'koperasikita') . '</label><br>';
+        echo '<select id="kk-author-box-position" name="kk_single_author_box_position">';
+        echo '<option value="below-title"' . selected($position, 'below-title', false) . '>' . esc_html__('Below title', 'koperasikita') . '</option>';
+        echo '<option value="below-meta"' . selected($position, 'below-meta', false) . '>' . esc_html__('Below meta', 'koperasikita') . '</option>';
+        echo '<option value="below-feature-image"' . selected($position, 'below-feature-image', false) . '>' . esc_html__('Below feature image', 'koperasikita') . '</option>';
+        echo '<option value="below-article"' . selected($position, 'below-article', false) . '>' . esc_html__('Below article', 'koperasikita') . '</option>';
+        echo '</select></p>';
+        echo '<p><label><input type="checkbox" name="kk_single_show_job_title" value="1"' . checked($showJobTitle, true, false) . '> ' . esc_html__('Show profesi', 'koperasikita') . '</label></p>';
+        echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
+        echo '</form>';
+        echo '</div></section>';
+    }
+
+    /** Save the User Settings card (same theme mods as Customizer). */
+    public static function saveUserSettings(): void
+    {
+        if (!current_user_can('install_plugins')) {
+            wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'koperasikita'));
+        }
+
+        check_admin_referer('kk_user_settings_save');
+
+        $showBio = isset($_POST['kk_single_author_box']) && $_POST['kk_single_author_box'] === '1';
+        \KK\ThemeMod::set('kk_single_author_box', $showBio);
+
+        $position = isset($_POST['kk_single_author_box_position']) ? sanitize_key((string) wp_unslash($_POST['kk_single_author_box_position'])) : 'below-article';
+        $position = in_array($position, ['below-title', 'below-meta', 'below-feature-image', 'below-article'], true) ? $position : 'below-article';
+        \KK\ThemeMod::set('kk_single_author_box_position', $position);
+
+        $showJobTitle = isset($_POST['kk_single_show_job_title']) && $_POST['kk_single_show_job_title'] === '1';
+        \KK\ThemeMod::set('kk_single_show_job_title', $showJobTitle);
+
+        wp_safe_redirect(add_query_arg([
+            'tab' => 'user-settings',
+            'kk_setup_status' => 'user_settings_saved',
+        ], \KoperasiKita\Setup\Setup::pageUrl()));
+        exit;
+    }
+}

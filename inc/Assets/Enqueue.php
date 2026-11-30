@@ -784,6 +784,13 @@ final class Enqueue
                         'fastSearchError' => __('The index build could not run. Please try again.', 'koperasikita'),
                         'fastSearchInstalled' => __('Installed', 'koperasikita'),
                         'fastSearchFailed' => __('Failed', 'koperasikita'),
+                        'avatarUploading' => __('Uploading...', 'koperasikita'),
+                        'avatarSaved' => __('Avatar saved.', 'koperasikita'),
+                        'avatarRemoved' => __('Avatar removed.', 'koperasikita'),
+                        'avatarUploadFailed' => __('The avatar could not be uploaded. Please try again.', 'koperasikita'),
+                        'avatarCropFailed' => __('The image could not be processed. Please try another image.', 'koperasikita'),
+                        'avatarNoFile' => __('Choose an image first.', 'koperasikita'),
+                        'avatarNoUser' => __('Choose a user first.', 'koperasikita'),
                     ],
                 ]);
             }

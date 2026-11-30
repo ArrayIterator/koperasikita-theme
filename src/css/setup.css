@@ -104,6 +104,15 @@
 	margin-bottom: 0;
 }
 
+/* Custom avatars: the preview is a round 128px image, matching the
+ * author box avatar shape. */
+.kk-avatar-preview-wrap img {
+	width: 128px;
+	height: 128px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
 /* System checks: one row per check, name / detail / pill. */
 
 .kk-setup-checks {
