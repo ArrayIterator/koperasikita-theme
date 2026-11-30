@@ -17,7 +17,12 @@ final class ThemeSupport
         add_theme_support('title-tag');
         add_theme_support('post-thumbnails');
         add_theme_support('automatic-feed-links');
-        add_theme_support('selective-refresh-widgets');
+        // Core checks for the `customize-` prefixed slug (see
+        // WP_Customize_Widgets: transport, partials and the
+        // refreshable-widget list all gate on it); the bare
+        // `selective-refresh-widgets` slug matches nothing, so
+        // widget changes would fall back to a full preview reload.
+        add_theme_support('customize-selective-refresh-widgets');
         add_theme_support('responsive-embeds');
 
         // The post / page editor canvas gets the theme's article
