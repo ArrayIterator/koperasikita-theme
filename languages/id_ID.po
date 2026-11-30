@@ -2956,9 +2956,6 @@ msgstr "Garis tepi (border emas, teks gelap)"
 msgid "App Icon"
 msgstr "Ikon Aplikasi"
 
-msgid "The app logo used when installing the PWA (manifest icons and home-screen icon). Use a square image, at least 512\u00d7512. Leave empty to use the shipped logo."
-msgstr "Logo aplikasi yang dipakai saat menginstal PWA (ikon manifest dan ikon layar utama). Gunakan gambar persegi, minimal 512\u00d7512. Kosongkan untuk memakai logo bawaan."
-
 msgid "Add images"
 msgstr "Tambah gambar"
 

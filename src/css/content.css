@@ -15,6 +15,17 @@
 	padding-top: 24px;
 }
 
+/* Grid items default to min-width: auto, so a wide child (a <pre>
+ * with a 132-char line, a wide <table>) forces the column wider
+ * instead of letting the child scroll inside it: at 390px the
+ * single layout blew out to a 1201.81px track and the H1 /
+ * blockquote were cut off. min-width: 0 lets the column shrink to
+ * the grid track, so the pre scrolls - the same fix as
+ * .kk-home-primary / .kk-home-secondary in home.css. */
+.kk-content-area {
+	min-width: 0;
+}
+
 .kk-archive-header,
 .kk-search-header {
 	margin-bottom: 24px;
