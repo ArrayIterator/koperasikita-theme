@@ -1597,56 +1597,6 @@
 	gap: 8px;
 }
 
-/* Buttons: the Setup button language - green outline by default,
- * filled green primary. This class survives only for the list
- * preview popup Close; every editor button is a WP .button /
- * .button-primary instead. */
-.kk-data-desk-button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	min-height: 44px;
-	padding: 0 20px;
-	font-family: inherit;
-	font-size: 15px;
-	font-weight: 600;
-	line-height: 1.2;
-	color: #0b6b3a;
-	background: #fff;
-	border: 1px solid #0b6b3a;
-	border-radius: 8px;
-	text-decoration: none;
-	cursor: pointer;
-}
-
-.kk-data-desk-button:hover {
-	background: #eaf4ee;
-	color: #0b6b3a;
-}
-
-.kk-data-desk-button:focus-visible {
-	outline: 2px solid #c9962e;
-	outline-offset: 2px;
-}
-
-.kk-data-desk-button--primary {
-	color: #fff;
-	background: #0b6b3a;
-}
-
-.kk-data-desk-button--primary:hover {
-	background: #07522c;
-	border-color: #07522c;
-	color: #fff;
-}
-
-.kk-data-desk-button:disabled,
-.kk-data-desk-button--primary:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
-
 .kk-data-desk-note {
 	margin: 16px 0 0;
 	font-size: 13px;

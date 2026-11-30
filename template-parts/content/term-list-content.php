@@ -31,9 +31,6 @@ if ($posts === []) {
 
 $featured = $posts[0];
 $rest = array_slice($posts, 1);
-$thumb = static function (int $postId, string $size = 'medium'): string {
-	return FeaturedImage::url($postId, $size);
-};
 // WordPress standard thumbnail output: srcset, sizes, width,
 // height and loading from core; the alt stays empty - the list
 // thumbnail is decorative, the title is printed as text next

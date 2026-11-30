@@ -489,27 +489,6 @@ final class Gold
         return $spot !== null && $spot->hasData() ? $spot : null;
     }
 
-    /**
-     * Brand logo URLs (slug => theme asset URL), for the Gold widget.
-     *
-     * Antam, UBS and Galeri 24 have no official logo on Commons /
-     * Wikipedia, so they use a generic initials mark drawn for the
-     * theme (assets/img/brands/*.svg) - never a fabricated official
-     * logo. A brand with no file returns ''.
-     *
-     * @return array<string, string>
-     */
-    public static function logos(): array
-    {
-        $logos = [];
-
-        foreach (self::brands() as $slug => $label) {
-            $logos[$slug] = self::logo($slug);
-        }
-
-        return $logos;
-    }
-
     public static function logo(string $slug): string
     {
         $slug = sanitize_key($slug);
