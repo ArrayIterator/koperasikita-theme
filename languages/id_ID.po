@@ -4228,20 +4228,20 @@ msgstr "Beranda, strip lebar penuh tepat setelah bagian Berita Terbaru."
 msgid "After Category Block 1"
 msgstr "Setelah Blok Kategori 1"
 
-msgid "Homepage, full-width strip directly after Category Block 1. Hidden when Category Block 1 is not active."
-msgstr "Beranda, strip lebar penuh tepat setelah Blok Kategori 1. Tersembunyi saat Blok Kategori 1 tidak aktif."
+msgid "Homepage, full-width strip directly after Category Block 1. Shows when the block is enabled, even with no posts; hidden when the block is disabled."
+msgstr "Beranda, strip lebar penuh tepat setelah Blok Kategori 1. Tampil saat blok diaktifkan, meski tanpa posting; tersembunyi saat blok dinonaktifkan."
 
 msgid "After Category Block 2"
 msgstr "Setelah Blok Kategori 2"
 
-msgid "Homepage, full-width strip directly after Category Block 2. Hidden when Category Block 2 is not active."
-msgstr "Beranda, strip lebar penuh tepat setelah Blok Kategori 2. Tersembunyi saat Blok Kategori 2 tidak aktif."
+msgid "Homepage, full-width strip directly after Category Block 2. Shows when the block is enabled, even with no posts; hidden when the block is disabled."
+msgstr "Beranda, strip lebar penuh tepat setelah Blok Kategori 2. Tampil saat blok diaktifkan, meski tanpa posting; tersembunyi saat blok dinonaktifkan."
 
 msgid "After Category Block 3"
 msgstr "Setelah Blok Kategori 3"
 
-msgid "Homepage, full-width strip directly after Category Block 3. Hidden when Category Block 3 is not active."
-msgstr "Beranda, strip lebar penuh tepat setelah Blok Kategori 3. Tersembunyi saat Blok Kategori 3 tidak aktif."
+msgid "Homepage, full-width strip directly after Category Block 3. Shows when the block is enabled, even with no posts; hidden when the block is disabled."
+msgstr "Beranda, strip lebar penuh tepat setelah Blok Kategori 3. Tampil saat blok diaktifkan, meski tanpa posting; tersembunyi saat blok dinonaktifkan."
 
 msgid "After Pagination"
 msgstr "Setelah Pagination"

@@ -19,6 +19,17 @@ namespace KoperasiKita\Features;
 final class Homepage
 {
     /**
+     * Whether a category block slot is enabled in the Customizer.
+     * The strip after a slot renders whenever the slot is enabled,
+     * even when no category resolves for it (the block then renders
+     * nothing) - only a disabled slot hides its strip.
+     */
+    public static function isCategorySlotEnabled(int $slot): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_homepage_category_' . $slot . '_enabled', true);
+    }
+
+    /**
      * @return list<array{term: \WP_Term, slot: int}>
      */
     public static function categoryBlocks(): array

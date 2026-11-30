@@ -82,19 +82,20 @@ final class Sidebars
                 esc_html__('Homepage, full-width strip directly after the Latest News section.', 'koperasikita'),
             ],
             // After Category Block 1/2/3: one strip after each block.
-            // A block's strip only renders when that block is active;
-            // when the block is disabled its strip is hidden too.
+            // A strip renders whenever its slot is enabled, even when
+            // the category has no posts; only a disabled slot hides
+            // its strip.
             'kk-after-category-block-1' => [
                 esc_html__('After Category Block 1', 'koperasikita'),
-                esc_html__('Homepage, full-width strip directly after Category Block 1. Hidden when Category Block 1 is not active.', 'koperasikita'),
+                esc_html__('Homepage, full-width strip directly after Category Block 1. Shows when the block is enabled, even with no posts; hidden when the block is disabled.', 'koperasikita'),
             ],
             'kk-after-category-block-2' => [
                 esc_html__('After Category Block 2', 'koperasikita'),
-                esc_html__('Homepage, full-width strip directly after Category Block 2. Hidden when Category Block 2 is not active.', 'koperasikita'),
+                esc_html__('Homepage, full-width strip directly after Category Block 2. Shows when the block is enabled, even with no posts; hidden when the block is disabled.', 'koperasikita'),
             ],
             'kk-after-category-block-3' => [
                 esc_html__('After Category Block 3', 'koperasikita'),
-                esc_html__('Homepage, full-width strip directly after Category Block 3. Hidden when Category Block 3 is not active.', 'koperasikita'),
+                esc_html__('Homepage, full-width strip directly after Category Block 3. Shows when the block is enabled, even with no posts; hidden when the block is disabled.', 'koperasikita'),
             ],
             // After Pagination: full-width strip directly after the
             // pagination, on every page that shows a post list

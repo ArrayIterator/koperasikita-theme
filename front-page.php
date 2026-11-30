@@ -80,19 +80,31 @@ get_header();
 
 			<?php
 			// Category blocks: the three Customizer slots, in order.
-			// Each block is followed by its own After Category Block
-			// widget area - but only when that block is active. The
-			// loop only visits active blocks, so an inactive block's
-			// strip never renders.
-			foreach ( \KoperasiKita\Features\Homepage::categoryBlocks() as $block ) {
-				set_query_var( 'kk_category_block', $block['term'] );
-				set_query_var( 'kk_category_block_slot', $block['slot'] );
-				get_template_part( 'template-parts/home/category-block' );
+			// Each slot is followed by its own After Category Block
+			// widget area when the slot is enabled - even when no
+			// category resolves for it, so the block itself renders
+			// nothing. A disabled slot renders neither its block nor
+			// its strip.
+			$category_blocks = \KoperasiKita\Features\Homepage::categoryBlocks();
+			$block_by_slot = [];
+			foreach ( $category_blocks as $block ) {
+				$block_by_slot[ $block['slot'] ] = $block['term'];
+			}
+			for ( $slot = 1; $slot <= 3; $slot++ ) {
+				if ( ! \KoperasiKita\Features\Homepage::isCategorySlotEnabled( $slot ) ) {
+					continue;
+				}
 
-				$after_block_area = 'kk-after-category-block-' . $block['slot'];
+				if ( isset( $block_by_slot[ $slot ] ) ) {
+					set_query_var( 'kk_category_block', $block_by_slot[ $slot ] );
+					set_query_var( 'kk_category_block_slot', $slot );
+					get_template_part( 'template-parts/home/category-block' );
+				}
+
+				$after_block_area = 'kk-after-category-block-' . $slot;
 				if ( is_active_sidebar( $after_block_area ) ) :
 					?>
-					<div class="kk-widget-area kk-widget-area--after-category-block-<?php echo esc_attr( (string) $block['slot'] ); ?>">
+					<div class="kk-widget-area kk-widget-area--after-category-block-<?php echo esc_attr( (string) $slot ); ?>">
 						<?php dynamic_sidebar( $after_block_area ); ?>
 					</div>
 					<?php
