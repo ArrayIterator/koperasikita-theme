@@ -29,6 +29,7 @@ get_header();
 			<article class="kk-article kk-agenda-single" style="--article-font-size: <?php echo esc_attr((string) $font_size); ?>px">
 				<header class="kk-article-header">
 					<h1 class="kk-article-title"><?php the_title(); ?></h1>
+					<?php \KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-title', 'agenda' ); ?>
 					<?php
 					if ($kk_location_enabled && $kk_location_position === 'above-info') {
 						get_template_part('template-parts/agenda/agenda-location');
@@ -54,11 +55,23 @@ get_header();
 					?>
 				</header>
 
+				<?php
+				// Below the meta: after the header, before the
+				// feature image, like on posts.
+				\KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-meta', 'agenda' );
+				?>
+
 				<?php if (has_post_thumbnail()) : ?>
 					<figure class="kk-article-media">
 						<?php the_post_thumbnail( 'large', array_merge( array( 'alt' => \KoperasiKita\Images\FeaturedImage::alt( get_the_ID() ), 'sizes' => '(max-width: 1023px) 100vw, 840px' ), \KoperasiKita\Images\FeaturedImage::noLazyAttrs() ) ); ?>
 					</figure>
 				<?php endif; ?>
+
+				<?php
+				// The slot is a code location, not an image: it
+				// renders even when the item has no featured image.
+				\KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-feature-image', 'agenda' );
+				?>
 
 				<?php
 				if ($kk_location_enabled && $kk_location_position === 'below-thumbnail') {
@@ -76,6 +89,8 @@ get_header();
 				}
 				?>
 			</article>
+
+			<?php \KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-article', 'agenda' ); ?>
 
 			<p class="kk-agenda-back">
 				<a href="<?php echo esc_url(get_post_type_archive_link('agenda')); ?>">

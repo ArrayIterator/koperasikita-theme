@@ -6,18 +6,21 @@ namespace KoperasiKita\Features;
 
 /**
  * The author box: a centered card - avatar on top, then the name,
- * profession (jabatan) and bio, with a "More from X" button below.
- * One shared render helper serves all four positions: below the
- * title, below the meta, below the feature image, or below the
- * article (the historic spot). The box itself is the same markup
- * either way; only its placement changes.
+ * profession (jabatan) and, when enabled, the bio, with a "More
+ * from X" button below. One shared render helper serves all four
+ * positions: below the title, below the meta, below the feature
+ * image, or below the article (the historic spot). The box itself
+ * is the same markup either way; only its placement changes. The
+ * box shows on single posts by default; pages and agenda items
+ * opt in through their own toggles.
  *
  * The display settings live in the User Settings tab of the Koperasi
  * Kita Setup page and mirror the Customizer toggles for the same
  * theme mods, so both UIs stay in sync: Show bio is
  * kk_single_author_box, the position is
- * kk_single_author_box_position, and Show profesi is
- * kk_single_show_job_title.
+ * kk_single_author_box_position, Show profesi is
+ * kk_single_show_job_title, and Show Biography is
+ * kk_single_show_bio.
  */
 final class AuthorBox
 {
@@ -62,6 +65,58 @@ final class AuthorBox
     }
 
     /**
+     * Whether the biography line shows under the profession. An
+     * explicit toggle value wins; when the toggle was never set,
+     * the bio shows on pages and agenda items, and on posts only
+     * when the box sits below the article - at the top of the
+     * article the name and profession alone are enough.
+     */
+    public static function showBio(string $context = 'post'): bool
+    {
+        $value = \KK\ThemeMod::get('kk_single_show_bio', null);
+
+        if ($value !== null) {
+            return (bool) $value;
+        }
+
+        if ($context === 'page' || $context === 'agenda') {
+            return true;
+        }
+
+        return self::position() === 'below-article';
+    }
+
+    /** Whether the box shows on pages. */
+    public static function showOnPages(): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_single_author_box_pages', false);
+    }
+
+    /** Whether the box shows on agenda items. */
+    public static function showOnAgenda(): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_single_author_box_agenda', false);
+    }
+
+    /**
+     * Whether the box shows at all for this kind of content: the
+     * master toggle plus the per-type opt-in for pages and agenda
+     * items. Posts need no opt-in.
+     */
+    public static function isEnabledFor(string $context): bool
+    {
+        if (!self::isEnabled()) {
+            return false;
+        }
+
+        return match ($context) {
+            'page' => self::showOnPages(),
+            'agenda' => self::showOnAgenda(),
+            default => true,
+        };
+    }
+
+    /**
      * The author's profession (jabatan), from their profile. Empty
      * when never set - the box hides the line instead of showing a
      * blank one.
@@ -91,22 +146,23 @@ final class AuthorBox
     }
 
     /**
-     * Render the box when it belongs at this position: master toggle
-     * on, this position selected, and the author has something to
-     * show. Otherwise render nothing.
+     * Render the box when it belongs at this position: the master
+     * toggle on, this kind of content opted in, this position
+     * selected, and the author has something to show. Otherwise
+     * render nothing.
      */
-    public static function renderFor(int $authorId, string $position): void
+    public static function renderFor(int $authorId, string $position, string $context = 'post'): void
     {
-        if (!self::isEnabled() || self::position() !== $position || !self::shouldShow($authorId)) {
+        if (!self::isEnabledFor($context) || self::position() !== $position || !self::shouldShow($authorId)) {
             return;
         }
 
-        self::render($authorId);
+        self::render($authorId, $context);
     }
 
-    public static function render(int $authorId): void
+    public static function render(int $authorId, string $context = 'post'): void
     {
-        $bio = (string) get_the_author_meta('description', $authorId);
+        $bio = self::showBio($context) ? (string) get_the_author_meta('description', $authorId) : '';
         $jobTitle = self::showJobTitle() ? self::jobTitle($authorId) : '';
         ?>
         <aside class="kk-author-box" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
@@ -184,6 +240,7 @@ final class AuthorBox
         $showBio = self::isEnabled();
         $position = self::position();
         $showJobTitle = self::showJobTitle();
+        $showBiography = self::showBio();
 
         echo '<section class="kk-setup-card" id="kk-user-settings">';
         echo '<h2 class="kk-setup-card-title">' . esc_html__('User Settings', 'koperasikita') . '</h2>';
@@ -201,6 +258,7 @@ final class AuthorBox
         echo '<option value="below-article"' . selected($position, 'below-article', false) . '>' . esc_html__('Below article', 'koperasikita') . '</option>';
         echo '</select></p>';
         echo '<p><label><input type="checkbox" name="kk_single_show_job_title" value="1"' . checked($showJobTitle, true, false) . '> ' . esc_html__('Show profesi', 'koperasikita') . '</label></p>';
+        echo '<p><label><input type="checkbox" name="kk_single_show_bio" value="1"' . checked($showBiography, true, false) . '> ' . esc_html__('Show Biography', 'koperasikita') . '</label></p>';
         echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
         echo '</form>';
         echo '</div></section>';
@@ -224,6 +282,9 @@ final class AuthorBox
 
         $showJobTitle = isset($_POST['kk_single_show_job_title']) && $_POST['kk_single_show_job_title'] === '1';
         \KK\ThemeMod::set('kk_single_show_job_title', $showJobTitle);
+
+        $showBiography = isset($_POST['kk_single_show_bio']) && $_POST['kk_single_show_bio'] === '1';
+        \KK\ThemeMod::set('kk_single_show_bio', $showBiography);
 
         wp_safe_redirect(add_query_arg([
             'tab' => 'user-settings',

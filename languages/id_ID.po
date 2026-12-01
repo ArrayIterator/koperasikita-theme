@@ -405,6 +405,22 @@ msgid "Show Author Box"
 msgstr "Tampilkan Kotak Penulis"
 
 #: inc/Customizer/Customizer.php
+#: inc/Features/AuthorBox.php
+
+msgid "Show Biography"
+msgstr "Tampilkan biografi"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Show Author Box on Pages"
+msgstr "Tampilkan Kotak Penulis di Halaman"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Show Author Box on Agenda"
+msgstr "Tampilkan Kotak Penulis di Agenda"
+
+#: inc/Customizer/Customizer.php
 
 msgid "Show Related News"
 msgstr "Tampilkan Berita Terkait"
