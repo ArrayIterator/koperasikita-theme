@@ -7087,10 +7087,10 @@ msgstr "KK Judul"
 msgid "A standalone title for any widget area."
 msgstr "Judul mandiri untuk area widget mana pun."
 
-#: inc/Features/Summary.php
+#: src/ts/editor-summary.ts
 
-msgid "A summary about the article."
-msgstr "Ringkasan tentang artikel."
+msgid "Overrides the excerpt below the title. If empty, the excerpt is shown when one exists; otherwise nothing is shown."
+msgstr "Menggantikan excerpt di bawah judul. Jika kosong, excerpt ditampilkan bila ada; jika tidak ada, tidak ada yang ditampilkan."
 
 #: src/ts/editor-summary.ts
 

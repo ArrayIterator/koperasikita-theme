@@ -10,8 +10,8 @@
       "%1$d / %2$d characters": [
         "%1$d / %2$d karakter"
       ],
-      "A summary about the article.": [
-        "Ringkasan tentang artikel."
+      "Overrides the excerpt below the title. If empty, the excerpt is shown when one exists; otherwise nothing is shown.": [
+        "Menggantikan excerpt di bawah judul. Jika kosong, excerpt ditampilkan bila ada; jika tidak ada, tidak ada yang ditampilkan."
       ],
       "Write a summary (optional)": [
         "Tulis ringkasan (opsional)"

@@ -10,8 +10,9 @@ use KoperasiKita\Setup\Setup;
  * The per-post Summary (Ringkasan): a short plain-text standfirst
  * the author writes in the editor, shown on single posts, Tempo
  * opinion style. Plain text only, like the excerpt - no HTML, no
- * formatting. When the post has no custom summary, the excerpt
- * stands in, so older posts show one without being edited.
+ * formatting. The custom summary overrides the excerpt: when the
+ * post has none, the manual excerpt stands in; when there is no
+ * manual excerpt either, nothing renders below the title.
  *
  * The master toggle ("Enable Post User Summary / Opini") and the
  * max length live in the Advanced settings, under Post Setting on
@@ -78,10 +79,7 @@ final class Summary
         return in_array($position, self::POSITIONS, true) ? $position : 'below-title';
     }
 
-    /**
-     * Plain text only, capped at the max length. The excerpt is a
-     * standfirst too, so the same cap applies to the fallback.
-     */
+    /** Plain text only, capped at the max length. */
     public static function sanitizeSummary(mixed $value): string
     {
         $text = sanitize_text_field((string) $value);
@@ -90,10 +88,14 @@ final class Summary
     }
 
     /**
-     * The summary for a post: the custom field first, the excerpt
-     * when it is empty, nothing when both are empty. Plain text
-     * either way, capped at the max length, without a trailing
-     * space when the cap lands mid-word.
+     * The summary for a post: the custom field first, since it
+     * overrides the excerpt; then the manual excerpt, when the
+     * post has one; nothing when neither exists. has_excerpt is
+     * true only for a manually written excerpt, never for the
+     * text WordPress auto-generates from the content, so a post
+     * without a custom summary and without a manual excerpt shows
+     * nothing below the title. Plain text, capped at the max
+     * length, without a trailing space when the cap lands mid-word.
      */
     public static function text(int $postId): string
     {
@@ -101,6 +103,10 @@ final class Summary
 
         if ($custom !== '') {
             return trim(mb_substr($custom, 0, self::maxLength()));
+        }
+
+        if (!has_excerpt($postId)) {
+            return '';
         }
 
         $excerpt = wp_strip_all_tags((string) get_the_excerpt($postId));

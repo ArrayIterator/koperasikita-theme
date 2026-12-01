@@ -70,7 +70,7 @@ if (wpGlobal !== null) {
 				onChange,
 				maxLength,
 				rows: 3,
-				help: wpApi.i18n.__('A summary about the article.', 'koperasikita'),
+				help: wpApi.i18n.__('Overrides the excerpt below the title. If empty, the excerpt is shown when one exists; otherwise nothing is shown.', 'koperasikita'),
 			}),
 			wpApi.element.createElement(
 				'p',
