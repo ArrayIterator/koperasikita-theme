@@ -26,6 +26,12 @@ use KoperasiKita\Setup\Setup;
  * avatar never replaces that fallback; it only overrides it when
  * one is actually set.
  *
+ * The img carries a srcset so the 80px display stays sharp on
+ * retina screens: besides the stored 256px file and the default
+ * thumbnail, each avatar attachment also gets its own 80px and
+ * 160px crops (see generateAvatarSizes()), so the browser can
+ * pick the exact display size or its 2x pair.
+ *
  * The role allowlist lives in the Advanced Settings section of the
  * Setup page: administrator, author, editor and contributor may use
  * custom avatars by default; subscriber may not.
@@ -40,6 +46,14 @@ final class CustomAvatar
 
     /** The cropped avatar is always this square, in pixels. */
     public const SIZE = 256;
+
+    /**
+     * Avatar-only sizes, in pixels: the 80px display and its 2x
+     * retina pair. These are generated only for avatar attachments
+     * (see generateAvatarSizes()), never registered globally, so
+     * a regular media upload never gets them.
+     */
+    public const AVATAR_SIZES = [80, 160];
 
     /** @var array<int, string> */
     public const DEFAULT_ROLES = ['administrator', 'author', 'editor', 'contributor'];
@@ -134,8 +148,10 @@ final class CustomAvatar
      * applies when custom avatars are on, the user may use one,
      * and one is actually set. The img carries a srcset so the
      * 80px display stays sharp on retina screens: the stored
-     * file is 256px, so the browser can pick the 150px or 256px
-     * candidate instead of upscaling the 80px one.
+     * file is 256px, and the attachment also carries the avatar
+     * sizes (80px and 160px) plus the default thumbnail, so the
+     * browser can pick the exact display size or its 2x pair
+     * instead of upscaling the 80px one.
      *
      * @param string|null $avatar The incoming avatar HTML (null here).
      * @param mixed $idOrEmail User id, object, or email.
@@ -225,6 +241,50 @@ final class CustomAvatar
     }
 
     /**
+     * Generate the avatar-only sizes for an attachment: an 80px
+     * square and its 160px retina pair, hard-cropped from the
+     * stored file, and record them in the attachment metadata so
+     * wp_get_attachment_image_srcset() picks them up.
+     *
+     * These sizes are deliberately not registered with
+     * add_image_size(): that would generate them for every new
+     * media upload on the site. They exist only here, in the
+     * avatar upload flow, so a regular image never gets them.
+     * Safe to call again for an attachment that already has
+     * them (the crops are regenerated in place).
+     */
+    public static function generateAvatarSizes(int $attachmentId): void
+    {
+        $file = get_attached_file($attachmentId);
+
+        if (!is_string($file) || $file === '' || !file_exists($file)) {
+            return;
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+
+        $metadata = wp_get_attachment_metadata($attachmentId);
+
+        if (!is_array($metadata)) {
+            $metadata = [];
+        }
+
+        if (!isset($metadata['sizes']) || !is_array($metadata['sizes'])) {
+            $metadata['sizes'] = [];
+        }
+
+        foreach (self::AVATAR_SIZES as $size) {
+            $resized = image_make_intermediate_size($file, $size, $size, true);
+
+            if (is_array($resized)) {
+                $metadata['sizes']['kk-avatar-' . $size] = $resized;
+            }
+        }
+
+        wp_update_attachment_metadata($attachmentId, $metadata);
+    }
+
+    /**
      * Save the cropped avatar upload: the JS already cropped the
      * image to a 256x256 square and encoded it as WebP (PNG when
      * the browser cannot encode WebP), so this only validates,
@@ -291,6 +351,8 @@ final class CustomAvatar
 
         $metadata = wp_generate_attachment_metadata((int) $attachmentId, (string) $moved['file']);
         wp_update_attachment_metadata((int) $attachmentId, $metadata);
+
+        self::generateAvatarSizes((int) $attachmentId);
 
         update_user_meta($userId, self::META_AVATAR, (int) $attachmentId);
 
