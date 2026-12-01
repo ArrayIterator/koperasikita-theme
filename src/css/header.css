@@ -508,19 +508,12 @@ body.admin-bar {
  * z 40 stacking context - must paint above the body-level backdrop
  * (z 55), so the wrap is raised to z 60. Same ordering as
  * padangkita: drawer above backdrop, backdrop above the page.
- * But only the DRAWER may stay crisp: the sticky bar itself (its
- * hamburger, search and toggle) must not float over the backdrop,
- * so the wrap goes transparent and its bar content hides while open.
- * The drawer overrides visibility back to visible; it is the one
- * thing inside the wrap that must paint above the backdrop. */
+ * The sticky bar stays exactly as it is - visible, in place, with
+ * its own background and border - and only the drawer is raised
+ * above the backdrop; the drawer overrides visibility back to
+ * visible so it paints above the backdrop. */
 html.kk-nav-open .kk-nav-wrap {
 	z-index: 60;
-	background: transparent;
-	border-bottom-color: transparent;
-}
-
-html.kk-nav-open .kk-nav-inner {
-	visibility: hidden;
 }
 
 html.kk-nav-open .kk-primary-nav {

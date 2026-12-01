@@ -332,7 +332,7 @@ function initMobileNav(): void {
 			window.requestAnimationFrame(() => backdrop.classList.add('is-visible'));
 		}
 		document.documentElement.classList.add('kk-nav-open');
-		closeButton?.focus();
+		closeButton?.focus({ preventScroll: true });
 	};
 
 	const closeNav = (refocusToggle: boolean): void => {
@@ -352,7 +352,7 @@ function initMobileNav(): void {
 		document.documentElement.classList.remove('kk-nav-open');
 		resetDrill();
 		if (refocusToggle) {
-			toggle.focus();
+			toggle.focus({ preventScroll: true });
 		}
 	};
 
