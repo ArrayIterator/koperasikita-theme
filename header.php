@@ -111,12 +111,22 @@ if ( \KoperasiKita\Features\Pwa::isButtonPosition( 'above-header' ) ) {
 // inside it does not double-stick, and the ticker rides directly
 // under it with no hardcoded offset.
 $kk_sticky_head = \KoperasiKita\Features\Ticker::followsNav();
+$kk_standalone_strip = \KoperasiKita\Features\MenuStrip::isStandalone();
 if ( $kk_sticky_head ) :
 	?>
 	<div class="kk-sticky-head">
 	<?php
 endif;
 get_template_part( 'template-parts/header/site-nav' );
+
+// The stand-alone menu strip lives directly under the navbar
+// when the ticker is not following it. When the ticker follows
+// the nav, the strip renders after the sticky wrapper instead:
+// inside the wrapper it would stick with the nav, and the
+// ticker must keep the spot directly under the nav.
+if ( $kk_standalone_strip && ! $kk_sticky_head ) :
+	get_template_part( 'template-parts/header/menu-strip' );
+endif;
 ?>
 
 <?php get_template_part( 'template-parts/header/ticker' ); ?>
@@ -126,6 +136,9 @@ if ( $kk_sticky_head ) :
 	?>
 	</div>
 	<?php
+	if ( $kk_standalone_strip ) :
+		get_template_part( 'template-parts/header/menu-strip' );
+	endif;
 endif;
 ?>
 

@@ -2510,6 +2510,31 @@ msgstr "Biarkan ticker berita tetap terlihat di bawah bilah navigasi saat menggu
 
 #: inc/Customizer/Customizer.php
 
+msgid "Show main menu on mobile"
+msgstr "Tampilkan menu utama di mobil"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Mobile main menu mode"
+msgstr "Mode menu utama di mobil"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Follow navbar keeps the strip stuck under the navigation bar while scrolling. Stand alone lets it scroll away with the page."
+msgstr "Ikuti navbar membuat strip tetap menempel di bawah bilah navigasi saat menggulir. Berdiri sendiri membiarkannya ikut menggulir bersama halaman."
+
+#: inc/Customizer/Customizer.php
+
+msgid "Follow navbar"
+msgstr "Ikuti navbar"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Stand alone"
+msgstr "Berdiri Sendiri"
+
+#: inc/Customizer/Customizer.php
+
 msgid "Date Format"
 msgstr "Format Tanggal"
 

@@ -922,6 +922,67 @@ html.kk-nav-open .kk-primary-nav {
 	font-weight: 400;
 }
 
+/* Mobile menu strip: the Primary menu as one horizontally
+ * scrollable row directly under the navbar. The strip itself
+ * never sticks on its own - in follow mode it lives inside
+ * .kk-nav-wrap and sticks with the navbar; in stand-alone
+ * mode it renders outside the wrap and scrolls away. Mobile
+ * only: at 900px the desktop bar shows the Primary menu
+ * (responsive.css hides the strip there). The scrollbar chrome
+ * is hidden while the row stays scrollable. */
+.kk-menu-strip {
+	display: block;
+	border-top: 1px solid var(--kk-border);
+	background: var(--kk-paper);
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+}
+
+.kk-menu-strip::-webkit-scrollbar {
+	display: none;
+}
+
+.kk-menu-strip-list {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 4px;
+	width: max-content;
+	min-width: 100%;
+	margin: 0;
+	padding: 0 4px;
+	list-style: none;
+}
+
+.kk-menu-strip-list > li {
+	flex: 0 0 auto;
+}
+
+.kk-menu-strip-list a {
+	/* Same type and colours as the desktop nav links, so the
+	 * strip reads as a second row of the navbar, not a new
+	 * component. */
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	color: var(--kk-ink);
+	font-weight: 600;
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+.kk-menu-strip-list .current-menu-item > a,
+.kk-menu-strip-list .current-menu-ancestor > a {
+	color: var(--kk-green, #0B6B3A);
+	box-shadow: inset 0 -2px 0 var(--kk-gold-dark, #8A6D1B);
+}
+
+.kk-menu-strip-list a:hover {
+	color: var(--kk-green-dark, #07522C);
+	box-shadow: inset 0 -2px 0 var(--kk-gold-dark, #8A6D1B);
+}
+
 /* Ticker (content width, bouncing fade) */
 
 .kk-ticker-wrap {

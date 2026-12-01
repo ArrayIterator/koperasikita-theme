@@ -40,6 +40,7 @@ final class Features
         Agenda::register();
         Subscribe::register();
         Ticker::register();
+        MenuStrip::register();
         Comments::register();
         Performance::register();
         FeaturedImage::register();

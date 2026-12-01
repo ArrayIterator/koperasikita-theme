@@ -1869,6 +1869,48 @@ final class Customizer
             'priority' => 32,
         ]);
 
+        /* Mobile menu strip: the Primary menu as a horizontally
+         * scrollable row under the navbar, mobile only. Off by
+         * default, so the header is unchanged until it is turned
+         * on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_menu_strip',
+            false,
+            [self::class, 'sanitizeBool'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_menu_strip', [
+            'label' => esc_html__('Show main menu on mobile', 'koperasikita'),
+            'section' => 'koperasikita_header',
+            'type' => 'checkbox',
+            'priority' => 33,
+        ]);
+
+        /* Mobile menu strip mode: whether the strip follows the
+         * navbar (sticks under it while scrolling) or stands alone
+         * (scrolls away on its own). Only shown while the strip
+         * itself is on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_menu_strip_mode',
+            'follow',
+            [self::class, 'sanitizeMobileMenuStripMode'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_menu_strip_mode', [
+            'label' => esc_html__('Mobile main menu mode', 'koperasikita'),
+            'description' => esc_html__('Follow navbar keeps the strip stuck under the navigation bar while scrolling. Stand alone lets it scroll away with the page.', 'koperasikita'),
+            'section' => 'koperasikita_header',
+            'type' => 'select',
+            'active_callback' => [self::class, 'isMobileMenuStripModeShown'],
+            'priority' => 34,
+            'choices' => [
+                'follow' => esc_html__('Follow navbar', 'koperasikita'),
+                'standalone' => esc_html__('Stand alone', 'koperasikita'),
+            ],
+        ]);
+
         self::addSetting(
             $wpCustomize,
             'kk_clock_date_format',
@@ -2940,6 +2982,12 @@ final class Customizer
         return self::isTickerEnabled() && (bool) \KK\ThemeMod::get('kk_sticky_header', true);
     }
 
+    /* The strip mode only matters while the strip itself is on. */
+    public static function isMobileMenuStripModeShown(): bool
+    {
+        return \KoperasiKita\Features\MenuStrip::isEnabled();
+    }
+
     public static function isTopBarEnabled(): bool
     {
         return (bool) \KK\ThemeMod::get('kk_topbar_enabled', true);
@@ -3614,6 +3662,11 @@ final class Customizer
     public static function sanitizeClockDateFormat(mixed $value): string
     {
         return in_array($value, ['full', 'short', 'numeric'], true) ? (string) $value : 'full';
+    }
+
+    public static function sanitizeMobileMenuStripMode(mixed $value): string
+    {
+        return in_array($value, ['follow', 'standalone'], true) ? (string) $value : 'follow';
     }
 
     /**

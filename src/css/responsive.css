@@ -88,6 +88,12 @@
 		min-width: 0;
 	}
 
+	/* The mobile menu strip is the mobile-only Primary menu;
+	 * at this width the desktop bar shows it instead. */
+	.kk-menu-strip {
+		display: none;
+	}
+
 	/* The header actions wrapper carries a .25rem vertical margin
 	 * on desktop only; margin-left stays auto so the actions keep
 	 * sitting at the right edge. */

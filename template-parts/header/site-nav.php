@@ -130,6 +130,15 @@
 			<?php endif; ?>
 		</div>
 	</div>
+	<?php
+	// Mobile menu strip, follow mode: inside .kk-nav-wrap it
+	// sticks with the navbar - the wrap is sticky on its own,
+	// and inside .kk-sticky-head it rides with the wrapper, so
+	// it sticks whether or not the ticker follows the nav.
+	if ( \KoperasiKita\Features\MenuStrip::followsNav() ) :
+		get_template_part( 'template-parts/header/menu-strip' );
+	endif;
+	?>
 </div>
 
 <div class="kk-nav-backdrop" id="kk-nav-backdrop" hidden></div>
