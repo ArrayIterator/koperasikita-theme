@@ -1597,7 +1597,7 @@ final class Customizer
         self::addSetting(
             $wpCustomize,
             'kk_single_title_size',
-            40,
+            32,
             static fn ($value) => self::clampInt($value, 24, 72),
             'postMessage'
         );
