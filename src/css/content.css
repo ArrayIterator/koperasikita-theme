@@ -633,19 +633,17 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 }
 
 .kk-author-name {
+	display: block;
 	font-family: var(--kk-serif);
 	font-size: 18px;
 	font-weight: 700;
 }
 
 .kk-author-job-title {
+	display: block;
+	margin-top: 2px;
 	font-size: 14px;
 	color: var(--kk-muted);
-}
-
-.kk-author-job-title::before {
-	content: "|";
-	margin: 0 8px;
 }
 
 .kk-author-bio {
