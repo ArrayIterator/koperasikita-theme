@@ -10,16 +10,14 @@ use KoperasiKita\Api\Response;
 use KoperasiKita\Setup\Setup;
 
 /**
- * Custom author avatars.
+ * Custom author avatars, by role.
  *
- * An admin picks a user (only users whose role is in the allowlist)
- * and uploads an image on the Setup page, and every allowed user
- * can upload their own avatar from their profile page; the browser
- * crops it to a 256x256 square and saves it as WebP before it ever
- * reaches the server, so the stored file stays small. The avatar is
- * stored per user (user meta holding the attachment ID) and served
- * through the pre_get_avatar filter, so every get_avatar() call for
- * that user returns it.
+ * Every user whose role is allowed uploads their own avatar from
+ * their own profile page; the browser crops it to a 256x256 square
+ * and saves it as WebP before it ever reaches the server, so the
+ * stored file stays small. The avatar is stored per user (user meta
+ * holding the attachment ID) and served through the pre_get_avatar
+ * filter, so every get_avatar() call for that user returns it.
  *
  * When a user has no custom avatar - or custom avatars are off, or
  * the user's role is not allowed - the filter returns nothing and
@@ -34,8 +32,8 @@ use KoperasiKita\Setup\Setup;
  * 160px crops (see generateAvatarSizes()), so the browser can
  * pick the exact display size or its 2x pair.
  *
- * The role allowlist lives in the Advanced Settings section of the
- * Setup page: administrator, author, editor and contributor may use
+ * The role allowlist lives on the Custom Avatars card of the Setup
+ * page: administrator, author, editor and contributor may use
  * custom avatars by default; subscriber may not.
  */
 final class CustomAvatar
@@ -65,9 +63,8 @@ final class CustomAvatar
         add_filter('pre_get_avatar', [self::class, 'filterAvatar'], 10, 3);
         add_action('show_user_profile', [self::class, 'renderProfileAvatar']);
         // No capability here: the endpoints authorize inside the
-        // handler, because an allowed user may change their own
-        // avatar while only an admin may change another user's
-        // (see authorizeAvatarChange).
+        // handler, because only the user themselves may change
+        // their own avatar (see authorizeAvatarChange).
         Ajax::add('kk_save_custom_avatar', [self::class, 'ajaxSave'], false, null);
         Ajax::add('kk_remove_custom_avatar', [self::class, 'ajaxRemove'], false, null);
         add_action('admin_post_kk_custom_avatar_settings', [self::class, 'saveSettings']);
@@ -127,25 +124,6 @@ final class CustomAvatar
         $url = wp_get_attachment_image_url($attachmentId, 'full');
 
         return is_string($url) ? $url : '';
-    }
-
-    /** @return array<int, \WP_User> Users whose role may use a custom avatar. */
-    public static function allowedUsers(): array
-    {
-        $roles = self::allowedRoles();
-
-        if ($roles === []) {
-            return [];
-        }
-
-        $query = new \WP_User_Query([
-            'role__in' => $roles,
-            'orderby' => 'display_name',
-            'order' => 'ASC',
-            'number' => 200,
-        ]);
-
-        return $query->get_results();
     }
 
     /**
@@ -294,8 +272,8 @@ final class CustomAvatar
     /**
      * Authorize an avatar save or remove for $userId: custom avatars
      * must be on, the target user must be allowed one, and the caller
-     * must be an admin or the target user themselves. A non-admin
-     * asking for another user is refused, never re-targeted.
+     * must be the target user themselves. Asking for another user
+     * is refused, never re-targeted.
      */
     private static function authorizeAvatarChange(int $userId): \WP_User
     {
@@ -313,7 +291,7 @@ final class CustomAvatar
             throw new ApiException(Response::ERR_FORBIDDEN, __('This user cannot use a custom avatar.', 'koperasikita'), 403);
         }
 
-        if (get_current_user_id() !== $userId && !current_user_can('install_plugins')) {
+        if (get_current_user_id() !== $userId) {
             throw new ApiException(Response::ERR_FORBIDDEN, __('You do not have permission to do that.', 'koperasikita'), 403);
         }
 
@@ -420,7 +398,7 @@ final class CustomAvatar
         exit;
     }
 
-    /** Save the role allowlist from the Advanced Settings section. */
+    /** Save the role allowlist from the Custom Avatars card. */
     public static function saveRoles(): void
     {
         if (!current_user_can('install_plugins')) {
@@ -446,18 +424,21 @@ final class CustomAvatar
 
     /**
      * The Custom Avatars card on the User Settings tab: the enable
-     * toggle, then (when enabled) the per-user avatar manager -
-     * pick a user, upload a cropped image, or remove the current
-     * one. The crop itself runs in the browser (admin.ts).
+     * toggle, then which roles may use a custom avatar - the roles
+     * picker only shows while the feature is on. Users whose role
+     * is allowed upload their own avatar from their own profile
+     * page; there is no per-user picker here.
      */
     public static function renderSetupCard(): void
     {
         $enabled = self::isEnabled();
+        $allowed = self::allowedRoles();
+        $roles = get_editable_roles();
 
         echo '<section class="kk-setup-card" id="kk-custom-avatars">';
         echo '<h2 class="kk-setup-card-title">' . esc_html__('Custom Avatars', 'koperasikita') . '</h2>';
         echo '<div class="kk-setup-card-body">';
-        echo '<p>' . esc_html__('Upload a custom avatar for an author. The image is cropped to a 256x256 square and saved as WebP in the browser before upload, so the stored file stays small.', 'koperasikita') . '</p>';
+        echo '<p>' . esc_html__('Users whose role is allowed upload their own avatar from their own profile page. The image is cropped to a 256x256 square and saved as WebP in the browser before upload, so the stored file stays small.', 'koperasikita') . '</p>';
 
         echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="kk_custom_avatar_settings">';
@@ -466,43 +447,32 @@ final class CustomAvatar
         echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
         echo '</form>';
 
-        if ($enabled) {
-            self::renderAvatarManager();
+        echo '<div data-kk-avatar-roles' . ($enabled ? '' : ' hidden') . '>';
+        echo '<p>' . esc_html__('Choose which roles may use a custom avatar. Users with other roles keep the WordPress built-in avatar.', 'koperasikita') . '</p>';
+        echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="kk_custom_avatar_roles">';
+        wp_nonce_field('kk_custom_avatar_roles');
+
+        echo '<p><label for="kk-custom-avatar-roles">' . esc_html__('Roles that may use a custom avatar', 'koperasikita') . '</label><br>';
+        echo '<select id="kk-custom-avatar-roles" name="kk_custom_avatar_roles[]" multiple size="' . esc_attr((string) min(8, count($roles))) . '" data-kk-select2 data-placeholder="' . esc_attr__('Choose roles', 'koperasikita') . '">';
+
+        foreach ($roles as $slug => $role) {
+            echo '<option value="' . esc_attr($slug) . '"' . selected(in_array($slug, $allowed, true), true, false) . '>' . esc_html(translate_user_role($role['name'])) . '</option>';
         }
+
+        echo '</select></p>';
+        echo '<p class="description">' . esc_html__('Search and click a role to add it.', 'koperasikita') . '</p>';
+
+        echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
+        echo '</form>';
+        echo '</div>';
 
         echo '</div></section>';
     }
 
-    private static function renderAvatarManager(): void
-    {
-        $users = self::allowedUsers();
-        $map = [];
-
-        foreach ($users as $user) {
-            $map[(string) $user->ID] = self::avatarUrl((int) $user->ID);
-        }
-
-        $firstUrl = $users !== [] ? self::avatarUrl((int) $users[0]->ID) : '';
-
-        echo '<div data-kk-custom-avatar data-kk-avatars="' . esc_attr((string) wp_json_encode($map)) . '">';
-        echo '<p><label for="kk-avatar-user">' . esc_html__('User', 'koperasikita') . '</label><br>';
-        echo '<select id="kk-avatar-user" data-kk-avatar-user>';
-
-        foreach ($users as $user) {
-            $roles = array_map(static fn(string $role): string => translate_user_role($role), (array) $user->roles);
-            echo '<option value="' . esc_attr((string) $user->ID) . '">' . esc_html($user->display_name . ' (' . implode(', ', $roles) . ')') . '</option>';
-        }
-
-        echo '</select></p>';
-        self::renderAvatarManagerBody($firstUrl);
-        echo '</div>';
-    }
-
     /**
-     * The preview, file picker and buttons shared by the Setup card
-     * manager and the profile-page manager: the only difference is
-     * how the user is picked (a select on the Setup card, the
-     * current user id on the root for the profile page).
+     * The preview, file picker and buttons of the profile-page
+     * manager: the current user id rides on the root.
      */
     private static function renderAvatarManagerBody(string $avatarUrl): void
     {
@@ -520,10 +490,10 @@ final class CustomAvatar
     }
 
     /**
-     * The avatar manager on the user's own profile page: the same
-     * crop-and-upload flow as the Setup card, scoped to the current
-     * user - no user picker, the id rides on the root. Only when
-     * custom avatars are on and this user's role may use one.
+     * The avatar manager on the user's own profile page: the
+     * crop-and-upload flow, scoped to the current user - no user
+     * picker, the id rides on the root. Only when custom avatars
+     * are on and this user's role may use one.
      */
     public static function renderProfileAvatar(\WP_User $user): void
     {
@@ -538,38 +508,5 @@ final class CustomAvatar
         echo '<div data-kk-custom-avatar data-kk-avatar-user-id="' . esc_attr((string) $user->ID) . '">';
         self::renderAvatarManagerBody($url);
         echo '</div></td></tr></table>';
-    }
-
-    /**
-     * The Advanced Settings section on the User Settings tab: which
-     * roles may use a custom avatar. Defaults to administrator,
-     * author, editor and contributor; subscriber is off by default.
-     */
-    public static function renderAdvancedRolesCard(): void
-    {
-        $allowed = self::allowedRoles();
-        $roles = get_editable_roles();
-
-        echo '<section class="kk-setup-card" id="kk-advanced-settings">';
-        echo '<h2 class="kk-setup-card-title">' . esc_html__('Advanced Settings', 'koperasikita') . '</h2>';
-        echo '<div class="kk-setup-card-body">';
-        echo '<p>' . esc_html__('Choose which roles may use a custom avatar. Users with other roles keep the WordPress built-in avatar.', 'koperasikita') . '</p>';
-        echo '<form class="kk-setup-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-        echo '<input type="hidden" name="action" value="kk_custom_avatar_roles">';
-        wp_nonce_field('kk_custom_avatar_roles');
-
-        echo '<p><label for="kk-custom-avatar-roles">' . esc_html__('Roles that may use a custom avatar', 'koperasikita') . '</label><br>';
-        echo '<select id="kk-custom-avatar-roles" name="kk_custom_avatar_roles[]" multiple size="' . esc_attr((string) min(8, count($roles))) . '">';
-
-        foreach ($roles as $slug => $role) {
-            echo '<option value="' . esc_attr($slug) . '"' . selected(in_array($slug, $allowed, true), true, false) . '>' . esc_html(translate_user_role($role['name'])) . '</option>';
-        }
-
-        echo '</select></p>';
-        echo '<p class="description">' . esc_html__('Hold Ctrl (Cmd on a Mac) to select more than one role.', 'koperasikita') . '</p>';
-
-        echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
-        echo '</form>';
-        echo '</div></section>';
     }
 }

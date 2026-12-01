@@ -7246,8 +7246,8 @@ msgstr "Avatar Khusus"
 
 #: inc/Features/CustomAvatar.php
 
-msgid "Upload a custom avatar for an author. The image is cropped to a 256x256 square and saved as WebP in the browser before upload, so the stored file stays small."
-msgstr "Unggah avatar khusus untuk penulis. Gambar dipotong menjadi persegi 256x256 dan disimpan sebagai WebP di browser sebelum diunggah, agar file yang tersimpan tetap kecil."
+msgid "Users whose role is allowed upload their own avatar from their own profile page. The image is cropped to a 256x256 square and saved as WebP in the browser before upload, so the stored file stays small."
+msgstr "Pengguna yang perannya diizinkan mengunggah avatar mereka sendiri dari halaman profil mereka. Gambar dipotong menjadi persegi 256x256 dan disimpan sebagai WebP di browser sebelum diunggah, agar file yang tersimpan tetap kecil."
 
 #: inc/Features/CustomAvatar.php
 
@@ -7296,8 +7296,13 @@ msgstr "Peran yang dapat menggunakan avatar khusus"
 
 #: inc/Features/CustomAvatar.php
 
-msgid "Hold Ctrl (Cmd on a Mac) to select more than one role."
-msgstr "Tahan Ctrl (Cmd di Mac) untuk memilih lebih dari satu peran."
+msgid "Search and click a role to add it."
+msgstr "Cari dan klik peran untuk menambahkannya."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Choose roles"
+msgstr "Pilih peran"
 
 #: inc/Features/CustomAvatar.php
 

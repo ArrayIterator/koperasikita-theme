@@ -294,15 +294,14 @@ final class Setup
      */
     /**
      * The User Settings tab: how authors show on single posts (bio,
-     * position, profesi), their custom avatars, and the Advanced
-     * Settings role allowlist for those avatars.
+     * position, profesi), and their custom avatars (enable toggle
+     * plus the role allowlist, by role - no per-user picker).
      */
     private static function renderUserSettingsTab(): void
     {
         \KoperasiKita\Features\AuthorBox::renderUserSettingsCard();
         \KoperasiKita\Features\CustomAvatar::renderSetupCard();
         \KoperasiKita\Features\Summary::renderPostSettingsCard();
-        \KoperasiKita\Features\CustomAvatar::renderAdvancedRolesCard();
     }
 
     private static function renderOrphanedFilesCard(): void

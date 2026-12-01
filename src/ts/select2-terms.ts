@@ -153,3 +153,47 @@ export function initSelect2TermPickers(data: Select2TermPickerData): void {
 		observer.observe(document.body, { childList: true, subtree: true });
 	});
 }
+
+/* Plain (non-AJAX) Select2 pickers: a `<select data-kk-select2>`
+ * whose options are already in the markup becomes a Select2. The
+ * mode follows the field: a `multiple` select gets a multi Select2,
+ * a plain select a single one with a placeholder and a clear
+ * button. The placeholder comes from data-placeholder. A field
+ * hidden inside a closed container is skipped: a Select2
+ * initialized while hidden measures a zero width, so the caller
+ * re-runs this when the field is shown. */
+export function initSelect2PlainPickers(): void {
+	const jq = window.jQuery;
+	if (!attachSelect2() || !jq || typeof jq.fn.select2 !== 'function') {
+		return;
+	}
+
+	const initOne = (select: HTMLSelectElement): void => {
+		if (select.dataset.kkSelect2Init === '1') {
+			return;
+		}
+		if (!select.offsetParent) {
+			return;
+		}
+		select.dataset.kkSelect2Init = '1';
+
+		const multiple = select.multiple;
+		const placeholder = select.dataset.placeholder ?? '';
+		const $select = jq(select);
+		$select.select2({
+			width: '100%',
+			language: 'id',
+			placeholder: placeholder === '' ? undefined : placeholder,
+			allowClear: !multiple,
+			dropdownParent: $select.parent(),
+		});
+	};
+
+	const scan = (): void => {
+		document.querySelectorAll<HTMLSelectElement>('select[data-kk-select2]').forEach(initOne);
+	};
+
+	/* The translation registers before any picker opens, so the
+	 * dropdown strings are Indonesian from the first open. */
+	void loadIndonesianStrings().then(scan);
+}
