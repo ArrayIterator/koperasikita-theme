@@ -1,47 +1,47 @@
 {
-  "updated": "2026-12-01T04:14:10.873Z",
+  "updated": "2026-12-01T22:43:39.097Z",
   "prices": {
     "galeri-24": {
       "price": 2361000,
       "buyback": 2225000,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     },
     "ubs": {
       "price": 2384000,
       "buyback": 2201000,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     },
     "lotus-archi": {
       "price": 2361000,
       "buyback": 2201000,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     },
     "spot": {
-      "price": 2161588,
+      "price": 2130440,
       "buyback": null,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     },
     "antam": {
-      "price": 2519000,
+      "price": 2497000,
       "buyback": 2201000,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     },
     "hartadinata": {
       "price": 2292000,
       "buyback": 2156000,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     },
     "king-halim": {
-      "price": 2320000,
-      "buyback": 2188000,
+      "price": 2290000,
+      "buyback": 2158000,
       "currency": "IDR",
-      "updated": "2026-12-01T04:14:10.873Z"
+      "updated": "2026-12-01T22:43:39.097Z"
     }
   },
   "sources": {
