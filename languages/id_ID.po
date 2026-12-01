@@ -7221,6 +7221,11 @@ msgstr "Pengguna ini tidak dapat memakai avatar khusus."
 
 #: inc/Features/CustomAvatar.php
 
+msgid "Custom avatars are disabled."
+msgstr "Avatar khusus dinonaktifkan."
+
+#: inc/Features/CustomAvatar.php
+
 msgid "No image was uploaded."
 msgstr "Tidak ada gambar yang diunggah."
 
@@ -7237,6 +7242,11 @@ msgstr "Avatar khusus untuk %s"
 #: inc/Features/CustomAvatar.php
 
 msgid "Custom Avatars"
+msgstr "Avatar Khusus"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Custom Avatar"
 msgstr "Avatar Khusus"
 
 #: inc/Features/CustomAvatar.php
@@ -7283,6 +7293,16 @@ msgstr "Pengaturan avatar khusus tersimpan."
 
 msgid "Choose which roles may use a custom avatar. Users with other roles keep the WordPress built-in avatar."
 msgstr "Pilih peran mana yang boleh memakai avatar khusus. Pengguna dengan peran lain tetap memakai avatar bawaan WordPress."
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Roles that may use a custom avatar"
+msgstr "Peran yang dapat menggunakan avatar khusus"
+
+#: inc/Features/CustomAvatar.php
+
+msgid "Hold Ctrl (Cmd on a Mac) to select more than one role."
+msgstr "Tahan Ctrl (Cmd di Mac) untuk memilih lebih dari satu peran."
 
 #: inc/Features/CustomAvatar.php
 

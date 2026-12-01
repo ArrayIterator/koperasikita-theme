@@ -797,6 +797,37 @@ final class Enqueue
             }
         }
 
+        /* The user's own profile page: the avatar manager there
+         * (CustomAvatar::renderProfileAvatar) needs the admin
+         * script and the shared nonce. */
+        if ($hookSuffix === 'profile.php') {
+            $adminCss = ViteLoader::css('src/ts/admin.ts');
+
+            if ($adminCss !== '') {
+                wp_enqueue_style('kk-admin', $adminCss, [], KK_VERSION);
+            }
+
+            $adminJs = ViteLoader::js('src/ts/admin.ts');
+
+            if ($adminJs !== '') {
+                wp_enqueue_script('kk-admin', $adminJs, [], KK_VERSION, true);
+
+                wp_localize_script('kk-admin', 'kkAdminData', [
+                    'ajaxUrl' => Ajax::endpointUrl(),
+                    'nonce' => wp_create_nonce('koperasikita_nonce'),
+                    'strings' => [
+                        'avatarUploading' => __('Uploading...', 'koperasikita'),
+                        'avatarSaved' => __('Avatar saved.', 'koperasikita'),
+                        'avatarRemoved' => __('Avatar removed.', 'koperasikita'),
+                        'avatarUploadFailed' => __('The avatar could not be uploaded. Please try again.', 'koperasikita'),
+                        'avatarCropFailed' => __('The image could not be processed. Please try another image.', 'koperasikita'),
+                        'avatarNoFile' => __('Choose an image first.', 'koperasikita'),
+                        'avatarNoUser' => __('Choose a user first.', 'koperasikita'),
+                    ],
+                ]);
+            }
+        }
+
         /* Recommended Plugins page: same card chrome as Setup, so it
          * needs setup.css, plus the admin script: the install form
          * posts through AJAX (admin.ts initRecommendedPlugins) and

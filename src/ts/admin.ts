@@ -2588,14 +2588,17 @@ function initSetupFileUpload(): void {
 }
 
 /**
- * Custom avatars on the User Settings tab.
+ * Custom avatars on the User Settings tab and on the user's own
+ * profile page.
  *
  * The admin picks a user, chooses an image, and the browser crops it
  * to a 256x256 square and encodes it as WebP (PNG when the browser
  * cannot encode WebP) before it is uploaded, so the stored file is
  * small. The cropped file goes to kk_save_custom_avatar; removing
  * clears the user's custom avatar and the WordPress built-in avatar
- * returns. The preview follows the selected user.
+ * returns. The preview follows the selected user. On the profile
+ * page there is no user picker: the current user id rides on the
+ * root instead.
  */
 function initCustomAvatars(): void {
 	const root = document.querySelector<HTMLElement>('[data-kk-custom-avatar]');
@@ -2612,6 +2615,7 @@ function initCustomAvatars(): void {
 
 	const strings = adminStrings();
 	const select = root.querySelector<HTMLSelectElement>('select[data-kk-avatar-user]');
+	const fixedUserId = root.dataset.kkAvatarUserId ?? '';
 	const preview = root.querySelector<HTMLImageElement>('[data-kk-avatar-preview]');
 	const none = root.querySelector<HTMLElement>('[data-kk-avatar-none]');
 	const fileInput = root.querySelector<HTMLInputElement>('input[data-kk-avatar-file]');
@@ -2619,9 +2623,13 @@ function initCustomAvatars(): void {
 	const removeBtn = root.querySelector<HTMLButtonElement>('[data-kk-avatar-remove]');
 	const status = root.querySelector<HTMLElement>('[data-kk-avatar-status]');
 
-	if (!select || !preview || !none || !fileInput || !uploadBtn || !removeBtn || !status) {
+	if (!preview || !none || !fileInput || !uploadBtn || !removeBtn || !status) {
 		return;
 	}
+
+	/* The Setup card picks the user from a select; the profile page
+	 * carries the current user id on the root instead. */
+	const currentUserId = (): string => (select ? select.value : fixedUserId);
 
 	const avatars = JSON.parse(root.dataset.kkAvatars ?? '{}') as Record<string, string>;
 
@@ -2638,10 +2646,12 @@ function initCustomAvatars(): void {
 		none.hidden = true;
 	};
 
-	select.addEventListener('change', () => {
-		showPreview(avatars[select.value] ?? '');
-		status.textContent = '';
-	});
+	if (select) {
+		select.addEventListener('change', () => {
+			showPreview(avatars[select.value] ?? '');
+			status.textContent = '';
+		});
+	}
 
 	/* Center-crop the image to a square, resize to 256x256, and
 	 * encode as WebP. Browsers that cannot encode WebP answer the
@@ -2722,7 +2732,9 @@ function initCustomAvatars(): void {
 				return;
 			}
 
-			if (select.value === '') {
+			const userId = currentUserId();
+
+			if (userId === '') {
 				status.textContent = strings.avatarNoUser;
 				return;
 			}
@@ -2731,11 +2743,11 @@ function initCustomAvatars(): void {
 			uploadBtn.disabled = true;
 
 			try {
-				const cropped = await cropToAvatar(file, select.value);
+				const cropped = await cropToAvatar(file, userId);
 				const form = new FormData();
 				form.append('action', 'kk_save_custom_avatar');
 				form.append('nonce', data.nonce);
-				form.append('user_id', select.value);
+				form.append('user_id', userId);
 				form.append('kk_avatar', cropped);
 
 				const result = await postForm(form);
@@ -2745,7 +2757,7 @@ function initCustomAvatars(): void {
 					throw new Error(strings.avatarUploadFailed);
 				}
 
-				avatars[select.value] = avatarUrl;
+				avatars[userId] = avatarUrl;
 				showPreview(avatarUrl);
 				status.textContent = strings.avatarSaved;
 				fileInput.value = '';
@@ -2759,7 +2771,9 @@ function initCustomAvatars(): void {
 
 	removeBtn.addEventListener('click', () => {
 		void (async () => {
-			if (select.value === '') {
+			const userId = currentUserId();
+
+			if (userId === '') {
 				status.textContent = strings.avatarNoUser;
 				return;
 			}
@@ -2771,11 +2785,11 @@ function initCustomAvatars(): void {
 				const form = new FormData();
 				form.append('action', 'kk_remove_custom_avatar');
 				form.append('nonce', data.nonce);
-				form.append('user_id', select.value);
+				form.append('user_id', userId);
 
 				await postForm(form);
 
-				avatars[select.value] = '';
+				avatars[userId] = '';
 				showPreview('');
 				status.textContent = strings.avatarRemoved;
 			} catch (error) {
