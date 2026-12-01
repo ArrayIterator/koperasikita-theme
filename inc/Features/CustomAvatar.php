@@ -132,7 +132,10 @@ final class CustomAvatar
      * input untouched so WordPress falls back to its built-in
      * avatar (Gravatar, else the site default). The override only
      * applies when custom avatars are on, the user may use one,
-     * and one is actually set.
+     * and one is actually set. The img carries a srcset so the
+     * 80px display stays sharp on retina screens: the stored
+     * file is 256px, so the browser can pick the 150px or 256px
+     * candidate instead of upscaling the 80px one.
      *
      * @param string|null $avatar The incoming avatar HTML (null here).
      * @param mixed $idOrEmail User id, object, or email.
@@ -150,18 +153,40 @@ final class CustomAvatar
             return $avatar;
         }
 
-        $url = self::avatarUrl($userId);
+        $attachmentId = (int) get_user_meta($userId, self::META_AVATAR, true);
 
-        if ($url === '') {
+        if ($attachmentId <= 0) {
+            return $avatar;
+        }
+
+        $url = wp_get_attachment_image_url($attachmentId, 'full');
+
+        if (!is_string($url) || $url === '') {
             return $avatar;
         }
 
         $size = isset($args['size']) ? max(1, (int) $args['size']) : 96;
         $size = min($size, self::SIZE);
 
+        $srcset = wp_get_attachment_image_srcset($attachmentId, [$size, $size]);
+
+        if (!is_string($srcset) || $srcset === '') {
+            return sprintf(
+                '<img alt="" src="%s" class="avatar avatar-%d photo" height="%d" width="%d" />',
+                esc_url($url),
+                $size,
+                $size,
+                $size
+            );
+        }
+
+        $sizes = wp_get_attachment_image_sizes($attachmentId, [$size, $size]);
+
         return sprintf(
-            '<img alt="" src="%s" class="avatar avatar-%d photo" height="%d" width="%d" />',
+            '<img alt="" src="%s" srcset="%s" sizes="%s" class="avatar avatar-%d photo" height="%d" width="%d" />',
             esc_url($url),
+            esc_attr($srcset),
+            esc_attr(is_string($sizes) && $sizes !== '' ? $sizes : $size . 'px'),
             $size,
             $size,
             $size
