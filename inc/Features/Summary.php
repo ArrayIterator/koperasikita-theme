@@ -117,9 +117,12 @@ final class Summary
     /**
      * Render the standfirst when it belongs at this position: the
      * master toggle on, this position selected, and text to show.
-     * Otherwise render nothing.
+     * Otherwise render nothing. The plain variant is the excerpt
+     * under the author box in the header: plain text, no box, so
+     * it reads as the lead under the byline instead of a second
+     * card next to it.
      */
-    public static function renderFor(string $position): void
+    public static function renderFor(string $position, bool $plain = false): void
     {
         if (!self::isEnabled() || self::position() !== $position) {
             return;
@@ -128,6 +131,12 @@ final class Summary
         $summary = self::text(get_the_ID());
 
         if ($summary === '') {
+            return;
+        }
+
+        if ($plain) {
+            echo '<p class="kk-article-excerpt">' . esc_html($summary) . '</p>';
+
             return;
         }
 

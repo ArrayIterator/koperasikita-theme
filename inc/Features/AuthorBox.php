@@ -215,14 +215,6 @@ final class AuthorBox
             <?php if ($bio !== '') : ?>
                 <p class="kk-author-bio"><?php echo esc_html($bio); ?></p>
             <?php endif; ?>
-            <p class="kk-author-link">
-                <a class="kk-button kk-button-ghost" href="<?php echo esc_url(get_author_posts_url($authorId)); ?>">
-                    <?php
-                    /* translators: %s: Author display name. */
-                    printf(esc_html__('More from %s', 'koperasikita'), esc_html(get_the_author_meta('display_name', $authorId)));
-                    ?>
-                </a>
-            </p>
         </aside>
         <?php
     }

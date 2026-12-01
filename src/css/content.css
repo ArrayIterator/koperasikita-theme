@@ -332,6 +332,15 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	border-left: 3px solid var(--kk-gold);
 }
 
+/* The excerpt under the author box in the header: plain text, no
+ * rule or background, so it reads as the lead under the byline
+ * instead of a second card next to it. */
+.kk-article-excerpt {
+	font-size: 17px;
+	line-height: 1.75;
+	margin: 24px 0;
+}
+
 .kk-article-featured img {
 	width: 100%;
 	border-radius: var(--kk-radius);
@@ -596,9 +605,9 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	background: var(--kk-error, #B3261E);
 }
 
-/* The author box is a centered card: avatar on top, then the name,
- * profession and bio, with the archive link as a button below. The
- * same card renders in every position. */
+/* The author box is a left-aligned byline card: avatar on the
+ * left, then the name with the profession under it, and the bio
+ * below. The same card renders in every position. */
 .kk-author-box {
 	margin-top: 32px;
 	padding: 28px 20px;
@@ -651,12 +660,6 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	color: var(--kk-muted);
 	margin: 16px 0 0;
 	max-width: 560px;
-}
-
-.kk-author-link {
-	margin: 16px 0 0;
-	font-size: 14px;
-	font-weight: 600;
 }
 
 .kk-related {

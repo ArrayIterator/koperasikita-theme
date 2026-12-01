@@ -42,18 +42,20 @@ $font_size = \KoperasiKita\Features\ArticleFontSize::currentSize();
 		?>
 		<?php the_title( '<h1 class="kk-article-title">', '</h1>' ); ?>
 		<?php
-		// The summary below the title: before the meta, and before
-		// the bio when the bio is also below the title.
-		\KoperasiKita\Features\Summary::renderFor( 'below-title' );
-
 		// The author box below the title; the other positions
-		// render further down or in single.php.
+		// render further down or in single.php. It comes first in
+		// the header, with the excerpt under it.
 		\KoperasiKita\Features\AuthorBox::renderFor( (int) get_the_author_meta( 'ID' ), 'below-title' );
+
+		// The summary below the title, under the author box: plain
+		// text, no box, before the meta.
+		\KoperasiKita\Features\Summary::renderFor( 'below-title', true );
 
 		// The summary below the title after the author bio: title,
 		// bio, summary when the bio is also below the title, and
-		// right below the title area when it is not.
-		\KoperasiKita\Features\Summary::renderFor( 'below-title-after-bio' );
+		// right below the title area when it is not. Plain text,
+		// like the below-title summary.
+		\KoperasiKita\Features\Summary::renderFor( 'below-title-after-bio', true );
 		?>
 		<p class="kk-article-meta">
 			<span class="kk-article-author">
