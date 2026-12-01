@@ -70,7 +70,7 @@ if (wpGlobal !== null) {
 				onChange,
 				maxLength,
 				rows: 3,
-				help: wpApi.i18n.__('A short plain-text summary shown on the article. Leave it empty to use the excerpt instead.', 'koperasikita'),
+				help: wpApi.i18n.__('A summary about the article.', 'koperasikita'),
 			}),
 			wpApi.element.createElement(
 				'p',

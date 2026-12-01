@@ -7073,8 +7073,8 @@ msgstr "Judul mandiri untuk area widget mana pun."
 
 #: inc/Features/Summary.php
 
-msgid "A short plain-text summary shown on the article. Leave it empty to use the excerpt instead."
-msgstr "Ringkasan teks polos singkat yang ditampilkan di artikel. Kosongkan untuk memakai kutipan (excerpt)."
+msgid "A summary about the article."
+msgstr "Ringkasan tentang artikel."
 
 #: src/ts/editor-summary.ts
 

@@ -10,8 +10,8 @@
       "%1$d / %2$d characters": [
         "%1$d / %2$d karakter"
       ],
-      "A short plain-text summary shown on the article. Leave it empty to use the excerpt instead.": [
-        "Ringkasan teks polos singkat yang ditampilkan di artikel. Kosongkan untuk memakai kutipan (excerpt)."
+      "A summary about the article.": [
+        "Ringkasan tentang artikel."
       ],
       "Write a summary (optional)": [
         "Tulis ringkasan (opsional)"
