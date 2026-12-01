@@ -38,6 +38,17 @@ final class Ticker
         return min(10, max(1, absint((string) \KK\ThemeMod::get('kk_breaking_count', 5))));
     }
 
+    /* The ticker follows the nav (sticks directly under it) only
+     * while the ticker itself is on, the option is on, and the
+     * header is sticky: with a static header there is no sticky
+     * nav to follow, so the ticker scrolls away as usual. */
+    public static function followsNav(): bool
+    {
+        return Features::isEnabled('ticker')
+            && (bool) \KK\ThemeMod::get('kk_ticker_follow_nav', false)
+            && (bool) \KK\ThemeMod::get('kk_sticky_header', true);
+    }
+
     /**
      * @return array<int, \WP_Post>
      */

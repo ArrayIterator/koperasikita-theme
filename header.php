@@ -106,10 +106,28 @@ if ( \KoperasiKita\Features\Pwa::isButtonPosition( 'above-header' ) ) {
 // and then scrolled away with the header. As a direct child of <body>
 // it sticks to the top of the viewport for the whole page. The ticker
 // moves out with it so the visual order (nav, then ticker) is kept.
+// When the ticker follows the nav, both live in one sticky wrapper
+// so they stick together as a unit: the wrapper sticks, the nav
+// inside it does not double-stick, and the ticker rides directly
+// under it with no hardcoded offset.
+$kk_sticky_head = \KoperasiKita\Features\Ticker::followsNav();
+if ( $kk_sticky_head ) :
+	?>
+	<div class="kk-sticky-head">
+	<?php
+endif;
 get_template_part( 'template-parts/header/site-nav' );
 ?>
 
 <?php get_template_part( 'template-parts/header/ticker' ); ?>
+
+<?php
+if ( $kk_sticky_head ) :
+	?>
+	</div>
+	<?php
+endif;
+?>
 
 <?php
 // Market header index: the strip below the ticker, above the

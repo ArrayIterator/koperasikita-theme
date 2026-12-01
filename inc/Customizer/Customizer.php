@@ -1849,6 +1849,26 @@ final class Customizer
             'input_attrs' => ['min' => 1, 'max' => 10],
         ]);
 
+        /* Follow Top Nav: the ticker sticks to the viewport directly
+         * under the nav while scrolling, instead of scrolling away.
+         * Only shown while the ticker is on and the header is sticky:
+         * with a static header there is no sticky nav to follow. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_ticker_follow_nav',
+            false,
+            [self::class, 'sanitizeBool'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_ticker_follow_nav', [
+            'label' => esc_html__('Follow Top Nav', 'koperasikita'),
+            'description' => esc_html__('Keep the news ticker visible under the navigation bar while scrolling, when the header is sticky.', 'koperasikita'),
+            'section' => 'koperasikita_header',
+            'type' => 'checkbox',
+            'active_callback' => [self::class, 'isTickerFollowNavShown'],
+            'priority' => 32,
+        ]);
+
         self::addSetting(
             $wpCustomize,
             'kk_clock_date_format',
@@ -2910,6 +2930,14 @@ final class Customizer
     public static function isTickerEnabled(): bool
     {
         return (bool) \KK\ThemeMod::get('kk_ticker_enabled', true);
+    }
+
+    /* The Follow Top Nav option only matters while the ticker is on
+     * and the header is sticky: with a static header there is no
+     * sticky nav for the ticker to follow. */
+    public static function isTickerFollowNavShown(): bool
+    {
+        return self::isTickerEnabled() && (bool) \KK\ThemeMod::get('kk_sticky_header', true);
     }
 
     public static function isTopBarEnabled(): bool

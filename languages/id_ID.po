@@ -2500,6 +2500,16 @@ msgstr "Jumlah Judul Ticker"
 
 #: inc/Customizer/Customizer.php
 
+msgid "Follow Top Nav"
+msgstr "Ikuti Navigasi Atas"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Keep the news ticker visible under the navigation bar while scrolling, when the header is sticky."
+msgstr "Biarkan ticker berita tetap terlihat di bawah bilah navigasi saat menggulir, ketika header menempel."
+
+#: inc/Customizer/Customizer.php
+
 msgid "Date Format"
 msgstr "Format Tanggal"
 

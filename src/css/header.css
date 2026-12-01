@@ -385,6 +385,29 @@ body.kk-sticky-off .kk-nav-wrap {
 	position: static;
 }
 
+/* Sticky head: nav + ticker as one sticky unit, only while the
+ * ticker follows the nav. The wrapper sticks to the viewport top
+ * (below the admin bar); the nav inside it is static so it does
+ * not stick twice, and the ticker rides directly under it - no
+ * hardcoded offset, so the mobile and desktop nav heights both
+ * just work. */
+.kk-sticky-head {
+	position: sticky;
+	top: var(--kk-admin-bar-height, 0px);
+	z-index: 40;
+}
+
+.kk-sticky-head .kk-nav-wrap {
+	position: static;
+}
+
+/* While the drawer is open the drawer - trapped inside the head's
+ * z 40 stacking context - must paint above the body-level backdrop
+ * (z 55), so the head is raised to z 60, like the nav wrap alone. */
+html.kk-nav-open .kk-sticky-head {
+	z-index: 60;
+}
+
 /* WordPress admin bar height, by viewport (same as padangkita). */
 body.admin-bar {
 	--kk-admin-bar-height: 32px;
