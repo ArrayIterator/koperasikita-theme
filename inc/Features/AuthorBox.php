@@ -166,11 +166,15 @@ final class AuthorBox
         $jobTitle = self::showJobTitle() ? self::jobTitle($authorId) : '';
         ?>
         <aside class="kk-author-box" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
-            <div class="kk-author-avatar"><?php echo get_avatar($authorId, 80); ?></div>
-            <p class="kk-author-name"><?php echo esc_html(get_the_author_meta('display_name', $authorId)); ?></p>
-            <?php if ($jobTitle !== '') : ?>
-                <p class="kk-author-job-title"><?php echo esc_html($jobTitle); ?></p>
-            <?php endif; ?>
+            <div class="kk-author-head">
+                <div class="kk-author-avatar"><?php echo get_avatar($authorId, 80); ?></div>
+                <p class="kk-author-id">
+                    <span class="kk-author-name"><?php echo esc_html(get_the_author_meta('display_name', $authorId)); ?></span>
+                    <?php if ($jobTitle !== '') : ?>
+                        <span class="kk-author-job-title"><?php echo esc_html($jobTitle); ?></span>
+                    <?php endif; ?>
+                </p>
+            </div>
             <?php if ($bio !== '') : ?>
                 <p class="kk-author-bio"><?php echo esc_html($bio); ?></p>
             <?php endif; ?>

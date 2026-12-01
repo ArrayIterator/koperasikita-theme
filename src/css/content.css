@@ -602,20 +602,34 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 .kk-author-box {
 	margin-top: 32px;
 	padding: 28px 20px;
-	text-align: center;
+	text-align: left;
 	background: var(--kk-surface);
 	border: 1px solid var(--kk-border);
 	border-radius: var(--kk-radius);
 }
 
+.kk-author-head {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+}
+
 .kk-author-avatar {
-	margin-bottom: 12px;
+	flex: 0 0 auto;
 }
 
 .kk-author-avatar img {
+	display: block;
 	width: 80px;
 	height: 80px;
 	border-radius: 50%;
+	object-fit: cover;
+}
+
+.kk-author-id {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
 }
 
 .kk-author-name {
@@ -627,18 +641,22 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 .kk-author-job-title {
 	font-size: 14px;
 	color: var(--kk-muted);
-	margin-top: 2px;
+}
+
+.kk-author-job-title::before {
+	content: "|";
+	margin: 0 8px;
 }
 
 .kk-author-bio {
 	font-size: 14px;
 	color: var(--kk-muted);
-	margin: 8px auto 0;
+	margin: 16px 0 0;
 	max-width: 560px;
 }
 
 .kk-author-link {
-	margin-top: 16px;
+	margin: 16px 0 0;
 	font-size: 14px;
 	font-weight: 600;
 }
