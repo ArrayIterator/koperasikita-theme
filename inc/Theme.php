@@ -33,7 +33,7 @@ use KoperasiKita\Widgets\Blocks;
 
 final class Theme
 {
-    public const VERSION = '1.0.9';
+    public const VERSION = '1.0.10';
 
     public static function boot(): void
     {
