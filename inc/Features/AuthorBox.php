@@ -194,15 +194,19 @@ final class AuthorBox
             return;
         }
 
-        self::render($authorId, $context, $postId);
+        self::render($authorId, $context, $postId, $position);
     }
 
-    public static function render(int $authorId, string $context = 'post', ?int $postId = null): void
+    public static function render(int $authorId, string $context = 'post', ?int $postId = null, string $position = 'below-article'): void
     {
         $bio = self::showBio($context, $postId) ? (string) get_the_author_meta('description', $authorId) : '';
         $jobTitle = self::showJobTitle() ? self::jobTitle($authorId) : '';
+        // The header byline (below the title or the meta) is a
+        // compact byline, so it gets the smaller avatar; the bottom
+        // card keeps the full size.
+        $head = in_array($position, ['below-title', 'below-meta'], true);
         ?>
-        <aside class="kk-author-box" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
+        <aside class="kk-author-box<?php echo $head ? ' kk-author-box--head' : ''; ?>" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
             <div class="kk-author-head">
                 <div class="kk-author-avatar"><?php echo get_avatar($authorId, 80); ?></div>
                 <p class="kk-author-id">

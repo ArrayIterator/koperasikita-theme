@@ -332,13 +332,15 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	border-left: 3px solid var(--kk-gold);
 }
 
-/* The excerpt under the author box in the header: plain text, no
- * rule or background, so it reads as the lead under the byline
- * instead of a second card next to it. */
+/* The excerpt under the author box in the header: plain text with
+ * a gold left rule and no background, so it reads as the lead
+ * under the byline instead of a second card. */
 .kk-article-excerpt {
 	font-size: 17px;
 	line-height: 1.75;
 	margin: 24px 0;
+	padding-left: 16px;
+	border-left: 3px solid var(--kk-gold);
 }
 
 .kk-article-featured img {
@@ -633,6 +635,14 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	height: 80px;
 	border-radius: 50%;
 	object-fit: cover;
+}
+
+/* The header byline (below the title or the meta) uses a smaller
+ * avatar than the bottom card, so the head stays compact next to
+ * the name. */
+.kk-author-box--head .kk-author-avatar img {
+	width: 56px;
+	height: 56px;
 }
 
 .kk-author-id {
