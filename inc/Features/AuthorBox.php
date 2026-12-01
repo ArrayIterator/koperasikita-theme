@@ -20,7 +20,8 @@ namespace KoperasiKita\Features;
  * kk_single_author_box, the position is
  * kk_single_author_box_position, Show profesi is
  * kk_single_show_job_title, and Show Biography is
- * kk_single_show_bio.
+ * kk_single_show_bio. The above-when-summary toggle is
+ * kk_single_author_box_above_when_summary.
  */
 final class AuthorBox
 {
@@ -58,6 +59,29 @@ final class AuthorBox
             : 'below-article';
     }
 
+    /** Whether the box moves to the top when the post has a summary. */
+    public static function isAboveWhenSummary(): bool
+    {
+        return (bool) \KK\ThemeMod::get('kk_single_author_box_above_when_summary', false);
+    }
+
+    /**
+     * Where the box actually sits for this post: when the
+     * above-when-summary toggle is on, a single post with a
+     * Summary or a manual excerpt puts the box below the title,
+     * and one without either keeps it below the article - the
+     * configured position is overridden. Pages and agenda items
+     * always use the configured position.
+     */
+    public static function effectivePosition(int $postId, string $context = 'post'): string
+    {
+        if ($context === 'post' && self::isAboveWhenSummary()) {
+            return Summary::text($postId) !== '' ? 'below-title' : 'below-article';
+        }
+
+        return self::position();
+    }
+
     /** Whether the profession (jabatan) line shows under the name. */
     public static function showJobTitle(): bool
     {
@@ -69,9 +93,12 @@ final class AuthorBox
      * explicit toggle value wins; when the toggle was never set,
      * the bio shows on pages and agenda items, and on posts only
      * when the box sits below the article - at the top of the
-     * article the name and profession alone are enough.
+     * article the name and profession alone are enough. The
+     * position used is the effective one for the post when a post
+     * ID is given, so the bio follows the box when the
+     * above-when-summary toggle moves it.
      */
-    public static function showBio(string $context = 'post'): bool
+    public static function showBio(string $context = 'post', ?int $postId = null): bool
     {
         $value = \KK\ThemeMod::get('kk_single_show_bio', null);
 
@@ -83,7 +110,9 @@ final class AuthorBox
             return true;
         }
 
-        return self::position() === 'below-article';
+        $position = $postId !== null ? self::effectivePosition($postId, $context) : self::position();
+
+        return $position === 'below-article';
     }
 
     /** Whether the box shows on pages. */
@@ -148,21 +177,29 @@ final class AuthorBox
     /**
      * Render the box when it belongs at this position: the master
      * toggle on, this kind of content opted in, this position
-     * selected, and the author has something to show. Otherwise
-     * render nothing.
+     * selected, and the author has something to show. The position
+     * compared is the effective one, so the above-when-summary
+     * toggle moves the box without a second copy rendering.
+     * Otherwise render nothing.
      */
     public static function renderFor(int $authorId, string $position, string $context = 'post'): void
     {
-        if (!self::isEnabledFor($context) || self::position() !== $position || !self::shouldShow($authorId)) {
+        if (!self::isEnabledFor($context) || !self::shouldShow($authorId)) {
             return;
         }
 
-        self::render($authorId, $context);
+        $postId = (int) get_the_ID();
+
+        if (self::effectivePosition($postId, $context) !== $position) {
+            return;
+        }
+
+        self::render($authorId, $context, $postId);
     }
 
-    public static function render(int $authorId, string $context = 'post'): void
+    public static function render(int $authorId, string $context = 'post', ?int $postId = null): void
     {
-        $bio = self::showBio($context) ? (string) get_the_author_meta('description', $authorId) : '';
+        $bio = self::showBio($context, $postId) ? (string) get_the_author_meta('description', $authorId) : '';
         $jobTitle = self::showJobTitle() ? self::jobTitle($authorId) : '';
         ?>
         <aside class="kk-author-box" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
@@ -245,6 +282,7 @@ final class AuthorBox
         $position = self::position();
         $showJobTitle = self::showJobTitle();
         $showBiography = self::showBio();
+        $aboveWhenSummary = self::isAboveWhenSummary();
 
         echo '<section class="kk-setup-card" id="kk-user-settings">';
         echo '<h2 class="kk-setup-card-title">' . esc_html__('User Settings', 'koperasikita') . '</h2>';
@@ -261,6 +299,7 @@ final class AuthorBox
         echo '<option value="below-feature-image"' . selected($position, 'below-feature-image', false) . '>' . esc_html__('Below feature image', 'koperasikita') . '</option>';
         echo '<option value="below-article"' . selected($position, 'below-article', false) . '>' . esc_html__('Below article', 'koperasikita') . '</option>';
         echo '</select></p>';
+        echo '<p><label><input type="checkbox" name="kk_single_author_box_above_when_summary" value="1"' . checked($aboveWhenSummary, true, false) . '> ' . esc_html__('Show Author Above When Have Summary & Bottom When Not', 'koperasikita') . '</label><br><span class="description">' . esc_html__('When on, the author box moves below the title when the post has a Summary or an excerpt, and stays below the article when it has neither.', 'koperasikita') . '</span></p>';
         echo '<p><label><input type="checkbox" name="kk_single_show_job_title" value="1"' . checked($showJobTitle, true, false) . '> ' . esc_html__('Show profesi', 'koperasikita') . '</label></p>';
         echo '<p><label><input type="checkbox" name="kk_single_show_bio" value="1"' . checked($showBiography, true, false) . '> ' . esc_html__('Show Biography', 'koperasikita') . '</label></p>';
         echo '<p><button class="button button-primary" type="submit">' . esc_html__('Save', 'koperasikita') . '</button></p>';
@@ -283,6 +322,9 @@ final class AuthorBox
         $position = isset($_POST['kk_single_author_box_position']) ? sanitize_key((string) wp_unslash($_POST['kk_single_author_box_position'])) : 'below-article';
         $position = in_array($position, ['below-title', 'below-meta', 'below-feature-image', 'below-article'], true) ? $position : 'below-article';
         \KK\ThemeMod::set('kk_single_author_box_position', $position);
+
+        $aboveWhenSummary = isset($_POST['kk_single_author_box_above_when_summary']) && $_POST['kk_single_author_box_above_when_summary'] === '1';
+        \KK\ThemeMod::set('kk_single_author_box_above_when_summary', $aboveWhenSummary);
 
         $showJobTitle = isset($_POST['kk_single_show_job_title']) && $_POST['kk_single_show_job_title'] === '1';
         \KK\ThemeMod::set('kk_single_show_job_title', $showJobTitle);

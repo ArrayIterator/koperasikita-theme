@@ -421,6 +421,18 @@ msgid "Show Author Box on Agenda"
 msgstr "Tampilkan Kotak Penulis di Agenda"
 
 #: inc/Customizer/Customizer.php
+#: inc/Features/AuthorBox.php
+
+msgid "Show Author Above When Have Summary & Bottom When Not"
+msgstr "Tampilkan Penulis di Atas Saat Ada Ringkasan & di Bawah Saat Tidak"
+
+#: inc/Customizer/Customizer.php
+#: inc/Features/AuthorBox.php
+
+msgid "When on, the author box moves below the title when the post has a Summary or an excerpt, and stays below the article when it has neither."
+msgstr "Saat aktif, kotak penulis pindah ke bawah judul bila artikel memiliki Ringkasan atau kutipan, dan tetap di bawah artikel bila tidak ada keduanya."
+
+#: inc/Customizer/Customizer.php
 
 msgid "Show Related News"
 msgstr "Tampilkan Berita Terkait"

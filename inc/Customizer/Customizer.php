@@ -1649,6 +1649,26 @@ final class Customizer
             'active_callback' => [self::class, 'isAuthorBoxEnabled'],
         ]);
 
+        /* Author box above when summary: when on, a single post
+         * with a Summary or a manual excerpt puts the author box
+         * below the title, and one without either keeps it below
+         * the article. Overrides the Author Box Position above.
+         * Only shows while the box itself is on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_single_author_box_above_when_summary',
+            false,
+            [self::class, 'sanitizeBool'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_single_author_box_above_when_summary', [
+            'label' => esc_html__('Show Author Above When Have Summary & Bottom When Not', 'koperasikita'),
+            'description' => esc_html__('When on, the author box moves below the title when the post has a Summary or an excerpt, and stays below the article when it has neither.', 'koperasikita'),
+            'section' => 'koperasikita_single',
+            'type' => 'checkbox',
+            'active_callback' => [self::class, 'isAuthorBoxEnabled'],
+        ]);
+
         /* Summary position: where the standfirst sits on single
          * posts. Only shows while the master toggle in the Advanced
          * settings is on. */
