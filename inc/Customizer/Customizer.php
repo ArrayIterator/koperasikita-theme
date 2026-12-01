@@ -45,8 +45,8 @@ final class Customizer
      * of the page/archive title).
      */
     private const SIZE_SETTINGS = [
-        'kk_title_size' => ['--kk-title-size', 40, 24, 72],
-        'kk_single_title_size' => ['--kk-single-title-size', 32, 24, 72],
+        'kk_title_size' => ['--kk-title-size', 30, 24, 72],
+        'kk_single_title_size' => ['--kk-single-title-size', 30, 24, 72],
         'kk_card_title_size' => ['--kk-card-title-size', 20, 14, 32],
         'kk_excerpt_size' => ['--kk-excerpt-size', 14, 12, 20],
         'kk_list_thumbnail_size' => ['--kk-list-thumb-size', 180, 80, 200],
@@ -155,7 +155,7 @@ final class Customizer
         self::addSetting(
             $wpCustomize,
             'kk_title_size',
-            40,
+            30,
             static fn ($value) => self::clampInt($value, 24, 72),
             'postMessage'
         );
@@ -1597,7 +1597,7 @@ final class Customizer
         self::addSetting(
             $wpCustomize,
             'kk_single_title_size',
-            32,
+            30,
             static fn ($value) => self::clampInt($value, 24, 72),
             'postMessage'
         );

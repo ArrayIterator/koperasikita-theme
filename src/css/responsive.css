@@ -10,10 +10,6 @@
 		--kk-shell-padding: 24px;
 	}
 
-	.kk-hero-title {
-		font-size: 36px;
-	}
-
 	.kk-hero-grid {
 		grid-template-columns: 1fr 1fr;
 	}
@@ -243,10 +239,6 @@
 	.kk-card-grid,
 	.kk-latest-items.kk-layout-grid {
 		grid-template-columns: repeat(3, 1fr);
-	}
-
-	.kk-hero-title {
-		font-size: 42px;
 	}
 }
 

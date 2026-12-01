@@ -205,7 +205,7 @@ html[data-color-scheme="system"] {
 .editor-styles-wrapper .editor-post-title__block .editor-post-title__input,
 .editor-styles-wrapper .wp-block-post-title {
 	font-family: var(--kk-serif);
-	font-size: var(--kk-single-title-size, 32px);
+	font-size: var(--kk-single-title-size, 30px);
 	font-weight: 700;
 	line-height: 1.2;
 	color: var(--kk-ink);
