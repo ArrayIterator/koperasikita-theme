@@ -2888,6 +2888,16 @@ final class Customizer
      * so the header.css rule reads it with a var(--kk-serif)
      * fallback when no font is chosen.
      *
+     * Drawer edge: the mobile drawer (#kk-primary-nav) is a direct
+     * child of .kk-nav-inner, so a plain descendant selector would
+     * also recolour its links and buttons - white text on the
+     * drawer's own light background is invisible. The text colour
+     * is scoped to the bar's own children with
+     * `> :not(.kk-primary-nav)`, so the drawer keeps its ink
+     * colour. The bare `> :not(...)` selector matters: the
+     * hamburger button and sticky logo link are direct children
+     * of .kk-nav-inner.
+     *
      * Dark-mode edge: a non-gold breaking-ribbon variant keeps its
      * own dark background (html[data-color-scheme="dark"]
      * .kk-ticker-label--green etc. beats the `html body` prefix),
@@ -2915,7 +2925,7 @@ final class Customizer
 
         if ($text !== null && $text !== '') {
             $rules .= 'html body .kk-nav-wrap,html body .kk-ticker-label{color:' . $text . ';}';
-            $rules .= '.kk-nav-wrap .kk-nav-inner a,.kk-nav-wrap .kk-nav-inner button,.kk-nav-wrap .kk-nav-inner button svg,.kk-nav-wrap .kk-nav-inner svg{color:' . $text . ';}';
+            $rules .= '.kk-nav-wrap .kk-nav-inner > :not(.kk-primary-nav),.kk-nav-wrap .kk-nav-inner > :not(.kk-primary-nav) a,.kk-nav-wrap .kk-nav-inner > :not(.kk-primary-nav) button,.kk-nav-wrap .kk-nav-inner > :not(.kk-primary-nav) button svg,.kk-nav-wrap .kk-nav-inner > :not(.kk-primary-nav) svg{color:' . $text . ';}';
         }
 
         if ($whiteLogo) {
