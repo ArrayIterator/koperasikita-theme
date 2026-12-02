@@ -93,7 +93,8 @@
 }
 
 .kk-latest-items.kk-layout-newsletter > .kk-card:first-child .kk-card-title {
-	@apply mt-2 text-[clamp(26px,4vw,34px)];
+	@apply mt-2;
+	font-size: var(--kk-title-size);
 }
 
 .kk-latest-items.kk-layout-newsletter > .kk-card:first-child .kk-card-excerpt {
