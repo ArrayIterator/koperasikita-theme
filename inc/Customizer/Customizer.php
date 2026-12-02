@@ -1709,6 +1709,27 @@ final class Customizer
             'active_callback' => [self::class, 'isAuthorBoxEnabled'],
         ]);
 
+        /* Author box style: the bordered card, or a bare byline
+         * with no box chrome. Only shows while the box itself is
+         * on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_single_author_box_style',
+            'no-box',
+            [self::class, 'sanitizeAuthorBoxStyle'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_single_author_box_style', [
+            'label' => esc_html__('Author Box Style', 'koperasikita'),
+            'section' => 'koperasikita_single',
+            'type' => 'select',
+            'choices' => [
+                'no-box' => esc_html__('No box', 'koperasikita'),
+                'box' => esc_html__('Box', 'koperasikita'),
+            ],
+            'active_callback' => [self::class, 'isAuthorBoxEnabled'],
+        ]);
+
         /* Author box above when summary: when on, a single post
          * with a Summary or a manual excerpt puts the author box
          * below the title, and one without either keeps it below
@@ -3375,6 +3396,11 @@ final class Customizer
     public static function sanitizeAuthorBoxPosition(mixed $value): string
     {
         return in_array($value, ['below-title', 'below-meta', 'below-feature-image', 'below-article'], true) ? (string) $value : 'below-article';
+    }
+
+    public static function sanitizeAuthorBoxStyle(mixed $value): string
+    {
+        return in_array($value, ['box', 'no-box'], true) ? (string) $value : 'no-box';
     }
 
     public static function sanitizeSummaryPosition(mixed $value): string
