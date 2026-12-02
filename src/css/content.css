@@ -643,6 +643,14 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	border-radius: 0;
 }
 
+/* The head byline keeps a touch of breathing room so the avatar
+ * does not sit flush against the title above it. */
+.kk-author-box.kk-author-box--no-box.kk-author-box--head {
+	padding: .5rem;
+	background: none;
+	border: none;
+}
+
 .kk-author-head {
 	display: flex;
 	gap: 16px;
