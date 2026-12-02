@@ -46,6 +46,10 @@
 	--kk-title-size: 30px;
 	--kk-single-title-size: 30px;
 	--kk-card-title-size: 20px;
+	--kk-lead-card-title-size: 20px;
+	--kk-highlight-title-size: 16px;
+	--kk-list-title-size: 20px;
+	--kk-category-block-title-size: 26px;
 	--kk-excerpt-size: 14px;
 	/* Title / excerpt line clamps (Customizer -> Appearance &
 	 * Accessibility). Unitless line counts; the -webkit-line-clamp

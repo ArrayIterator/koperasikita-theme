@@ -256,6 +256,10 @@ body.kk-variant-compact {
 	--kk-title-size: 32px;
 	--kk-single-title-size: 32px;
 	--kk-card-title-size: 17px;
+	--kk-lead-card-title-size: 17px;
+	--kk-highlight-title-size: 14px;
+	--kk-list-title-size: 17px;
+	--kk-category-block-title-size: 20px;
 	--kk-excerpt-size: 13px;
 	line-height: 1.45;
 }
@@ -481,6 +485,10 @@ body.kk-variant-bold {
 	--kk-title-size: 48px;
 	--kk-single-title-size: 48px;
 	--kk-card-title-size: 24px;
+	--kk-lead-card-title-size: 24px;
+	--kk-highlight-title-size: 20px;
+	--kk-list-title-size: 24px;
+	--kk-category-block-title-size: 32px;
 	--kk-excerpt-size: 15px;
 }
 

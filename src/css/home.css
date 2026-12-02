@@ -248,7 +248,7 @@
 }
 
 .kk-hero-side-title {
-	font-size: 1rem;
+	font-size: var(--kk-lead-card-title-size);
 	line-height: 1.35;
 	margin: 4px 0;
 	display: -webkit-box;

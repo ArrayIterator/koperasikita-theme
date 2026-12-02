@@ -209,13 +209,33 @@ msgstr "Arial"
 
 #: inc/Customizer/Customizer.php
 
-msgid "Post Title Size"
-msgstr "Ukuran Judul Artikel"
+msgid "Featured / Lead Hero Title Size"
+msgstr "Ukuran Judul Hero / Lead Unggulan"
 
 #: inc/Customizer/Customizer.php
 
-msgid "Card Title Size"
-msgstr "Ukuran Judul Kartu"
+msgid "Lead Cards Title Size"
+msgstr "Ukuran Judul Kartu Lead"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Highlight Title Size"
+msgstr "Ukuran Judul Sorotan"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Articles Mode List Title Size"
+msgstr "Ukuran Judul Artikel Mode Daftar"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Articles Mode Card Title Size"
+msgstr "Ukuran Judul Artikel Mode Kartu"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Category Blocks Title Size"
+msgstr "Ukuran Judul Blok Kategori"
 
 #: inc/Customizer/Customizer.php
 

@@ -103,6 +103,26 @@
 	overflow: hidden;
 }
 
+/* Scoped card-title sizes: each context reads its own variable, so
+ * changing one never moves the others. The split is by container:
+ * the hero grid is the lead cards (#2), a list container is list
+ * mode (#4), and the base rule below is card/grid mode (#5)
+ * everywhere else - the scoped rules beat the base by specificity,
+ * never by load order. Article titles inside a category block
+ * follow #4/#5 by context, not #6: #6 is the category-block
+ * heading (.kk-category-block .kk-section-title, home-sections.css). */
+.kk-hero-grid .kk-card-title {
+	font-size: var(--kk-lead-card-title-size);
+}
+
+.kk-highlights .kk-card-title {
+	font-size: var(--kk-highlight-title-size);
+}
+
+.kk-layout-list .kk-card-title {
+	font-size: var(--kk-list-title-size);
+}
+
 .kk-card-title a {
 	color: var(--kk-ink);
 }

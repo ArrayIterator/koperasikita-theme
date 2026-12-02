@@ -13,6 +13,15 @@
 	gap: 0.85rem;
 }
 
+/* Category-block headings are the category names, sized by the
+ * Category Blocks Title Size setting - scoped to .kk-category-block
+ * so the other section headings (latest news, highlights) keep the
+ * 26px base size. The article titles inside a block are
+ * .kk-card-title and follow the list/card settings by context. */
+.kk-category-block .kk-section-title {
+	font-size: var(--kk-category-block-title-size);
+}
+
 /* List rows are flat, not cards: no background and no shadow - the
  * rows are separated by a thin divider, not by boxes. The gap is
  * small (12px) because the divider does the separating. Applies to
@@ -423,10 +432,20 @@
 	padding-top: 0;
 }
 
+/* Homepage card titles are 22px, not the 20px :root default - the
+ * shot's Didone-style regular weight. The size lives on the
+ * variables, not on a fixed font-size, so the Typography settings
+ * drive it: a saved value is printed under .kk-shell.kk-home by
+ * outputTypographySizeOverrides and beats this default. */
+.kk-home {
+	--kk-lead-card-title-size: 22px;
+	--kk-list-title-size: 22px;
+	--kk-card-title-size: 22px;
+}
+
 /* Headlines medium, not bold - the shot's Didone-style regular weight. */
 .kk-home .kk-card-title {
 	font-weight: 500;
-	font-size: 22px;
 }
 
 /* Home card excerpts clamp to 2 like every other card/list excerpt. */
@@ -680,7 +699,7 @@
 }
 
 .kk-highlight-row-title {
-	font-size: 1rem;
+	font-size: var(--kk-highlight-title-size);
 	font-weight: 600;
 	line-height: 1.35;
 	margin: 0 0 0.25rem;

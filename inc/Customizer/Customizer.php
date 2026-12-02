@@ -47,7 +47,11 @@ final class Customizer
     private const SIZE_SETTINGS = [
         'kk_title_size' => ['--kk-title-size', 30, 24, 72],
         'kk_single_title_size' => ['--kk-single-title-size', 30, 24, 72],
+        'kk_lead_card_title_size' => ['--kk-lead-card-title-size', 20, 14, 32],
+        'kk_highlight_title_size' => ['--kk-highlight-title-size', 16, 14, 32],
+        'kk_list_title_size' => ['--kk-list-title-size', 20, 14, 32],
         'kk_card_title_size' => ['--kk-card-title-size', 20, 14, 32],
+        'kk_category_block_title_size' => ['--kk-category-block-title-size', 26, 14, 32],
         'kk_excerpt_size' => ['--kk-excerpt-size', 14, 12, 20],
         'kk_list_thumbnail_size' => ['--kk-list-thumb-size', 180, 80, 200],
         'kk_mobile_menu_icon_size' => ['--kk-mobile-menu-icon-size', 18, 16, 32],
@@ -160,10 +164,52 @@ final class Customizer
             'postMessage'
         );
         $wpCustomize->add_control('kk_title_size', [
-            'label' => esc_html__('Post Title Size', 'koperasikita'),
+            'label' => esc_html__('Featured / Lead Hero Title Size', 'koperasikita'),
             'section' => 'koperasikita_typography',
             'type' => 'number',
             'input_attrs' => ['min' => 24, 'max' => 72],
+        ]);
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_lead_card_title_size',
+            20,
+            static fn ($value) => self::clampInt($value, 14, 32),
+            'postMessage'
+        );
+        $wpCustomize->add_control('kk_lead_card_title_size', [
+            'label' => esc_html__('Lead Cards Title Size', 'koperasikita'),
+            'section' => 'koperasikita_typography',
+            'type' => 'number',
+            'input_attrs' => ['min' => 14, 'max' => 32],
+        ]);
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_highlight_title_size',
+            16,
+            static fn ($value) => self::clampInt($value, 14, 32),
+            'postMessage'
+        );
+        $wpCustomize->add_control('kk_highlight_title_size', [
+            'label' => esc_html__('Highlight Title Size', 'koperasikita'),
+            'section' => 'koperasikita_typography',
+            'type' => 'number',
+            'input_attrs' => ['min' => 14, 'max' => 32],
+        ]);
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_list_title_size',
+            20,
+            static fn ($value) => self::clampInt($value, 14, 32),
+            'postMessage'
+        );
+        $wpCustomize->add_control('kk_list_title_size', [
+            'label' => esc_html__('Articles Mode List Title Size', 'koperasikita'),
+            'section' => 'koperasikita_typography',
+            'type' => 'number',
+            'input_attrs' => ['min' => 14, 'max' => 32],
         ]);
 
         self::addSetting(
@@ -174,7 +220,21 @@ final class Customizer
             'postMessage'
         );
         $wpCustomize->add_control('kk_card_title_size', [
-            'label' => esc_html__('Card Title Size', 'koperasikita'),
+            'label' => esc_html__('Articles Mode Card Title Size', 'koperasikita'),
+            'section' => 'koperasikita_typography',
+            'type' => 'number',
+            'input_attrs' => ['min' => 14, 'max' => 32],
+        ]);
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_category_block_title_size',
+            26,
+            static fn ($value) => self::clampInt($value, 14, 32),
+            'postMessage'
+        );
+        $wpCustomize->add_control('kk_category_block_title_size', [
+            'label' => esc_html__('Category Blocks Title Size', 'koperasikita'),
             'section' => 'koperasikita_typography',
             'type' => 'number',
             'input_attrs' => ['min' => 14, 'max' => 32],
@@ -2608,6 +2668,12 @@ final class Customizer
         }
 
         $css = ':root{' . $declarations . '}';
+
+        // The homepage sets its own card-title defaults under .kk-home
+        // (22px, not the 20px :root default), so a saved value must be
+        // repeated there too - .kk-shell.kk-home beats the plain
+        // .kk-home default in both combined and split CSS modes.
+        $css .= '.kk-shell.kk-home{' . $declarations . '}';
 
         // 'classic' is the default look and defines no size overrides in
         // variants.css, so it needs no scoped rule.
