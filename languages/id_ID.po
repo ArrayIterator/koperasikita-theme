@@ -7468,3 +7468,28 @@ msgstr "Ukuran Teks Navbar Mobile (px)"
 
 msgid "12 to 24 px."
 msgstr "12 sampai 24 px."
+
+#: inc/Customizer/Customizer.php
+
+msgid "Mobile Navbar Text Font"
+msgstr "Font Teks Navbar Mobile"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Default (Headings Font)"
+msgstr "Default (Font Judul)"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Mobile Navbar Background"
+msgstr "Latar Navbar Mobile"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Mobile Navbar Text Color"
+msgstr "Warna Teks Navbar Mobile"
+
+#: inc/Customizer/Customizer.php
+
+msgid "White Logo"
+msgstr "Logo Putih"

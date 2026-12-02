@@ -299,6 +299,27 @@ final class Fonts
     }
 
     /**
+     * The mobile navbar text font id: '' means "follow the headings
+     * font" (the text keeps var(--kk-serif)), anything else must be
+     * a headings-catalogue id. Invalid values fall back to ''.
+     */
+    public static function sanitizeNavTextFont(mixed $value): string
+    {
+        return self::sanitizeChoice($value, 'headings', '');
+    }
+
+    /**
+     * CSS font-family value for the mobile navbar text font, or ''
+     * when none is chosen (the text keeps var(--kk-serif)).
+     */
+    public static function navTextStack(): string
+    {
+        $id = self::sanitizeNavTextFont(\KK\ThemeMod::get('kk_mobile_sticky_logo_text_font', ''));
+
+        return $id === '' ? '' : self::stackFor('headings', $id);
+    }
+
+    /**
      * CSS font-family value for the currently selected body font.
      * A Google font is named only when its files are downloaded and
      * ready; otherwise the honest system fallback is returned.
@@ -390,8 +411,8 @@ final class Fonts
     {
         $selected = [];
 
-        foreach ([self::sanitizeBody(\KK\ThemeMod::get('kk_font_body', 'system')), self::sanitizeHeadings(\KK\ThemeMod::get('kk_font_headings', 'system-serif'))] as $id) {
-            if (self::isGoogle($id) && !in_array($id, $selected, true)) {
+        foreach ([self::sanitizeBody(\KK\ThemeMod::get('kk_font_body', 'system')), self::sanitizeHeadings(\KK\ThemeMod::get('kk_font_headings', 'system-serif')), self::sanitizeNavTextFont(\KK\ThemeMod::get('kk_mobile_sticky_logo_text_font', ''))] as $id) {
+            if ($id !== '' && self::isGoogle($id) && !in_array($id, $selected, true)) {
                 $selected[] = $id;
             }
         }

@@ -1684,6 +1684,74 @@ final class Customizer
             'active_callback' => [self::class, 'isMobileStickyLogoShown'],
         ]);
 
+        /* Mobile Navbar Text Font: which font the sticky-bar text
+         * uses. Empty means it keeps the headings font
+         * (var(--kk-serif)); any other choice applies that font's
+         * stack. Google choices load through the Fonts mechanism,
+         * like the body and headings fonts. Only shows while the
+         * sticky logo is on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_sticky_logo_text_font',
+            '',
+            [Fonts::class, 'sanitizeNavTextFont'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_sticky_logo_text_font', [
+            'label' => esc_html__('Mobile Navbar Text Font', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'type' => 'select',
+            'choices' => ['' => esc_html__('Default (Headings Font)', 'koperasikita')] + Fonts::choices('headings'),
+            'active_callback' => [self::class, 'isMobileStickyLogoShown'],
+        ]);
+
+        /* Mobile Navbar Colours: background and text colour for the
+         * sticky bar on phones, plus a white-logo switch that turns
+         * the light sticky logo white (for dark bar colours). Empty
+         * means no override, so the bar keeps the theme defaults.
+         * The colours print inside the 900px media query (see
+         * outputMobileNavOverrides), so the desktop nav is
+         * untouched. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_nav_bg_color',
+            '',
+            [self::class, 'sanitizeColor'],
+            'refresh'
+        );
+        $wpCustomize->add_control(new WP_Customize_Color_Control($wpCustomize, 'kk_mobile_nav_bg_color', [
+            'label' => esc_html__('Mobile Navbar Background', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'settings' => 'kk_mobile_nav_bg_color',
+        ]));
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_nav_text_color',
+            '',
+            [self::class, 'sanitizeColor'],
+            'refresh'
+        );
+        $wpCustomize->add_control(new WP_Customize_Color_Control($wpCustomize, 'kk_mobile_nav_text_color', [
+            'label' => esc_html__('Mobile Navbar Text Color', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'settings' => 'kk_mobile_nav_text_color',
+        ]));
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_nav_white_logo',
+            false,
+            [self::class, 'sanitizeBool'],
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_nav_white_logo', [
+            'label' => esc_html__('White Logo', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'type' => 'checkbox',
+            'active_callback' => [self::class, 'isMobileStickyLogoShown'],
+        ]);
+
         /* Article List Thumbnail Size: the thumbnail column width
          * in article list rows (Latest News list, Category Block
          * list and List (Columns), archive and blog lists).
@@ -2805,6 +2873,64 @@ final class Customizer
         }
 
         wp_add_inline_style('kk-app', '@media (max-width: 767px){body{font-size:' . $size . 'px}}');
+    }
+
+    /**
+     * Print the saved mobile navbar colours, white logo and text
+     * font onto the live site. Nothing is printed when everything
+     * is at its default (empty colours, white logo off, no font) -
+     * the bar keeps the theme defaults. The colour rules are scoped
+     * to phones (max-width 900px, the navbar breakpoint) and use
+     * the `html body` prefix so they beat the theme's own rules;
+     * the background rule covers the bar and the ticker label, the
+     * text colour covers the bar, the ticker label and every link,
+     * button and icon inside the bar. The font is a :root variable
+     * so the header.css rule reads it with a var(--kk-serif)
+     * fallback when no font is chosen.
+     *
+     * Dark-mode edge: a non-gold breaking-ribbon variant keeps its
+     * own dark background (html[data-color-scheme="dark"]
+     * .kk-ticker-label--green etc. beats the `html body` prefix),
+     * so a custom background only recolours the ribbon in light
+     * mode when another ribbon style is picked.
+     */
+    public static function outputMobileNavOverrides(): void
+    {
+        $bg = sanitize_hex_color((string) \KK\ThemeMod::get('kk_mobile_nav_bg_color', ''));
+        $text = sanitize_hex_color((string) \KK\ThemeMod::get('kk_mobile_nav_text_color', ''));
+        $whiteLogo = (bool) \KK\ThemeMod::get('kk_mobile_nav_white_logo', false);
+        $font = Fonts::navTextStack();
+
+        $css = '';
+
+        if ($font !== '') {
+            $css .= ':root{--kk-nav-logo-text-font:' . $font . ';}';
+        }
+
+        $rules = '';
+
+        if ($bg !== null && $bg !== '') {
+            $rules .= 'html body .kk-nav-wrap,html body .kk-ticker-label{background-color:' . $bg . ';}';
+        }
+
+        if ($text !== null && $text !== '') {
+            $rules .= 'html body .kk-nav-wrap,html body .kk-ticker-label{color:' . $text . ';}';
+            $rules .= '.kk-nav-wrap .kk-nav-inner a,.kk-nav-wrap .kk-nav-inner button,.kk-nav-wrap .kk-nav-inner button svg,.kk-nav-wrap .kk-nav-inner svg{color:' . $text . ';}';
+        }
+
+        if ($whiteLogo) {
+            $rules .= 'html body .kk-sticky-logo-img.kk-logo--light{filter:brightness(0) invert(1);}';
+        }
+
+        if ($rules !== '') {
+            $css .= '@media (max-width: 900px){' . $rules . '}';
+        }
+
+        if ($css === '') {
+            return;
+        }
+
+        wp_add_inline_style('kk-app', $css);
     }
 
     /**
