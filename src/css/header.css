@@ -1161,29 +1161,14 @@ html.kk-nav-open .kk-primary-nav {
 	display: none;
 }
 
-/* Narrow phones: the label plus three 36px controls leave the headline
- * almost no room (about 60px at 320px - a few characters). The ticker
- * auto-advances anyway, so the prev/next buttons go; the pause toggle
- * stays for accessibility. The headline wraps to five lines so a long
- * headline reads in full instead of truncating to a stub: the longest
- * live headlines need four lines at 360px and five at 320px, so three
- * lines still cut them. Five lines keep the bar compact enough
- * (about 130px tall) with the label and pause button visible, and the
- * bar stays inside the viewport. */
+/* Narrow phones: the label plus the pause toggle leave the headline
+ * little room, but the ticker stays a single line with an ellipsis on
+ * every width (user decision 2026-12-02). The ticker auto-advances
+ * anyway, so the prev/next buttons go; the pause toggle stays for
+ * accessibility. */
 @media (max-width: 480px) {
 	.kk-ticker-prev,
 	.kk-ticker-next {
 		display: none;
-	}
-
-	.kk-ticker-list {
-		height: 7.5em;
-	}
-
-	.kk-ticker-item {
-		white-space: normal;
-		display: -webkit-box;
-		-webkit-line-clamp: 5;
-		-webkit-box-orient: vertical;
 	}
 }
