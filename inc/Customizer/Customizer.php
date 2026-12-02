@@ -57,6 +57,7 @@ final class Customizer
         'kk_mobile_menu_icon_size' => ['--kk-mobile-menu-icon-size', 18, 16, 32],
         'kk_mobile_menu_title_size' => ['--kk-mobile-menu-title-size', 11, 10, 16],
         'kk_mobile_sticky_logo_text_spacing' => ['--kk-nav-logo-text-spacing', 8, 0, 32],
+        'kk_mobile_sticky_logo_text_size' => ['--kk-nav-logo-text-size', 17, 12, 24],
     ];
 
     /**
@@ -1664,6 +1665,22 @@ final class Customizer
             'section' => 'koperasikita_mobile_menu',
             'type' => 'number',
             'input_attrs' => ['min' => 0, 'max' => 32, 'step' => 1],
+            'active_callback' => [self::class, 'isMobileStickyLogoShown'],
+        ]);
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_sticky_logo_text_size',
+            17,
+            static fn ($value) => self::clampInt($value, 12, 24),
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_sticky_logo_text_size', [
+            'label' => esc_html__('Mobile Navbar Text Size (px)', 'koperasikita'),
+            'description' => esc_html__('12 to 24 px.', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'type' => 'number',
+            'input_attrs' => ['min' => 12, 'max' => 24, 'step' => 1],
             'active_callback' => [self::class, 'isMobileStickyLogoShown'],
         ]);
 

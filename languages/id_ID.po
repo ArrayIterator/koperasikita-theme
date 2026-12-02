@@ -7458,3 +7458,13 @@ msgstr "Jarak Teks Navbar Mobile (px)"
 
 msgid "0 to 32 px."
 msgstr "0 sampai 32 px."
+
+#: inc/Customizer/Customizer.php
+
+msgid "Mobile Navbar Text Size (px)"
+msgstr "Ukuran Teks Navbar Mobile (px)"
+
+#: inc/Customizer/Customizer.php
+
+msgid "12 to 24 px."
+msgstr "12 sampai 24 px."
