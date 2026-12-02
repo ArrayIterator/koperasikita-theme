@@ -52,6 +52,12 @@
 		if ((bool) \KK\ThemeMod::get('kk_mobile_sticky_logo_show', true)) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaping in Logo::mobileStickyLogo.
 			echo \KoperasiKita\Features\Logo::mobileStickyLogo();
+			// Optional text next to the logo (Customizer -> Mobile
+			// Menu). Empty means no text, so the bar is unchanged.
+			$sticky_logo_text = trim((string) \KK\ThemeMod::get('kk_mobile_sticky_logo_text', ''));
+			if ('' !== $sticky_logo_text) {
+				echo '<span class="kk-nav-logo-text">' . esc_html($sticky_logo_text) . '</span>';
+			}
 		}
 		?>
 

@@ -109,11 +109,37 @@ html.kk-clock-off #kk-clock {
 	object-fit: contain;
 }
 
+/* Optional text next to the sticky-bar logo (mobile only): the
+ * heading serif, bold, sized for the 64px mobile bar. Hidden by
+ * default like the logo. The padding on both sides comes from
+ * --kk-nav-logo-text-spacing (Customizer -> Mobile Menu, 0-32px,
+ * default 8px). display: block (not inline-flex) so the ellipsis
+ * truncates the text itself; min-width: 0 lets it shrink instead
+ * of pushing the search / colour-scheme icons out of the bar. */
+.kk-nav-logo-text {
+	display: none;
+}
+
 @media (max-width: 899px) {
 	.kk-sticky-logo {
 		display: inline-flex;
 		align-items: center;
 		flex: 0 0 auto;
+	}
+
+	.kk-nav-logo-text {
+		display: block;
+		flex: 0 1 auto;
+		min-width: 0;
+		padding-left: var(--kk-nav-logo-text-spacing, 8px);
+		padding-right: var(--kk-nav-logo-text-spacing, 8px);
+		font-family: var(--kk-serif);
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 }
 
