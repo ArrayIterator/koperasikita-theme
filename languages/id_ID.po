@@ -7433,3 +7433,13 @@ msgstr "Setelah artikel"
 
 msgid "Summary Position"
 msgstr "Posisi Ringkasan"
+
+#: inc/Customizer/Customizer.php
+
+msgid "Author Box Style"
+msgstr "Gaya Kotak Penulis"
+
+#: inc/Customizer/Customizer.php
+
+msgid "No box"
+msgstr "Tanpa kotak"

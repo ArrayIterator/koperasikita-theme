@@ -633,6 +633,16 @@ html.kk-agenda-off body.single-agenda .kk-agenda-single {
 	border-radius: var(--kk-radius);
 }
 
+/* The no-box style drops the card chrome entirely: no
+ * background, border, radius or padding, just the byline on the
+ * page background. The inner layout is untouched. */
+.kk-author-box.kk-author-box--no-box {
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+}
+
 .kk-author-head {
 	display: flex;
 	gap: 16px;

@@ -66,6 +66,18 @@ final class AuthorBox
     }
 
     /**
+     * How the box looks: box (the bordered card) or no-box (a bare
+     * byline on the page background, no card chrome). Anything else
+     * falls back to no-box.
+     */
+    public static function style(): string
+    {
+        $style = (string) \KK\ThemeMod::get('kk_single_author_box_style', 'no-box');
+
+        return in_array($style, ['box', 'no-box'], true) ? $style : 'no-box';
+    }
+
+    /**
      * Where the box actually sits for this post: when the
      * above-when-summary toggle is on, a single post with a
      * Summary or a manual excerpt puts the box below the title,
@@ -205,8 +217,9 @@ final class AuthorBox
         // compact byline, so it gets the smaller avatar; the bottom
         // card keeps the full size.
         $head = in_array($position, ['below-title', 'below-meta'], true);
+        $noBox = self::style() === 'no-box';
         ?>
-        <aside class="kk-author-box<?php echo $head ? ' kk-author-box--head' : ''; ?>" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
+        <aside class="kk-author-box<?php echo $head ? ' kk-author-box--head' : ''; ?><?php echo $noBox ? ' kk-author-box--no-box' : ''; ?>" aria-label="<?php esc_attr_e('About the author', 'koperasikita'); ?>">
             <div class="kk-author-head">
                 <div class="kk-author-avatar"><?php echo get_avatar($authorId, 80); ?></div>
                 <p class="kk-author-id">
