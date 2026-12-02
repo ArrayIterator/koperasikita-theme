@@ -56,6 +56,7 @@ final class Customizer
         'kk_list_thumbnail_size' => ['--kk-list-thumb-size', 180, 80, 200],
         'kk_mobile_menu_icon_size' => ['--kk-mobile-menu-icon-size', 18, 16, 32],
         'kk_mobile_menu_title_size' => ['--kk-mobile-menu-title-size', 11, 10, 16],
+        'kk_mobile_sticky_logo_text_spacing' => ['--kk-nav-logo-text-spacing', 8, 0, 32],
     ];
 
     /**
@@ -1628,6 +1629,43 @@ final class Customizer
             'mime_type' => 'image',
             'active_callback' => [self::class, 'isMobileStickyLogoShown'],
         ]));
+
+        /* Mobile Navbar Text: optional text next to the logo in the
+         * sticky bar on mobile (e.g. the site name). Empty means no
+         * text, so the bar looks exactly as before. The spacing is
+         * the horizontal padding on both sides of the text - the gap
+         * from the logo on the left, and the space before the search
+         * / colour-scheme icons on the right. Both only show while
+         * the sticky logo is on. */
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_sticky_logo_text',
+            '',
+            'sanitize_text_field',
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_sticky_logo_text', [
+            'label' => esc_html__('Mobile Navbar Text', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'type' => 'text',
+            'active_callback' => [self::class, 'isMobileStickyLogoShown'],
+        ]);
+
+        self::addSetting(
+            $wpCustomize,
+            'kk_mobile_sticky_logo_text_spacing',
+            8,
+            static fn ($value) => self::clampInt($value, 0, 32),
+            'refresh'
+        );
+        $wpCustomize->add_control('kk_mobile_sticky_logo_text_spacing', [
+            'label' => esc_html__('Mobile Navbar Text Spacing (px)', 'koperasikita'),
+            'description' => esc_html__('0 to 32 px.', 'koperasikita'),
+            'section' => 'koperasikita_mobile_menu',
+            'type' => 'number',
+            'input_attrs' => ['min' => 0, 'max' => 32, 'step' => 1],
+            'active_callback' => [self::class, 'isMobileStickyLogoShown'],
+        ]);
 
         /* Article List Thumbnail Size: the thumbnail column width
          * in article list rows (Latest News list, Category Block

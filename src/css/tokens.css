@@ -61,6 +61,11 @@
 	 * title sizes. Defaults match the bar as shipped. */
 	--kk-mobile-menu-icon-size: 18px;
 	--kk-mobile-menu-title-size: 11px;
+	/* Mobile navbar text (Customizer -> Mobile Menu): the
+	 * horizontal padding on both sides of the text next to the
+	 * sticky-bar logo. Printed by the size overrides when the
+	 * saved value differs from this default. */
+	--kk-nav-logo-text-spacing: 8px;
 	/* Featured rows use a smaller thumb than List rows (their own
 	 * size, not the List setting). */
 	--kk-featured-thumb-size: 120px;
