@@ -21,6 +21,9 @@ use WP_Widget;
  */
 final class GoldWidget extends WP_Widget
 {
+    /** Browser cache lifetime for the widget's prices, in minutes. */
+    public const CACHE_TTL_MINUTES = 180;
+
     private const DEFAULT_STYLE = 'vertical-carousel';
     private const DEFAULT_COLOR_STYLE = 'auto';
     private const DEFAULT_AUTOPLAY = true;

@@ -52,7 +52,7 @@ if ($colorStyle === 'dark') {
     $classes .= ' kk-gold-slider--light';
 }
 ?>
-<div class="<?php echo esc_attr($classes); ?><?php echo $single ? ' is-single' : ''; ?>" data-kk-gold-slider data-style="<?php echo esc_attr($style); ?>" data-items-per-view="<?php echo esc_attr((string) $itemsPerView); ?>" data-interval="<?php echo esc_attr((string) ($interval * 1000)); ?>" data-autoplay="<?php echo $autoplay ? '1' : '0'; ?>" data-kk-market-prices data-kk-market="gold" data-kk-provider="per-brand">
+<div class="<?php echo esc_attr($classes); ?><?php echo $single ? ' is-single' : ''; ?>" data-kk-gold-slider data-style="<?php echo esc_attr($style); ?>" data-items-per-view="<?php echo esc_attr((string) $itemsPerView); ?>" data-interval="<?php echo esc_attr((string) ($interval * 1000)); ?>" data-autoplay="<?php echo $autoplay ? '1' : '0'; ?>" data-kk-market-prices data-kk-market="gold" data-kk-provider="per-brand" data-kk-cache-ttl-minutes="<?php echo esc_attr((string) \KoperasiKita\Widgets\GoldWidget::CACHE_TTL_MINUTES); ?>">
 	<?php /* Live refresh (gold-markets.ts): the container carries the markets hooks so the browser refreshes the prices in the background. No data-kk-client-api on purpose - the refresh goes through the backend endpoint, which warms the server transient on a cold cache; a direct client call would leave the transient cold and the next first paint stale. */ ?>
 	<div class="kk-widget-scroll">
 		<ul class="kk-gold-slides">

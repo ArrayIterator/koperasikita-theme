@@ -338,6 +338,37 @@ abstract class AbstractLiveProvider implements MarketPriceProvider
     }
 
     /**
+     * Stored prices for the market that are still fresh: a set
+     * transient always counts (it was fetched inside its 15-minute
+     * TTL, so it holds the latest available data even when the
+     * price itself last changed hours ago), while a last-good
+     * value counts only when its newest entry is inside the
+     * auto-sync freshness window. Returns [] when nothing fresh
+     * is stored - the caller falls through to the next source or
+     * a live fetch instead of serving a stale value.
+     *
+     * @return array<string, MarketPrice>
+     */
+    public function freshStoredPrices(string $market): array
+    {
+        if (!$this->supports($market)) {
+            return [];
+        }
+
+        $cached = get_transient($this->transientKey());
+        if (is_array($cached) && $cached !== []) {
+            return $this->toMarketPrices($market, $cached);
+        }
+
+        $last = get_option($this->lastGoodOption());
+        if (is_array($last) && $last !== [] && $this->storedIsFresh($last)) {
+            return $this->toMarketPrices($market, $last);
+        }
+
+        return [];
+    }
+
+    /**
      * Turn a fetched symbol map into MarketPrice objects, keeping
      * only symbols the market actually defines and rows that carry
      * a positive price.

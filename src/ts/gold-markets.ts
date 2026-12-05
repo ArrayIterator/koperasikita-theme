@@ -557,8 +557,9 @@ function liveCacheKey(market: string): string {
 /**
  * A container's cache lifetime in milliseconds, from its
  * data-kk-cache-ttl-minutes attribute (the header strip sets 30,
- * the widgets leave it unset and keep the 15-minute default).
- * Out-of-range or unreadable values fall back to the default.
+ * the gold widget sets 180, other widgets leave it unset and keep
+ * the 15-minute default). Out-of-range or unreadable values fall
+ * back to the default.
  */
 function containerTtlMs(container: HTMLElement): number {
 	const parsed = Number(container.dataset.kkCacheTtlMinutes ?? '');

@@ -565,7 +565,7 @@ final class Markets
      *
      * Gold keeps its existing behaviour (see goldPrices()):
      * stored first per brand, with the live fetch as the last
-     * resort only when a brand has nothing stored anywhere.
+     * resort only when a brand has nothing fresh stored anywhere.
      *
      * @return array<string, MarketPrice>
      */
@@ -676,6 +676,53 @@ final class Markets
     }
 
     /**
+     * In-request cache of one provider's fresh stored gold prices:
+     * the transient or a last-good value inside the auto-sync
+     * window, never an upstream fetch.
+     *
+     * @var array<string, array<string, MarketPrice>|null>
+     */
+    private static array $goldProviderFreshStoredPrices = [];
+
+    /** One provider's fresh stored gold prices, read at most once per request. */
+    private static function goldProviderFreshStoredPrices(string $providerId): array
+    {
+        if (!isset(self::$goldProviderFreshStoredPrices[$providerId])) {
+            $providers = self::providers();
+            $provider = $providers[$providerId] ?? null;
+            if ($provider instanceof AbstractLiveProvider && $provider->supports('gold')) {
+                self::$goldProviderFreshStoredPrices[$providerId] = $provider->freshStoredPrices('gold');
+            } elseif ($provider instanceof MarketPriceProvider && $provider->supports('gold')) {
+                // A non-live provider (Manual) reads its snapshots,
+                // never the network, so its live read is already stored-only.
+                self::$goldProviderFreshStoredPrices[$providerId] = $provider->prices('gold');
+            } else {
+                self::$goldProviderFreshStoredPrices[$providerId] = [];
+            }
+        }
+
+        return self::$goldProviderFreshStoredPrices[$providerId] ?? [];
+    }
+
+    /**
+     * Whether one stored gold price is still fresh: its updated
+     * timestamp inside the auto-sync freshness window, the same
+     * window AbstractLiveProvider uses to decide a live fetch is
+     * allowed. A price with no usable timestamp is stale.
+     */
+    private static function goldPriceIsFresh(?MarketPrice $price): bool
+    {
+        if (!$price instanceof MarketPrice || !$price->hasData() || $price->updated <= 0) {
+            return false;
+        }
+
+        $settings = MarketSync::autoSyncSettings();
+        $hours = $settings['enabled'] ? $settings['interval_hours'] : MarketSync::DEFAULT_INTERVAL_HOURS;
+
+        return time() - $price->updated <= $hours * HOUR_IN_SECONDS;
+    }
+
+    /**
      * In-request cache of one provider's last-good rows from the
      * history table, as MarketPrice objects. The table is written by
      * the CSV sync and the official-history writer independently of
@@ -724,21 +771,38 @@ final class Markets
     }
 
     /**
-     * One symbol's stored price from one provider: the transient,
-     * else the provider's last-good option, else the history table.
-     * Null when the provider holds nothing stored for the symbol.
+     * One symbol's fresh stored price from one provider: the
+     * transient, else a last-good value inside the auto-sync
+     * freshness window, else the history table when the provider
+     * holds no stored price at all for the symbol. Null when the
+     * provider holds nothing fresh for the symbol.
+     *
+     * A stored value older than the window is treated as missing:
+     * serving it would keep the widget on a price the upstream
+     * replaced days ago. The history table is only a source when
+     * the provider holds no stored price at all for the symbol -
+     * its rows are a copy of the displayed price, so a provider
+     * whose stored value is stale has table rows holding the
+     * same stale price with a fresh date, and consulting them
+     * would defeat the freshness check.
      */
     private static function goldStoredPrice(string $providerId, string $symbol): ?MarketPrice
     {
-        $stored = self::goldProviderStoredPrices($providerId)[$symbol] ?? null;
+        $stored = self::goldProviderFreshStoredPrices($providerId)[$symbol] ?? null;
 
         if ($stored instanceof MarketPrice && $stored->hasData()) {
             return $stored;
         }
 
+        $anyStored = self::goldProviderStoredPrices($providerId)[$symbol] ?? null;
+
+        if ($anyStored instanceof MarketPrice && $anyStored->hasData()) {
+            return null;
+        }
+
         $table = self::goldProviderTablePrices($providerId)[$symbol] ?? null;
 
-        if ($table instanceof MarketPrice && $table->hasData()) {
+        if ($table instanceof MarketPrice && $table->hasData() && self::goldPriceIsFresh($table)) {
             return $table;
         }
 
@@ -756,23 +820,29 @@ final class Markets
      * price. Every returned price carries the provider that actually
      * supplied it in MarketPrice::$provider.
      *
-     * Stored first: a render serves the saved prices (transient,
-     * last-good option, history table) and never stalls on the
-     * network while one exists - a cold transient used to block the
-     * whole page render on an 8-second upstream fetch, which is what
-     * left the gold slider empty on the first load and made the data
-     * arrive late, like a debounce. The transient is warmed in the
-     * background afterwards by the browser refresh (gold-markets.ts
-     * calls the backend endpoint, which fetches live only when the
+     * Stored first, but only when fresh: a render serves the saved
+     * prices (transient, last-good option, history table) and never
+     * stalls on the network while a fresh one exists - a cold
+     * transient used to block the whole page render on an 8-second
+     * upstream fetch, which is what left the gold slider empty on
+     * the first load and made the data arrive late, like a debounce.
+     * A stored value older than the auto-sync interval counts as
+     * missing, so a brand whose saved price went stale falls
+     * through to its fallback provider's stored price and then to
+     * the live fetch instead of serving a price the upstream
+     * replaced days ago. The transient is warmed in the background
+     * afterwards by the browser refresh (gold-markets.ts calls the
+     * backend endpoint, which fetches live only when the stored
+     * data is missing or older than the auto-sync interval -
+     * otherwise it serves the stored value). Only a symbol with
+     * nothing fresh stored anywhere falls through to the live
+     * fetch, so a brand-new install with no saved prices still
+     * gets data - and even then the provider only fetches when its
      * stored data is missing or older than the auto-sync interval
-     * - otherwise it serves the stored value). Only a symbol with nothing stored anywhere falls
-     * through to the live fetch, so a brand-new install with no
-     * saved prices still gets data - and even then the provider
-     * only fetches when its stored data is missing or older than
-     * the auto-sync interval (see AbstractLiveProvider::prices()):
-     * a provider whose stored data is still fresh does not
-     * re-fetch for the one missing symbol, it answers an honest
-     * empty until the sync stores it.
+     * (see AbstractLiveProvider::prices()): a provider whose
+     * stored data is still fresh does not re-fetch for the one
+     * missing symbol, it answers an honest empty until the sync
+     * stores it.
      *
      * Request count: providers are grouped, so one fetch per provider
      * serves every brand that uses it - the scraped prices.json is
